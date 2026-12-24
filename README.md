@@ -12,17 +12,24 @@ autoverse-enterprise/
 │   ├── 02_seed.sql                        # Dữ liệu mẫu Showroom 3 miền, 6 mẫu xe EV/Hybrid/Petrol, 12 VIN
 │   └── 03_views_procedures.sql            # Views Doanh thu EV/ICE, Lương Hoa hồng & SP nâng hạng VIP
 ├── docs/
-│   ├── BAO_CAO_PTTKHTTT_AUTOVERSE.md      # Báo cáo phân tích thiết kế tổng thể
-│   ├── CODE_MAP_CHUC_NANG_VA_FILE.md      # Bảng đối chiếu chi tiết từng chức năng -> file code
+│   ├── BAO_CAO_DO_AN_AUTOVERSE_ENTERPRISE.docx # Báo cáo Đồ án chuẩn học thuật (Word DOCX: mục lục nhảy trang, 11 hình HD, 10 nguồn)
+│   ├── BAO_CAO_DO_AN_AUTOVERSE_ENTERPRISE.md   # Báo cáo Đồ án phiên bản Markdown có anchor mục lục & hình ảnh
+│   ├── BAO_CAO_PTTKHTTT_AUTOVERSE.md           # Tài liệu tóm tắt PTTKHTTT
+│   ├── CODE_MAP_CHUC_NANG_VA_FILE.md           # Bảng đối chiếu chi tiết từng chức năng -> file code
+│   ├── images/                                 # 8 ảnh chụp thực tế HD + 3 sơ đồ kiến trúc/ERD 300 DPI
 │   └── diagrams/
 │       ├── 01_ERD_AutoVerse_24_Tables.drawio           # Sơ đồ ERD 24 bảng (mở bằng draw.io)
 │       ├── 02_System_Architecture_And_CodeMap.drawio   # Kiến trúc vận hành + Note file code dưới mỗi chức năng
 │       └── 03_UML_EndToEnd_Flow_And_Sync.drawio        # Luồng nghiệp vụ End-to-End & đồng bộ Web-App
 ├── src/
 │   ├── AutoVerse.Api/                     # Central Online Server (.NET 8, EF Core, JWT, AI Copilot, SignalR :5290)
-│   ├── autoverse-web/                     # Luxury Web Showroom + Configurator + TCO + Enterprise ERP (:5173)
-│   └── autoverse-mobile/                  # Synced Mobile App PWA (:5174 — cài được lên điện thoại)
+│   ├── autoverse-web/                     # Luxury Web Showroom + So sánh 3 xe + TCO + Lịch trả góp + ERP 8 Tab + In Hợp đồng A4 (:5173)
+│   └── autoverse-mobile/                  # Synced Mobile App PWA (:5174 — Đặt cọc, Lái thử QR, AI Copilot, Đặt lịch 5S, Trạm sạc EV)
+├── tools/
+│   ├── generate_report.py                 # Script sinh tự động Báo cáo Word DOCX + Markdown + 3 sơ đồ PNG 300 DPI
+│   └── requirements.txt                   # Thư viện Python cho bộ sinh báo cáo
 ├── start-online-ecosystem.ps1             # Script khởi chạy đồng thời Server + Web + Mobile App
+├── start-public-tunnel.ps1                # Script mở Public HTTPS Internet Tunnel qua Cloudflare (cloudflared)
 └── .gitignore
 ```
 

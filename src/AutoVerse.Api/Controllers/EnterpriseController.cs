@@ -141,7 +141,60 @@ public class EnterpriseController : ControllerBase
         return Ok(new { message = "Ghi nhận chấm công thành công!" });
     }
 
-    // ==================== CUSTOMERS & PROMOTIONS ====================
+    // ==================== CUSTOMERS, PROMOTIONS & SERVER NETWORK INFO ====================
+    [AllowAnonymous]
+    [HttpGet("server-info")]
+    public IActionResult GetServerInfo()
+    {
+        var lanIp = System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
+            .Where(ni => ni.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up
+                         && ni.NetworkInterfaceType != System.Net.NetworkInformation.NetworkInterfaceType.Loopback
+                         && !ni.Description.Contains("Virtual", StringComparison.OrdinalIgnoreCase))
+            .SelectMany(ni => ni.GetIPProperties().UnicastAddresses)
+            .FirstOrDefault(ua => ua.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork
+                                  && !ua.Address.ToString().StartsWith("169.254"))
+            ?.Address.ToString() ?? "localhost";
+
+        return Ok(new
+        {
+            status = "ONLINE",
+            lanIp,
+            webUrl = $"http://{lanIp}:5173",
+            mobileAppUrl = $"http://{lanIp}:5174",
+            apiSwaggerUrl = $"http://{lanIp}:5290/swagger",
+            database = "Microsoft SQL Server Express (AutoVerseDB — 24 Tables)"
+        });
+    }
+
+    [HttpGet("promotions")]
+    public async Task<IActionResult> GetPromotions()
+    {
+        return Ok(await _db.Promotions.OrderByDescending(p => p.IsActive).ThenByDescending(p => p.PromotionId).ToListAsync());
+    }
+
+    [HttpPost("promotions")]
+    public async Task<IActionResult> CreatePromotion([FromBody] Promotion req)
+    {
+        var code = req.Code.Trim().ToUpperInvariant();
+        if (await _db.Promotions.AnyAsync(p => p.Code == code))
+            return BadRequest(new { message = "Mã khuyến mãi đã tồn tại." });
+        req.Code = code;
+        req.IsActive = true;
+        _db.Promotions.Add(req);
+        await _db.SaveChangesAsync();
+        return Ok(req);
+    }
+
+    [HttpPatch("promotions/{id:int}/toggle")]
+    public async Task<IActionResult> TogglePromotion(int id)
+    {
+        var p = await _db.Promotions.FindAsync(id);
+        if (p == null) return NotFound();
+        p.IsActive = !p.IsActive;
+        await _db.SaveChangesAsync();
+        return Ok(p);
+    }
+
     [HttpGet("customers")]
     public async Task<IActionResult> GetCustomers()
     {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Sparkles, Smartphone, ShieldCheck, User, LogOut, Radio, Car, QrCode, X } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
-import { clearSession, createSyncHub, getUser, saveSession, type AuthUser } from './api';
+import { apiFetch, clearSession, createSyncHub, getUser, saveSession, type AuthUser } from './api';
 import { ShowroomPage } from './components/ShowroomPage';
 import { AiCopilotWidget } from './components/AiCopilotWidget';
 import { AuthModal, CustomerGaragePage } from './components/CustomerGarageModal';
@@ -17,16 +17,21 @@ export default function App() {
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [syncEventToast, setSyncEventToast] = useState<string | null>(null);
   const [hubLive, setHubLive] = useState(false);
+  const [serverInfo, setServerInfo] = useState<any>(null);
 
   useEffect(() => {
+    apiFetch('/api/enterprise/server-info').then(setServerInfo).catch(() => {});
+    let mounted = true;
     const conn = createSyncHub();
     conn.on('DataSynced', (evt: any) => {
       setRefreshTrigger((n) => n + 1);
       setSyncEventToast(`⚡ Đồng bộ Realtime (${evt?.sourcePlatform || 'Server'}): ${evt?.eventType}`);
       setTimeout(() => setSyncEventToast(null), 4000);
     });
-    conn.start().then(() => setHubLive(true)).catch(() => setHubLive(false));
-    return () => { conn.stop(); };
+    const timer = setTimeout(() => {
+      if (mounted) conn.start().then(() => { if (mounted) setHubLive(true); }).catch(() => {});
+    }, 120);
+    return () => { mounted = false; clearTimeout(timer); conn.stop().catch(() => {}); };
   }, []);
 
   const handleAuthSuccess = (u: AuthUser) => {
@@ -145,10 +150,10 @@ export default function App() {
             </div>
             <h3 className="font-display text-lg font-extrabold text-white">Mở App Đồng bộ Chung 1 Server</h3>
             <div className="bg-white p-3.5 rounded-2xl inline-block">
-              <QRCodeSVG value="http://localhost:5174" size={160} />
+              <QRCodeSVG value={serverInfo?.mobileAppUrl || 'http://localhost:5174'} size={160} />
             </div>
             <p className="text-xs text-zinc-400 leading-relaxed">
-              Bản Mobile App chạy độc lập tại cổng <strong className="text-cyan-300">http://localhost:5174</strong> (có thể cài lên màn hình chính điện thoại như App gốc). Mọi thao tác <strong>AI Chat, Đặt lái thử QR, Đặt cọc VIN</strong> trên Mobile App đều đồng bộ tức thì với Web Showroom & ERP!
+              Quét bằng điện thoại cùng Wi-Fi (<strong className="text-cyan-300">{serverInfo?.mobileAppUrl || 'http://localhost:5174'}</strong>) hoặc mở trên máy tính. Mọi thao tác <strong>AI Chat, Đặt lái thử QR, Đặt cọc VIN &amp; Bảo dưỡng</strong> đều đồng bộ tức thì với Web Showroom &amp; ERP!
             </p>
             <a href="http://localhost:5174" target="_blank" rel="noreferrer" className="block w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 font-extrabold text-xs">
               Mở AutoVerse Mobile App ngay →

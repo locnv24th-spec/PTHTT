@@ -79,8 +79,9 @@ export default function App() {
 
   useEffect(() => { loadPublic(); loadPersonal(); }, [loadPublic, loadPersonal]);
 
-  // SignalR Realtime Sync với Web Showroom & ERP Server
+  // SignalR Realtime Sync với Web Showroom & ERP Server (StrictMode safe)
   useEffect(() => {
+    let mounted = true;
     const conn = new signalR.HubConnectionBuilder()
       .withUrl('/hubs/autoverse')
       .withAutomaticReconnect()
@@ -91,8 +92,10 @@ export default function App() {
       loadPersonal();
       notify(`⚡ Đồng bộ từ ${evt?.sourcePlatform || 'Server'}: ${evt?.eventType}`);
     });
-    conn.start().then(() => setSyncLive(true)).catch(() => setSyncLive(false));
-    return () => { conn.stop(); };
+    const timer = setTimeout(() => {
+      if (mounted) conn.start().then(() => { if (mounted) setSyncLive(true); }).catch(() => {});
+    }, 120);
+    return () => { mounted = false; clearTimeout(timer); conn.stop().catch(() => {}); };
   }, [loadPublic, loadPersonal]);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [chatMsgs]);
@@ -349,7 +352,23 @@ export default function App() {
                   </div>
 
                   <div className="space-y-2.5">
-                    <div className="text-xs font-bold text-zinc-400 uppercase">Lịch sử Bảo dưỡng & Pin EV ({myServices.length})</div>
+                    <div className="flex items-center justify-between">
+                      <div className="text-xs font-bold text-zinc-400 uppercase">Lịch sử Bảo dưỡng &amp; Pin EV ({myServices.length})</div>
+                      <button
+                        onClick={async () => {
+                          const d = new Date(); d.setDate(d.getDate() + 2); d.setHours(9, 0, 0, 0);
+                          await api('/api/servicecenter/appointments', {
+                            method: 'POST',
+                            body: JSON.stringify({ showroomId: 3, vehicleName: 'Aether X9 Horizon AWD', plateOrVin: '51K-999.88', fuelType: 'EV', serviceType: 'Bảo dưỡng định kỳ & Chẩn đoán Pin SoH (Đặt từ App)', scheduledAt: d.toISOString(), notes: 'Đặt trực tiếp từ Mobile App PWA' }),
+                          });
+                          notify('✓ Đã đặt lịch Bảo dưỡng 5S & đồng bộ sang Xưởng ERP!');
+                          loadPersonal();
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold cursor-pointer"
+                      >
+                        + Đặt lịch Xưởng 5S
+                      </button>
+                    </div>
                     {myServices.map((s) => (
                       <div key={s.serviceId} className="p-3.5 rounded-2xl bg-[#111114] border border-white/10 text-xs">
                         <div className="font-bold text-white">{s.vehicleName} ({s.plateOrVin})</div>

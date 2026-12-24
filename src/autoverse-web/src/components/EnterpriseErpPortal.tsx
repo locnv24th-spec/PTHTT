@@ -17,6 +17,12 @@ export const EnterpriseErpPortal: React.FC<{ user: AuthUser; refreshTrigger: num
   const [leads, setLeads] = useState<any[]>([]);
   const [testDrives, setTestDrives] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
+  const [tradeIns, setTradeIns] = useState<any[]>([]);
+  const [promos, setPromos] = useState<any[]>([]);
+  const [contractOrder, setContractOrder] = useState<any | null>(null);
+  const [newPromoCode, setNewPromoCode] = useState('');
+  const [newPromoTitle, setNewPromoTitle] = useState('');
+  const [newPromoAmount, setNewPromoAmount] = useState('30000000');
   const [services, setServices] = useState<any[]>([]);
   const [parts, setParts] = useState<any[]>([]);
   const [chargers, setChargers] = useState<any[]>([]);
@@ -36,13 +42,15 @@ export const EnterpriseErpPortal: React.FC<{ user: AuthUser; refreshTrigger: num
 
   const loadAll = useCallback(async () => {
     try {
-      const [d, inv, md, ld, td, od, sv, pt, ch, hr, ai, rb, st] = await Promise.all([
+      const [d, inv, md, ld, td, od, ti, pr, sv, pt, ch, hr, ai, rb, st] = await Promise.all([
         apiFetch('/api/enterprise/dashboard'),
         apiFetch('/api/vehicles/inventory'),
         apiFetch('/api/vehicles/models'),
         apiFetch('/api/sales/leads'),
         apiFetch('/api/sales/test-drives'),
         apiFetch('/api/sales/orders'),
+        apiFetch('/api/sales/trade-ins'),
+        apiFetch('/api/enterprise/promotions'),
         apiFetch('/api/servicecenter/appointments'),
         apiFetch('/api/servicecenter/parts'),
         apiFetch('/api/servicecenter/charging-stations'),
@@ -52,7 +60,7 @@ export const EnterpriseErpPortal: React.FC<{ user: AuthUser; refreshTrigger: num
         apiFetch('/api/enterprise/settings'),
       ]);
       setDash(d); setInventory(inv); setModels(md); setLeads(ld); setTestDrives(td);
-      setOrders(od); setServices(sv); setParts(pt); setChargers(ch); setHrData(hr);
+      setOrders(od); setTradeIns(ti); setPromos(pr); setServices(sv); setParts(pt); setChargers(ch); setHrData(hr);
       setAiLogs(ai); setRbac(rb); setSettings(st);
     } catch (e) { console.error(e); }
   }, []);
@@ -318,6 +326,28 @@ export const EnterpriseErpPortal: React.FC<{ user: AuthUser; refreshTrigger: num
                     </select>
                   </div>
                 ))}
+                {tradeIns.length > 0 && (
+                  <div className="pt-4 border-t border-white/10 space-y-2">
+                    <h4 className="font-bold text-[#F3D9A4] text-xs">Hồ sơ Duyệt Thu cũ Đổi mới (Trade-In)</h4>
+                    {tradeIns.map((ti) => (
+                      <div key={ti.tradeInId} className="p-3 rounded-xl bg-zinc-950 border border-white/10 flex flex-wrap justify-between items-center gap-2 text-xs">
+                        <div>
+                          <div className="font-bold text-white">{ti.requestCode} — {ti.customerName}</div>
+                          <div className="text-zinc-400">{ti.currentVehicleMake} {ti.currentVehicleModel} ({ti.manufactureYear}, {ti.odometerKm.toLocaleString()} km) → <strong className="text-emerald-400">{formatBillion(ti.estimatedValue)}</strong></div>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="px-2 py-0.5 rounded bg-white/10 text-[10px]">{ti.status}</span>
+                          {ti.status === 'Pending' && (
+                            <>
+                              <button onClick={() => apiFetch(`/api/sales/trade-ins/${ti.tradeInId}/status`, { method: 'PATCH', body: JSON.stringify({ status: 'Approved' }) }).then(() => { flash('Đã duyệt định giá Thu cũ!'); loadAll(); })} className="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold cursor-pointer">Duyệt</button>
+                              <button onClick={() => apiFetch(`/api/sales/trade-ins/${ti.tradeInId}/status`, { method: 'PATCH', body: JSON.stringify({ status: 'Rejected' }) }).then(() => { flash('Đã từ chối hồ sơ!'); loadAll(); })} className="px-2 py-1 rounded bg-rose-600/40 text-rose-200 text-[10px] font-bold cursor-pointer">Từ chối</button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -367,7 +397,7 @@ export const EnterpriseErpPortal: React.FC<{ user: AuthUser; refreshTrigger: num
                     <td>{o.paymentType === 'Installment' ? `Trả góp ${o.loanTermMonths}T (${formatVnd(o.monthlyInstallment)}/T)` : 'Trả thẳng 100%'}</td>
                     <td className="font-bold text-white">{formatBillion(o.totalOnRoadPrice)}</td>
                     <td className="font-bold text-emerald-400">{formatVnd(o.salesCommissionAmount)}</td>
-                    <td>
+                    <td className="flex items-center gap-1.5 py-2">
                       <select
                         value={o.status}
                         onChange={(e) => apiFetch(`/api/sales/orders/${o.orderId}/status`, { method: 'PATCH', body: JSON.stringify({ status: e.target.value }) }).then(() => { flash('Đã cập nhật trạng thái hợp đồng & đồng bộ VIN!'); loadAll(); })}
@@ -375,6 +405,9 @@ export const EnterpriseErpPortal: React.FC<{ user: AuthUser; refreshTrigger: num
                       >
                         {['Deposited', 'ContractSigned', 'FinancingApproved', 'Delivered', 'Cancelled'].map((s) => <option key={s} value={s}>{s}</option>)}
                       </select>
+                      <button onClick={() => setContractOrder(o)} className="px-2 py-1 rounded-lg bg-[#E2C08D]/20 border border-[#E2C08D]/40 text-[#F3D9A4] text-[10px] font-bold cursor-pointer">
+                        In HĐ A4
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -558,6 +591,86 @@ export const EnterpriseErpPortal: React.FC<{ user: AuthUser; refreshTrigger: num
                 <button onClick={() => downloadAuthFile('/api/enterprise/backup/export', 'AutoVerseDB_Backup.json')} className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
                   Tải Backup JSON ngay
                 </button>
+
+                <div className="pt-4 border-t border-white/10 space-y-2 text-xs">
+                  <div className="font-bold text-white">Quản lý Khuyến mãi & Voucher ({promos.length})</div>
+                  <div className="flex gap-1.5">
+                    <input value={newPromoCode} onChange={(e) => setNewPromoCode(e.target.value.toUpperCase())} placeholder="MÃ (VD: TET2027)" className="w-28 px-2 py-1.5 rounded-lg bg-zinc-950 border border-white/10 text-white font-mono" />
+                    <input value={newPromoTitle} onChange={(e) => setNewPromoTitle(e.target.value)} placeholder="Tên ưu đãi" className="flex-1 px-2 py-1.5 rounded-lg bg-zinc-950 border border-white/10 text-white" />
+                  </div>
+                  <div className="flex gap-1.5">
+                    <input type="number" value={newPromoAmount} onChange={(e) => setNewPromoAmount(e.target.value)} className="flex-1 px-2 py-1.5 rounded-lg bg-zinc-950 border border-white/10 text-white" />
+                    <button
+                      onClick={async () => {
+                        if (!newPromoCode || !newPromoTitle) return;
+                        await apiFetch('/api/enterprise/promotions', {
+                          method: 'POST',
+                          body: JSON.stringify({ code: newPromoCode, title: newPromoTitle, description: 'Chương trình ưu đãi từ ERP', applicableFuelType: 'All', discountAmount: Number(newPromoAmount), discountPercent: 0, startDate: new Date().toISOString(), endDate: new Date(Date.now() + 30 * 86400000).toISOString() }),
+                        });
+                        setNewPromoCode(''); setNewPromoTitle(''); flash('Đã phát hành mã khuyến mãi mới!'); loadAll();
+                      }}
+                      className="px-3 py-1.5 rounded-lg gold-gradient text-zinc-950 font-bold cursor-pointer"
+                    >
+                      + Tạo
+                    </button>
+                  </div>
+                  <div className="space-y-1 max-h-36 overflow-y-auto">
+                    {promos.map((p) => (
+                      <div key={p.promotionId} className="p-2 rounded-lg bg-zinc-950 border border-white/10 flex justify-between items-center">
+                        <span><code className="text-[#E2C08D] font-bold">{p.code}</code> — {p.title}</span>
+                        <button onClick={() => apiFetch(`/api/enterprise/promotions/${p.promotionId}/toggle`, { method: 'PATCH' }).then(loadAll)} className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${p.isActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-zinc-800 text-zinc-500'}`}>
+                          {p.isActive ? 'Bật' : 'Tắt'}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* MODAL IN HỢP ĐỒNG MUA BÁN XE CHUẨN A4 */}
+        {contractOrder && (
+          <div className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 overflow-y-auto">
+            <div className="bg-white text-zinc-900 rounded-2xl max-w-2xl w-full p-8 space-y-5 shadow-2xl">
+              <div className="text-center border-b border-zinc-300 pb-4">
+                <div className="text-xs font-bold uppercase tracking-widest">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+                <div className="text-xs font-semibold">Độc lập – Tự do – Hạnh phúc</div>
+                <h2 className="font-display text-xl font-extrabold mt-3">HỢP ĐỒNG ĐẶT CỌC &amp; MUA BÁN XE Ô TÔ</h2>
+                <div className="text-xs text-zinc-600">Số hợp đồng: <strong>{contractOrder.orderCode}</strong> • Ngày lập: {new Date(contractOrder.createdAt).toLocaleDateString('vi-VN')}</div>
+              </div>
+              <div className="grid grid-cols-2 gap-4 text-xs">
+                <div className="p-3 bg-zinc-50 rounded-xl border border-zinc-200">
+                  <div className="font-bold uppercase text-zinc-500">Bên Bán (AutoVerse)</div>
+                  <div className="font-bold mt-1">CÔNG TY CP TẬP ĐOÀN AUTOVERSE ENTERPRISE</div>
+                  <div>88 Đồng Khởi, Quận 1, TP. Hồ Chí Minh</div>
+                  <div>Chuyên viên phụ trách: {contractOrder.salesName}</div>
+                </div>
+                <div className="p-3 bg-zinc-50 rounded-xl border border-zinc-200">
+                  <div className="font-bold uppercase text-zinc-500">Bên Mua (Khách hàng)</div>
+                  <div className="font-bold mt-1">{contractOrder.customerName}</div>
+                  <div>Điện thoại: {contractOrder.customerPhone}</div>
+                  <div>Hạng thành viên: {contractOrder.vipTier} VIP • Kênh: {contractOrder.sourcePlatform}</div>
+                </div>
+              </div>
+              <table className="w-full text-xs border border-zinc-300">
+                <tbody>
+                  <tr className="border-b border-zinc-200"><td className="p-2 font-semibold bg-zinc-50 w-44">Dòng xe / Nhiên liệu</td><td className="p-2 font-bold">{contractOrder.modelName} ({contractOrder.fuelType})</td></tr>
+                  <tr className="border-b border-zinc-200"><td className="p-2 font-semibold bg-zinc-50">Số khung (VIN)</td><td className="p-2 font-mono font-bold">{contractOrder.vinNumber} • Màu: {contractOrder.exteriorColor}</td></tr>
+                  <tr className="border-b border-zinc-200"><td className="p-2 font-semibold bg-zinc-50">Giá xe &amp; Tùy chọn</td><td className="p-2">{formatVnd(contractOrder.vehicleBasePrice + contractOrder.optionsPrice)}</td></tr>
+                  <tr className="border-b border-zinc-200"><td className="p-2 font-semibold bg-zinc-50">Ưu đãi / Thuế trước bạ</td><td className="p-2">Giảm: -{formatVnd(contractOrder.discountAmount)} | Trước bạ: {formatVnd(contractOrder.registrationTax)}</td></tr>
+                  <tr className="border-b border-zinc-200"><td className="p-2 font-semibold bg-zinc-50">Tổng giá lăn bánh</td><td className="p-2 font-extrabold text-sm">{formatVnd(contractOrder.totalOnRoadPrice)}</td></tr>
+                  <tr><td className="p-2 font-semibold bg-zinc-50">Tiền đặt cọc / Phương thức</td><td className="p-2 font-bold">{formatVnd(contractOrder.depositAmount)} ({contractOrder.paymentType === 'Installment' ? `Trả góp ${contractOrder.loanTermMonths} tháng` : 'Trả thẳng 100%'})</td></tr>
+                </tbody>
+              </table>
+              <div className="grid grid-cols-2 text-center text-xs pt-6 pb-4">
+                <div><strong>ĐẠI DIỆN BÊN BÁN</strong><div className="text-zinc-400 mt-10">(Ký, đóng dấu điện tử)</div></div>
+                <div><strong>ĐẠI DIỆN BÊN MUA</strong><div className="text-zinc-400 mt-10">({contractOrder.customerName})</div></div>
+              </div>
+              <div className="flex justify-end gap-2 no-print pt-2 border-t border-zinc-200">
+                <button onClick={() => setContractOrder(null)} className="px-4 py-2 rounded-xl bg-zinc-200 text-zinc-800 text-xs font-bold cursor-pointer">Đóng</button>
+                <button onClick={() => window.print()} className="px-4 py-2 rounded-xl bg-zinc-900 text-white text-xs font-bold cursor-pointer">In Hợp đồng A4 / Lưu PDF</button>
               </div>
             </div>
           </div>

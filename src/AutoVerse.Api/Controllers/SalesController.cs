@@ -370,6 +370,21 @@ public class SalesController : ControllerBase
         };
         _db.TradeInRequests.Add(ti);
         await _db.SaveChangesAsync();
+        await _hub.Clients.All.SendAsync("DataSynced", new { eventType = "TRADEIN_SUBMITTED", sourcePlatform = type == "customer" ? "CustomerPortal" : "ERP", payload = new { ti.RequestCode, ti.EstimatedValue } });
+        return Ok(ti);
+    }
+
+    [HttpPatch("trade-ins/{id:int}/status")]
+    public async Task<IActionResult> UpdateTradeInStatus(int id, [FromBody] Dictionary<string, string> body)
+    {
+        var ti = await _db.TradeInRequests.FindAsync(id);
+        if (ti == null) return NotFound();
+        if (body.TryGetValue("status", out var st))
+        {
+            ti.Status = st;
+            await _db.SaveChangesAsync();
+            await _hub.Clients.All.SendAsync("DataSynced", new { eventType = "TRADEIN_UPDATED", sourcePlatform = "ERP", payload = new { ti.RequestCode, st } });
+        }
         return Ok(ti);
     }
 }

@@ -5,6 +5,7 @@ import {
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
 import { QRCodeSVG } from 'qrcode.react';
 import { apiFetch, formatBillion, formatVnd, type AuthUser } from '../api';
+import { CompareAndFinanceSection } from './CompareAndFinanceSection';
 
 interface Props {
   user: AuthUser | null;
@@ -339,6 +340,9 @@ export const ShowroomPage: React.FC<Props> = ({
           )}
         </div>
       </section>
+
+      {/* 3-CAR COMPARISON MATRIX & BANK INSTALLMENT SIMULATOR */}
+      <CompareAndFinanceSection models={models} onOpenConfig={openConfigurator} />
 
       {/* EV SUPERCHARGER NETWORK & SHOWROOMS */}
       <section className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-6">

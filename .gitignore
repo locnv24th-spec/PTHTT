@@ -9,3 +9,6 @@ dist/
 .env
 *.log
 *.bak
+tools/.venv/
+__pycache__/
+*.pyc

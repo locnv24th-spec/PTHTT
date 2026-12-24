@@ -119,6 +119,76 @@ public class VehiclesController : ControllerBase
         });
     }
 
+    // Lịch trả góp ngân hàng chi tiết từng năm (Amortization Schedule)
+    [HttpGet("loan-schedule")]
+    public IActionResult GetLoanSchedule(
+        [FromQuery] decimal price = 1890000000,
+        [FromQuery] decimal downPaymentPercent = 20,
+        [FromQuery] int termMonths = 60,
+        [FromQuery] decimal annualRate = 8.5m)
+    {
+        var downPayment = Math.Round(price * Math.Clamp(downPaymentPercent, 10m, 80m) / 100m, 0);
+        var principal = Math.Max(0, price - downPayment);
+        var r = (double)(annualRate / 100m / 12m);
+        var monthlyPayment = termMonths > 0 && r > 0
+            ? Math.Round((decimal)((double)principal * (r * Math.Pow(1 + r, termMonths)) / (Math.Pow(1 + r, termMonths) - 1)), 0)
+            : 0m;
+
+        decimal balance = principal;
+        decimal totalInterest = 0;
+        var yearlySchedule = new List<object>();
+
+        int totalYears = (int)Math.Ceiling(termMonths / 12.0);
+        for (int yr = 1; yr <= totalYears; yr++)
+        {
+            decimal yrPrincipal = 0, yrInterest = 0;
+            int monthsThisYear = Math.Min(12, termMonths - (yr - 1) * 12);
+            for (int m = 0; m < monthsThisYear; m++)
+            {
+                var interestM = Math.Round(balance * (decimal)r, 0);
+                var principalM = Math.Min(balance, monthlyPayment - interestM);
+                yrInterest += interestM;
+                yrPrincipal += principalM;
+                balance = Math.Max(0, balance - principalM);
+                totalInterest += interestM;
+            }
+            yearlySchedule.Add(new
+            {
+                year = $"Năm {yr}",
+                principalPaid = yrPrincipal,
+                interestPaid = yrInterest,
+                remainingBalance = balance
+            });
+        }
+
+        return Ok(new
+        {
+            price, downPaymentPercent, downPayment, principal, termMonths, annualRate,
+            monthlyPayment,
+            totalInterest,
+            totalPayable = downPayment + principal + totalInterest,
+            yearlySchedule
+        });
+    }
+
+    // Thêm mẫu xe mới vào Showroom (ERP Admin)
+    [Authorize]
+    [HttpPost("models")]
+    public async Task<IActionResult> CreateModel([FromBody] VehicleModel req)
+    {
+        var code = req.ModelCode.Trim().ToUpperInvariant();
+        if (await _db.VehicleModels.AnyAsync(m => m.ModelCode == code))
+            return BadRequest(new { message = "Mã dòng xe đã tồn tại." });
+        req.ModelCode = code;
+        req.IsActive = true;
+        if (string.IsNullOrWhiteSpace(req.ImageUrl))
+            req.ImageUrl = req.FuelType == "EV" ? "/images/ev-suv.jpg" : "/images/ice-suv.jpg";
+        _db.VehicleModels.Add(req);
+        await _db.SaveChangesAsync();
+        await _hub.Clients.All.SendAsync("DataSynced", new { eventType = "MODEL_ADDED", sourcePlatform = "ERP", payload = new { req.ModelCode, req.Name } });
+        return Ok(req);
+    }
+
     // Kho xe theo số VIN (DMS Inventory)
     [Authorize]
     [HttpGet("inventory")]
