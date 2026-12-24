@@ -1,0 +1,141 @@
+<mxfile host="app.diagrams.net" modified="2026-12-24T12:00:00.000Z" agent="AutoVerse Architect" version="24.7.17">
+  <diagram id="erd-autoverse-24" name="ERD 24 Bảng AutoVerseDB (3NF)">
+    <mxGraphModel dx="1800" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2200" pageHeight="1500" math="0" shadow="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title Banner -->
+        <mxCell id="title" value="AUTOVERSE ENTERPRISE — SƠ ĐỒ ERD 24 BẢNG CHUẨN HÓA 3NF (SQL SERVER: AutoVerseDB)&#xa;File SQL: database/01_schema.sql | database/02_seed.sql | database/03_views_procedures.sql | EF Core: src/AutoVerse.Api/Data/AutoVerseDbContext.cs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#18181B;strokeColor=#E2C08D;strokeWidth=2;fontColor=#F3D9A4;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="2080" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- DOMAIN 1: ORG & RBAC (Blue) -->
+        <mxCell id="g1" value="NHÓM 1: TỔ CHỨC DOANH NGHIỆP, NHÂN SỰ &amp; PHÂN QUYỀN ĐỘNG RBAC (7 Bảng)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#38BDF8;fontColor=#38BDF8;fontStyle=1;startSize=32;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="660" height="440" as="geometry" />
+        </mxCell>
+        <mxCell id="t_showrooms" value="Showrooms&#xa;----------------&#xa;PK ShowroomId&#xa;Code (UQ), Name, City&#xa;Address, Hotline&#xa;HasEvSupercharger, HasServiceCenter" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#1E293B;strokeColor=#38BDF8;fontColor=#F8FAFC;fontSize=11;" vertex="1" parent="g1">
+          <mxGeometry x="20" y="50" width="190" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="t_depts" value="Departments&#xa;----------------&#xa;PK DepartmentId&#xa;Code (UQ), Name&#xa;Description" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#1E293B;strokeColor=#38BDF8;fontColor=#F8FAFC;fontSize=11;" vertex="1" parent="g1">
+          <mxGeometry x="235" y="50" width="190" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="t_roles" value="Roles&#xa;----------------&#xa;PK RoleId&#xa;Code (UQ), Name&#xa;BaseMonthlySalary&#xa;CommissionRatePercent" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#1E293B;strokeColor=#38BDF8;fontColor=#F8FAFC;fontSize=11;" vertex="1" parent="g1">
+          <mxGeometry x="450" y="50" width="190" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="t_employees" value="Employees&#xa;----------------&#xa;PK EmployeeId&#xa;EmployeeCode (UQ), FullName&#xa;Email (UQ), PasswordHash&#xa;FK ShowroomId, DepartmentId, RoleId&#xa;SalesTargetMonthly" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#1E293B;strokeColor=#38BDF8;fontColor=#F8FAFC;fontSize=11;" vertex="1" parent="g1">
+          <mxGeometry x="20" y="190" width="215" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="t_attend" value="Attendances&#xa;----------------&#xa;PK AttendanceId&#xa;FK EmployeeId&#xa;WorkDate, CheckIn/Out&#xa;WorkedHours, Status" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#1E293B;strokeColor=#38BDF8;fontColor=#F8FAFC;fontSize=11;" vertex="1" parent="g1">
+          <mxGeometry x="20" y="330" width="215" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="t_rp" value="RolePermissions&#xa;----------------&#xa;PK,FK RoleId&#xa;PK,FK FeatureId&#xa;CanView, CanEdit" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#1E293B;strokeColor=#38BDF8;fontColor=#F8FAFC;fontSize=11;" vertex="1" parent="g1">
+          <mxGeometry x="450" y="190" width="190" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="t_features" value="Features (16 Modules)&#xa;----------------&#xa;PK FeatureId&#xa;Code (UQ)&#xa;NameVi, NameEn, ModuleGroup" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#1E293B;strokeColor=#38BDF8;fontColor=#F8FAFC;fontSize=11;" vertex="1" parent="g1">
+          <mxGeometry x="450" y="310" width="190" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="n_g1" value="📝 FILE CODE:&#xa;Controllers/AuthController.cs&#xa;Controllers/EnterpriseController.cs&#xa;Services/AuthService.cs" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=6;" vertex="1" parent="g1">
+          <mxGeometry x="250" y="210" width="185" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- DOMAIN 2: EV & ICE VEHICLE CATALOG + VIN INVENTORY (Gold) -->
+        <mxCell id="g2" value="NHÓM 2: SHOWROOM XE ĐIỆN (EV) &amp; XE XĂNG (ICE) + KHO SỐ KHUNG VIN (5 Bảng)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#1C1917;strokeColor=#E2C08D;fontColor=#F3D9A4;fontStyle=1;startSize=32;" vertex="1" parent="1">
+          <mxGeometry x="730" y="100" width="690" height="440" as="geometry" />
+        </mxCell>
+        <mxCell id="t_brands" value="Brands&#xa;----------------&#xa;PK BrandId&#xa;Code (UQ), Name&#xa;Country, Segment" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#292524;strokeColor=#E2C08D;fontColor=#FAFAF9;fontSize=11;" vertex="1" parent="g2">
+          <mxGeometry x="20" y="50" width="180" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="t_cats" value="VehicleCategories&#xa;----------------&#xa;PK CategoryId&#xa;Code (UQ)&#xa;NameVi, NameEn" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#292524;strokeColor=#E2C08D;fontColor=#FAFAF9;fontSize=11;" vertex="1" parent="g2">
+          <mxGeometry x="20" y="160" width="180" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="t_models" value="VehicleModels (EV / Hybrid / Petrol)&#xa;----------------&#xa;PK ModelId&#xa;ModelCode (UQ), Name&#xa;FK BrandId, CategoryId&#xa;FuelType, BasePrice, Horsepower&#xa;RangeKm, BatteryKwh, FastChargeMins&#xa;FuelConsumptionLPer100Km, ImageUrl" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#292524;strokeColor=#E2C08D;fontColor=#FAFAF9;fontSize=11;" vertex="1" parent="g2">
+          <mxGeometry x="230" y="50" width="230" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="t_trims" value="VehicleTrimsAndColors&#xa;----------------&#xa;PK TrimOptionId&#xa;FK ModelId&#xa;OptionType (Color/Interior/Tech)&#xa;OptionName, ColorHex, PriceDelta" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#292524;strokeColor=#E2C08D;fontColor=#FAFAF9;fontSize=11;" vertex="1" parent="g2">
+          <mxGeometry x="230" y="225" width="230" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="t_vin" value="VehicleInventory (Kho VIN)&#xa;----------------&#xa;PK InventoryId&#xa;VinNumber (UQ)&#xa;FK ModelId, ShowroomId&#xa;ExteriorColor, CostPrice, SellingPrice&#xa;Status (Display/InStock/Reserved/Sold)&#xa;OdometerKm, BatterySoHPercent" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#292524;strokeColor=#E2C08D;fontColor=#FAFAF9;fontSize=11;" vertex="1" parent="g2">
+          <mxGeometry x="480" y="50" width="195" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="n_g2" value="📝 FILE CODE:&#xa;Controllers/VehiclesController.cs&#xa;autoverse-web/components/ShowroomPage.tsx&#xa;autoverse-mobile/src/App.tsx" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=6;" vertex="1" parent="g2">
+          <mxGeometry x="480" y="235" width="195" height="95" as="geometry" />
+        </mxCell>
+
+        <!-- DOMAIN 3: AI COPILOT & SETTINGS (Purple) -->
+        <mxCell id="g3" value="NHÓM 3: TRÍ TUỆ NHÂN TẠO AI COPILOT &amp; CẤU HÌNH ĐỘNG (2 Bảng)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#1E1B4B;strokeColor=#A78BFA;fontColor=#C4B5FD;fontStyle=1;startSize=32;" vertex="1" parent="1">
+          <mxGeometry x="1450" y="100" width="670" height="440" as="geometry" />
+        </mxCell>
+        <mxCell id="t_ai" value="AiConversations (Đồng bộ Web + App)&#xa;----------------&#xa;PK ConversationId&#xa;SessionId, FK CustomerId&#xa;Channel (Web | MobileApp)&#xa;UserMessage, AiResponse&#xa;DetectedIntent, RecommendedModelCodes&#xa;CreatedAt" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#312E81;strokeColor=#A78BFA;fontColor=#F8FAFC;fontSize=11;" vertex="1" parent="g3">
+          <mxGeometry x="30" y="60" width="290" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="t_settings" value="SystemSettings (Tham số Động)&#xa;----------------&#xa;PK SettingKey&#xa;SettingValue&#xa;Description, UpdatedAt&#xa;(ElectricityPrice, PetrolPrice,&#xa;EvTax=0%, BankRate, GeminiApiKey)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#312E81;strokeColor=#A78BFA;fontColor=#F8FAFC;fontSize=11;" vertex="1" parent="g3">
+          <mxGeometry x="350" y="60" width="290" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="n_g3" value="📝 FILE CODE AI COPILOT:&#xa;• Backend RAG/Rule Engine: src/AutoVerse.Api/Services/AiAdvisorService.cs&#xa;• API Endpoint: src/AutoVerse.Api/Controllers/AiCopilotController.cs&#xa;• Web Widget: src/autoverse-web/src/components/AiCopilotWidget.tsx&#xa;• Mobile AI Tab: src/autoverse-mobile/src/App.tsx (tab === 'ai')" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="g3">
+          <mxGeometry x="30" y="250" width="610" height="115" as="geometry" />
+        </mxCell>
+
+        <!-- DOMAIN 4: CRM, SALES, TEST DRIVE, TRADE-IN & ORDERS (Emerald) -->
+        <mxCell id="g4" value="NHÓM 4: KHÁCH HÀNG, CRM PIPELINE, LÁI THỬ QR, THU CŨ ĐỔI MỚI &amp; HỢP ĐỒNG BÁN XE (6 Bảng)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#022C22;strokeColor=#10B981;fontColor=#6EE7B7;fontStyle=1;startSize=32;" vertex="1" parent="1">
+          <mxGeometry x="40" y="580" width="1140" height="440" as="geometry" />
+        </mxCell>
+        <mxCell id="t_cust" value="Customers&#xa;----------------&#xa;PK CustomerId&#xa;CustomerCode (UQ), FullName&#xa;Phone, Email (UQ), PasswordHash&#xa;VipTier (Silver/Gold/Platinum)&#xa;LoyaltyPoints, PreferredFuelType" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#064E3B;strokeColor=#10B981;fontColor=#ECFDF5;fontSize=11;" vertex="1" parent="g4">
+          <mxGeometry x="25" y="55" width="220" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="t_leads" value="SalesLeads (CRM Pipeline)&#xa;----------------&#xa;PK LeadId, LeadCode (UQ)&#xa;FK CustomerId, InterestedModelId&#xa;FK AssignedSalesId&#xa;SourceChannel (Web/Mobile/AI)&#xa;Stage (New-&gt;TestDrive-&gt;Won)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#064E3B;strokeColor=#10B981;fontColor=#ECFDF5;fontSize=11;" vertex="1" parent="g4">
+          <mxGeometry x="280" y="55" width="235" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="t_td" value="TestDriveBookings (QR Pass)&#xa;----------------&#xa;PK BookingId, BookingCode (UQ)&#xa;FK CustomerId, ModelId, ShowroomId&#xa;ScheduledAt, QrCodeToken (UQ)&#xa;SourcePlatform (Web/MobileApp)&#xa;Status (Scheduled/CheckedIn/Done)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#064E3B;strokeColor=#10B981;fontColor=#ECFDF5;fontSize=11;" vertex="1" parent="g4">
+          <mxGeometry x="550" y="55" width="250" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tradein" value="TradeInRequests&#xa;----------------&#xa;PK TradeInId, RequestCode&#xa;FK CustomerId, TargetModelId&#xa;CurrentVehicleMake/Model&#xa;ManufactureYear, OdometerKm&#xa;EstimatedValue, Status" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#064E3B;strokeColor=#10B981;fontColor=#ECFDF5;fontSize=11;" vertex="1" parent="g4">
+          <mxGeometry x="835" y="55" width="275" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="t_orders" value="VehicleOrders (Hợp đồng &amp; Trả góp)&#xa;----------------&#xa;PK OrderId, OrderCode (UQ)&#xa;FK CustomerId, InventoryId (VIN), SalesEmployeeId, PromotionId&#xa;VehicleBasePrice, OptionsPrice, DiscountAmount, RegistrationTax&#xa;TotalOnRoadPrice, DepositAmount, PaymentType (Full/Installment)&#xa;LoanTermMonths, MonthlyInstallment, SalesCommissionAmount&#xa;SourcePlatform, Status, RowVersion (Chống đặt trùng VIN)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#064E3B;strokeColor=#10B981;fontColor=#ECFDF5;fontSize=11;" vertex="1" parent="g4">
+          <mxGeometry x="25" y="230" width="490" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="t_promos" value="Promotions&#xa;----------------&#xa;PK PromotionId, Code (UQ)&#xa;Title, ApplicableFuelType&#xa;DiscountAmount / DiscountPercent&#xa;StartDate, EndDate, IsActive" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#064E3B;strokeColor=#10B981;fontColor=#ECFDF5;fontSize=11;" vertex="1" parent="g4">
+          <mxGeometry x="550" y="230" width="250" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="n_g4" value="📝 FILE CODE KINH DOANH &amp; CRM:&#xa;• Controllers/SalesController.cs&#xa;• Hubs/AutoVerseHub.cs (SignalR Realtime)&#xa;• autoverse-web/components/EnterpriseErpPortal.tsx&#xa;• autoverse-web/components/CustomerGarageModal.tsx" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=6;" vertex="1" parent="g4">
+          <mxGeometry x="835" y="230" width="275" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- DOMAIN 5: SERVICE CENTER, PARTS & EV CHARGING (Cyan/Rose) -->
+        <mxCell id="g5" value="NHÓM 5: XƯỞNG DỊCH VỤ 5S, PHỤ TÙNG &amp; MẠNG LƯỚI TRẠM SẠC SIÊU NHANH EV (4 Bảng)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#164E63;strokeColor=#22D3EE;fontColor=#67E8F9;fontStyle=1;startSize=32;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="580" width="910" height="440" as="geometry" />
+        </mxCell>
+        <mxCell id="t_charger" value="ChargingStations (Trạm Sạc EV)&#xa;----------------&#xa;PK StationId, StationCode (UQ)&#xa;FK ShowroomId&#xa;Name, PowerKw (180-350kW)&#xa;ConnectorType, PricePerKwh&#xa;Status (Available/Charging/Maint)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#0E7490;strokeColor=#22D3EE;fontColor=#ECFEFF;fontSize=11;" vertex="1" parent="g5">
+          <mxGeometry x="25" y="55" width="250" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="t_service" value="ServiceAppointments (Lệnh Xưởng)&#xa;----------------&#xa;PK ServiceId, ServiceCode (UQ)&#xa;FK CustomerId, ShowroomId, TechnicianId&#xa;VehicleName, PlateOrVin, FuelType&#xa;BatteryHealthSoH (%), LaborCost&#xa;PartsCost, TotalCost, Status" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#0E7490;strokeColor=#22D3EE;fontColor=#ECFEFF;fontSize=11;" vertex="1" parent="g5">
+          <mxGeometry x="305" y="55" width="280" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="t_parts" value="PartsInventory (Kho Phụ tùng/Pin)&#xa;----------------&#xa;PK PartId, PartCode (UQ)&#xa;Name, Category, ApplicableFuelType&#xa;UnitPrice, StockQuantity&#xa;LowStockThreshold" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#0E7490;strokeColor=#22D3EE;fontColor=#ECFEFF;fontSize=11;" vertex="1" parent="g5">
+          <mxGeometry x="615" y="55" width="265" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="t_sparts" value="ServiceOrderParts (Chi tiết N-N)&#xa;----------------&#xa;PK,FK ServiceId&#xa;PK,FK PartId&#xa;Quantity, UnitPriceSnapshot, LineTotal" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#0E7490;strokeColor=#22D3EE;fontColor=#ECFEFF;fontSize=11;" vertex="1" parent="g5">
+          <mxGeometry x="305" y="245" width="280" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="n_g5" value="📝 FILE CODE XƯỞNG 5S &amp; SẠC EV:&#xa;• Controllers/ServiceCenterController.cs&#xa;• autoverse-web/components/EnterpriseErpPortal.tsx (tab === 'service')&#xa;• autoverse-mobile/src/App.tsx (tab === 'charging')" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=6;" vertex="1" parent="g5">
+          <mxGeometry x="25" y="245" width="250" height="115" as="geometry" />
+        </mxCell>
+
+        <!-- Key Relationships -->
+        <mxCell id="e1" edge="1" parent="g1" source="t_roles" target="t_rp" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#38BDF8;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" edge="1" parent="g1" source="t_features" target="t_rp" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#38BDF8;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" edge="1" parent="g1" source="t_employees" target="t_attend" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#38BDF8;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" edge="1" parent="g2" source="t_brands" target="t_models" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#E2C08D;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" edge="1" parent="g2" source="t_cats" target="t_models" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#E2C08D;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" edge="1" parent="g2" source="t_models" target="t_trims" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#E2C08D;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" edge="1" parent="g2" source="t_models" target="t_vin" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#E2C08D;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" edge="1" parent="g4" source="t_cust" target="t_orders" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#10B981;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" edge="1" parent="g4" source="t_cust" target="t_leads" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#10B981;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10" edge="1" parent="g4" source="t_promos" target="t_orders" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#10B981;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" edge="1" parent="g5" source="t_service" target="t_sparts" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#22D3EE;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e12" edge="1" parent="g5" source="t_parts" target="t_sparts" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#22D3EE;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
