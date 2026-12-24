@@ -15,6 +15,7 @@ builder.Services.AddDbContext<AutoVerseDbContext>(options =>
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AiAdvisorService>();
+builder.Services.AddScoped<AutonomousOpsService>();
 
 var jwtKey = builder.Configuration["Jwt:Key"] ?? "AutoVerseEnterpriseJwtSecretKey2026_SuperLongSafeKey!";
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

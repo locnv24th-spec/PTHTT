@@ -15,11 +15,13 @@ public class AuthController : ControllerBase
 {
     private readonly AutoVerseDbContext _db;
     private readonly AuthService _auth;
+    private readonly AutonomousOpsService _ops;
 
-    public AuthController(AutoVerseDbContext db, AuthService auth)
+    public AuthController(AutoVerseDbContext db, AuthService auth, AutonomousOpsService ops)
     {
         _db = db;
         _auth = auth;
+        _ops = ops;
     }
 
     [HttpPost("login")]

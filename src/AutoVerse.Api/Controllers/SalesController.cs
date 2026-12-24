@@ -7,6 +7,7 @@ using AutoVerse.Api.Data;
 using AutoVerse.Api.DTOs;
 using AutoVerse.Api.Hubs;
 using AutoVerse.Api.Models;
+using AutoVerse.Api.Services;
 
 namespace AutoVerse.Api.Controllers;
 
@@ -17,11 +18,141 @@ public class SalesController : ControllerBase
 {
     private readonly AutoVerseDbContext _db;
     private readonly IHubContext<AutoVerseHub> _hub;
+    private readonly AutonomousOpsService _ops;
+    private readonly AuthService _auth;
 
-    public SalesController(AutoVerseDbContext db, IHubContext<AutoVerseHub> hub)
+    public SalesController(AutoVerseDbContext db, IHubContext<AutoVerseHub> hub, AutonomousOpsService ops, AuthService auth)
     {
         _db = db;
         _hub = hub;
+        _ops = ops;
+        _auth = auth;
+    }
+
+    // ==================== PRIVATE CONCIERGE & GUEST TEST-DRIVE BOOKING (KHÔNG BẮT BUỘC ĐĂNG NHẬP TRƯỚC) ====================
+    [AllowAnonymous]
+    [HttpPost("concierge-booking")]
+    public async Task<IActionResult> ConciergeBooking([FromBody] GuestConciergeBookingRequest req)
+    {
+        if (string.IsNullOrWhiteSpace(req.FullName) || string.IsNullOrWhiteSpace(req.Phone))
+            return BadRequest(new { message = "Vui lòng nhập Họ tên và Số điện thoại liên hệ." });
+
+        var model = await _db.VehicleModels.FindAsync(req.ModelId);
+        if (model == null) return NotFound(new { message = "Không tìm thấy mẫu xe đã chọn." });
+
+        Customer? cust = null;
+        if (User.Identity?.IsAuthenticated == true && User.FindFirstValue("account_type") == "customer")
+        {
+            var cid = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            cust = await _db.Customers.FindAsync(cid);
+        }
+        var phoneTrim = req.Phone.Trim();
+        var emailTrim = string.IsNullOrWhiteSpace(req.Email) ? $"vip.{phoneTrim}@client.autoverse.vn" : req.Email.Trim().ToLowerInvariant();
+        cust ??= await _db.Customers.FirstOrDefaultAsync(c => c.Phone == phoneTrim || c.Email.ToLower() == emailTrim);
+
+        if (cust == null)
+        {
+            var nextNum = (await _db.Customers.CountAsync()) + 1;
+            cust = new Customer
+            {
+                CustomerCode = $"KH{nextNum:0000}",
+                FullName = req.FullName.Trim(),
+                Phone = phoneTrim,
+                Email = emailTrim,
+                City = "TP. Hồ Chí Minh",
+                PasswordHash = _auth.HashPassword("123456"),
+                VipTier = model.BasePrice >= 2_500_000_000m ? "Gold" : "Silver",
+                LoyaltyPoints = 1000,
+                PreferredFuelType = model.FuelType,
+                RegisteredAt = DateTime.Now,
+                IsActive = true
+            };
+            _db.Customers.Add(cust);
+            await _db.SaveChangesAsync();
+        }
+
+        var dealValue = req.BudgetMax ?? model.BasePrice;
+        var assignee = await _ops.SelectOptimalAssigneeAsync("SALES", req.ShowroomId, dealValue);
+        var profile = _ops.ComputePriorityProfile(cust.VipTier, dealValue, req.RequestType == "TestDrive" ? "TestDriveScheduled" : "New",
+            req.SourcePlatform == "MobileApp" ? "MobileApp" : "WebShowroom", false);
+
+        string? qrCodeToken = null;
+        string? bookingCode = null;
+        if (req.RequestType == "TestDrive")
+        {
+            var seq = (await _db.TestDriveBookings.CountAsync()) + 1;
+            var td = new TestDriveBooking
+            {
+                BookingCode = $"TD-{DateTime.Now:yyyy}-{seq:000}",
+                CustomerId = cust.CustomerId,
+                ModelId = model.ModelId,
+                ShowroomId = req.ShowroomId,
+                AssignedSalesId = assignee?.EmployeeId ?? 3,
+                ScheduledAt = req.ScheduledAt ?? DateTime.Now.AddDays(1),
+                QrCodeToken = $"AV-VIP-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}",
+                SourcePlatform = req.SourcePlatform == "MobileApp" ? "MobileApp" : "Web",
+                Status = "Scheduled",
+                Feedback = req.Notes,
+                CreatedAt = DateTime.Now
+            };
+            _db.TestDriveBookings.Add(td);
+            qrCodeToken = td.QrCodeToken;
+            bookingCode = td.BookingCode;
+        }
+
+        var leadSeq = (await _db.SalesLeads.CountAsync()) + 1;
+        var lead = new SalesLead
+        {
+            LeadCode = $"LD-{DateTime.Now:yyyy}-{leadSeq:000}",
+            CustomerId = cust.CustomerId,
+            FullName = cust.FullName,
+            Phone = cust.Phone,
+            Email = cust.Email,
+            InterestedModelId = model.ModelId,
+            AssignedSalesId = assignee?.EmployeeId ?? 3,
+            SourceChannel = req.SourcePlatform == "MobileApp" ? "MobileApp" : "WebShowroom",
+            Stage = req.RequestType == "TestDrive" ? "TestDriveScheduled" : "New",
+            BudgetMax = dealValue,
+            PriorityScore = profile.Score,
+            PriorityTier = profile.Tier,
+            AutoPriorityReason = profile.Reason,
+            SlaDueAt = DateTime.Now.AddMinutes(profile.SlaMins),
+            Notes = string.IsNullOrWhiteSpace(req.Notes) ? $"Yêu cầu {req.RequestType} cho {model.Name}" : req.Notes,
+            CreatedAt = DateTime.Now,
+            UpdatedAt = DateTime.Now
+        };
+        _db.SalesLeads.Add(lead);
+        await _db.SaveChangesAsync();
+
+        await _ops.EnqueueOrUpdateWorkItemAsync(
+            req.RequestType == "TestDrive" ? "TestDrive" : "Lead",
+            bookingCode ?? lead.LeadCode,
+            $"[Auto {profile.Tier}] {(req.RequestType == "TestDrive" ? "Đón tiếp Lái thử" : "Tư vấn Báo giá Riêng")} {model.Name} — KH {cust.FullName}",
+            profile.Score, profile.Tier, profile.Reason,
+            $"AI Đề xuất: Liên hệ xác nhận với KH {cust.FullName} ({cust.Phone}) trong {profile.SlaMins} phút; chuẩn bị báo giá lăn bánh & phương án tài chính.",
+            req.ShowroomId, assignee?.EmployeeId, profile.SlaMins,
+            req.RequestType == "TestDrive" ? "RULE-QR-TESTDRIVE" : "RULE-VIP-PLATINUM");
+
+        await _hub.Clients.All.SendAsync("DataSynced", new
+        {
+            eventType = req.RequestType == "TestDrive" ? "VIP_TEST_DRIVE_BOOKED" : "CONCIERGE_LEAD_CREATED",
+            sourcePlatform = req.SourcePlatform,
+            payload = new { lead.LeadCode, bookingCode, qrCodeToken, priorityTier = profile.Tier, assignedTo = assignee?.FullName }
+        });
+
+        return Ok(new
+        {
+            lead.LeadCode,
+            bookingCode,
+            qrCodeToken,
+            priorityScore = profile.Score,
+            priorityTier = profile.Tier,
+            slaMinutes = profile.SlaMins,
+            assignedAdvisor = assignee?.FullName ?? "Chuyên viên AutoVerse Concierge",
+            message = req.RequestType == "TestDrive"
+                ? $"Đã xác nhận lịch trải nghiệm lái thử riêng tư! Chuyên viên {assignee?.FullName ?? "Concierge"} sẽ đón tiếp quý khách."
+                : $"Đã ghi nhận yêu cầu tư vấn riêng! Hệ thống Auto-Priority ({profile.Tier}) đã phân công {assignee?.FullName ?? "Chuyên viên Senior"} phản hồi trong {profile.SlaMins} phút."
+        });
     }
 
     // ==================== TEST DRIVES (Đồng bộ Web <-> Mobile App <-> ERP) ====================
@@ -95,6 +226,17 @@ public class SalesController : ControllerBase
         });
 
         await _db.SaveChangesAsync();
+
+        var tdModel = await _db.VehicleModels.FindAsync(req.ModelId);
+        var tdAssignee = await _ops.SelectOptimalAssigneeAsync("SALES", req.ShowroomId, tdModel?.BasePrice ?? 1_800_000_000m);
+        var tdPrio = _ops.ComputePriorityProfile(cust?.VipTier, tdModel?.BasePrice ?? 1_800_000_000m, "TestDriveScheduled", td.SourcePlatform, false);
+        await _ops.EnqueueOrUpdateWorkItemAsync(
+            "TestDrive", td.BookingCode,
+            $"Chuẩn bị Xe Lái thử {tdModel?.Name} & Đón QR {td.QrCodeToken} — KH {cust?.FullName}",
+            tdPrio.Score, tdPrio.Tier, tdPrio.Reason,
+            $"AI Đề xuất: Điều xe lái thử sẵn sàng trước giờ hẹn, chuẩn bị bảng TCO 5 năm cho KH {cust?.FullName}.",
+            req.ShowroomId, tdAssignee?.EmployeeId ?? 3, tdPrio.SlaMins, "RULE-QR-TESTDRIVE");
+
         await _hub.Clients.All.SendAsync("DataSynced", new
         {
             eventType = "TEST_DRIVE_BOOKED",
@@ -115,6 +257,7 @@ public class SalesController : ControllerBase
 
         td.Status = td.Status == "Scheduled" ? "CheckedIn" : "Completed";
         await _db.SaveChangesAsync();
+
         await _hub.Clients.All.SendAsync("DataSynced", new { eventType = "TEST_DRIVE_UPDATED", sourcePlatform = "ERP", payload = new { td.BookingCode, td.Status } });
         return Ok(new { message = $"Đã cập nhật lịch {td.BookingCode} ({td.Customer.FullName} - {td.Model.Name}) sang '{td.Status}'!", td.Status });
     }
@@ -196,10 +339,13 @@ public class SalesController : ControllerBase
             monthly = Math.Round((decimal)((double)loanPrincipal * (r * Math.Pow(1 + r, termMonths.Value)) / (Math.Pow(1 + r, termMonths.Value) - 1)), 0);
         }
 
-        // Khóa số VIN ngay lập tức (Chống trùng đơn giữa Web & Mobile App!)
+        // Khóa số VIN ngay lập tức + Auto-Dispatch nhân sự tối ưu (Chống trùng đơn giữa Web & Mobile App!)
         inv.Status = "Reserved";
-        var salesId = type == "employee" ? uid : 3;
-        var salesEmp = await _db.Employees.Include(e => e.Role).FirstOrDefaultAsync(e => e.EmployeeId == salesId);
+        var optimalEmp = type == "employee"
+            ? await _db.Employees.Include(e => e.Role).FirstOrDefaultAsync(e => e.EmployeeId == uid)
+            : await _ops.SelectOptimalAssigneeAsync("SALES", inv.ShowroomId, totalOnRoad);
+        var salesId = optimalEmp?.EmployeeId ?? 3;
+        var salesEmp = optimalEmp ?? await _db.Employees.Include(e => e.Role).FirstOrDefaultAsync(e => e.EmployeeId == salesId);
         var commission = Math.Round(totalOnRoad * (salesEmp?.Role.CommissionRatePercent ?? 1.0m) / 100m, 0);
 
         var seq = (await _db.VehicleOrders.CountAsync()) + 1;
@@ -238,6 +384,15 @@ public class SalesController : ControllerBase
         }
 
         await _db.SaveChangesAsync();
+
+        var prio = _ops.ComputePriorityProfile(cust?.VipTier, totalOnRoad, "Negotiating", order.SourcePlatform, true);
+        await _ops.EnqueueOrUpdateWorkItemAsync(
+            "Order", order.OrderCode,
+            $"Hoàn tất Hợp đồng A4 & Bàn giao VIN {inv.VinNumber} ({inv.Model.Name}) — KH {cust?.FullName}",
+            prio.Score, prio.Tier, prio.Reason,
+            $"AI Đề xuất: Xác nhận khoản đặt cọc {deposit:N0}đ, xuất Hợp đồng A4 cho KH {cust?.FullName} trong {prio.SlaMins} phút.",
+            inv.ShowroomId, salesId, prio.SlaMins, "RULE-VIN-DEPOSIT");
+
         await _hub.Clients.All.SendAsync("DataSynced", new
         {
             eventType = "ORDER_DEPOSITED",
@@ -265,6 +420,7 @@ public class SalesController : ControllerBase
             order.Inventory.Status = "ShowroomDisplay";
         }
         await _db.SaveChangesAsync();
+
         await _hub.Clients.All.SendAsync("DataSynced", new { eventType = "ORDER_STATUS_UPDATED", sourcePlatform = "ERP", payload = new { order.OrderCode, st } });
         return Ok(order);
     }
@@ -276,10 +432,13 @@ public class SalesController : ControllerBase
         var list = await _db.SalesLeads
             .Include(l => l.InterestedModel)
             .Include(l => l.AssignedSales)
-            .OrderByDescending(l => l.UpdatedAt)
+            .OrderByDescending(l => l.PriorityScore)
+            .ThenByDescending(l => l.UpdatedAt)
             .Select(l => new
             {
-                l.LeadId, l.LeadCode, l.FullName, l.Phone, l.Email, l.SourceChannel, l.Stage, l.BudgetMax, l.Notes, l.CreatedAt,
+                l.LeadId, l.LeadCode, l.FullName, l.Phone, l.Email, l.SourceChannel, l.Stage, l.BudgetMax,
+                l.PriorityScore, l.PriorityTier, l.AutoPriorityReason, l.SlaDueAt,
+                l.Notes, l.CreatedAt,
                 modelName = l.InterestedModel != null ? l.InterestedModel.Name : "Chưa chọn",
                 salesName = l.AssignedSales != null ? l.AssignedSales.FullName : "Chưa gán"
             }).ToListAsync();
@@ -370,6 +529,17 @@ public class SalesController : ControllerBase
         };
         _db.TradeInRequests.Add(ti);
         await _db.SaveChangesAsync();
+
+        var tiCust = await _db.Customers.FindAsync(customerId);
+        var tiAssignee = await _ops.SelectOptimalAssigneeAsync("SALES", 1, estimated);
+        var tiPrio = _ops.ComputePriorityProfile(tiCust?.VipTier, estimated, "Negotiating", "WebShowroom", true);
+        await _ops.EnqueueOrUpdateWorkItemAsync(
+            "TradeIn", ti.RequestCode,
+            $"Thẩm định & Phê duyệt Giá Thu cũ {ti.CurrentVehicleMake} {ti.CurrentVehicleModel} ({estimated / 1e6m:N0}tr) — KH {tiCust?.FullName}",
+            tiPrio.Score, tiPrio.Tier, tiPrio.Reason,
+            $"AI Đề xuất: Kiểm định hồ sơ thu cũ {ti.RequestCode} và gửi báo giá đối trừ xe mới trong {tiPrio.SlaMins} phút.",
+            1, tiAssignee?.EmployeeId ?? 3, tiPrio.SlaMins, "RULE-VIP-PLATINUM");
+
         await _hub.Clients.All.SendAsync("DataSynced", new { eventType = "TRADEIN_SUBMITTED", sourcePlatform = type == "customer" ? "CustomerPortal" : "ERP", payload = new { ti.RequestCode, ti.EstimatedValue } });
         return Ok(ti);
     }

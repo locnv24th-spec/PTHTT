@@ -198,6 +198,10 @@ public class SalesLead
     public string SourceChannel { get; set; } = "WebShowroom";
     public string Stage { get; set; } = "New";
     public decimal? BudgetMax { get; set; }
+    public int PriorityScore { get; set; } = 55;
+    public string PriorityTier { get; set; } = "P2_HIGH";
+    public string? AutoPriorityReason { get; set; }
+    public DateTime? SlaDueAt { get; set; }
     public string? Notes { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
@@ -371,4 +375,76 @@ public class SystemSetting
     public string SettingValue { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
+}
+
+public class AutomationRule
+{
+    public int RuleId { get; set; }
+    public string RuleCode { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string Category { get; set; } = "LeadScoring";
+    public string ConditionExpression { get; set; } = string.Empty;
+    public int PriorityBoost { get; set; } = 15;
+    public int SlaMinutes { get; set; } = 30;
+    public string? AutoAssignRoleCode { get; set; }
+    public bool IsActive { get; set; } = true;
+    public int ExecutionCount { get; set; }
+    public DateTime? LastExecutedAt { get; set; }
+}
+
+public class PriorityWorkItem
+{
+    public int WorkItemId { get; set; }
+    public string WorkCode { get; set; } = string.Empty;
+    public string SourceType { get; set; } = "Lead";
+    public string SourceRefCode { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public int PriorityScore { get; set; }
+    public string PriorityTier { get; set; } = "P2_HIGH";
+    public string AutoReason { get; set; } = string.Empty;
+    public string AiNextAction { get; set; } = string.Empty;
+    public int? ShowroomId { get; set; }
+    public Showroom? Showroom { get; set; }
+    public int? AssignedEmployeeId { get; set; }
+    public Employee? AssignedEmployee { get; set; }
+    public DateTime SlaDueAt { get; set; }
+    public string Status { get; set; } = "Pending";
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public DateTime? CompletedAt { get; set; }
+}
+
+public class AiManagementInsight
+{
+    public int InsightId { get; set; }
+    public string InsightCode { get; set; } = string.Empty;
+    public string Domain { get; set; } = "Revenue";
+    public string Severity { get; set; } = "Opportunity";
+    public string Title { get; set; } = string.Empty;
+    public string ExecutiveSummary { get; set; } = string.Empty;
+    public string RecommendedAction { get; set; } = string.Empty;
+    public string ActionType { get; set; } = "AUTO_DISPATCH_VIP";
+    public decimal EstimatedImpactVnd { get; set; }
+    public decimal ConfidencePercent { get; set; } = 92.5m;
+    public int? GeneratedByEmployeeId { get; set; }
+    public Employee? GeneratedByEmployee { get; set; }
+    public string Status { get; set; } = "Active";
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public DateTime? ExecutedAt { get; set; }
+}
+
+public class SystemAuditLog
+{
+    public int AuditId { get; set; }
+    public int? EmployeeId { get; set; }
+    public Employee? Employee { get; set; }
+    public int? CustomerId { get; set; }
+    public Customer? Customer { get; set; }
+    public string ActorName { get; set; } = string.Empty;
+    public string ActorRole { get; set; } = string.Empty;
+    public string ActionCode { get; set; } = string.Empty;
+    public string ModuleCode { get; set; } = string.Empty;
+    public string? TargetRef { get; set; }
+    public string Summary { get; set; } = string.Empty;
+    public string Channel { get; set; } = "WebERP";
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
 }

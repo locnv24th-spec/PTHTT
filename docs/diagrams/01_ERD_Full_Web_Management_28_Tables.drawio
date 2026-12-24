@@ -1,0 +1,254 @@
+<mxfile host="app.diagrams.net" modified="2026-12-24T16:25:00.000Z" agent="AutoVerse Enterprise Architect" version="24.7.17">
+  <diagram id="erd-full-28-tables" name="1. ERD Toàn bộ 28 Bảng Quản lý Web &amp; ERP (3NF)">
+    <mxGraphModel dx="2400" dy="1550" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2650" pageHeight="1820" math="0" shadow="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- MASTER HEADER -->
+        <mxCell id="hdr" value="AUTOVERSE ATELIER &amp; ENTERPRISE DMS — SƠ ĐỒ ERD QUẢN LÝ TOÀN BỘ HỆ THỐNG WEB, MOBILE APP, AUTO-ƯU TIÊN, AI QUẢN TRỊ &amp; RBAC (28 BẢNG CHUẨN 3NF — SQL SERVER)&#xa;Schema SQL: database/01_schema.sql | Seed: database/02_seed.sql | Views &amp; SP: database/03_views_procedures.sql | ORM: src/AutoVerse.Api/Data/AutoVerseDbContext.cs &amp; Models/Entities.cs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#111115;strokeColor=#D4AF37;strokeWidth=2.5;fontColor=#F5DFB0;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="30" y="20" width="2590" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== DOMAIN 1: STAFF ACCOUNTS, RBAC (VIEW/EDIT) & AUDIT LOG (8 TABLES) ==================== -->
+        <mxCell id="d1" value="PHÂN HỆ 1: QUẢN LÝ TÀI KHOẢN NHÂN SỰ, ADMIN, PHÂN QUYỀN RBAC 2 CẤP (XEM / SỬA) &amp; NHẬT KÝ KIỂM TOÁN (8 Bảng)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#0B1120;strokeColor=#38BDF8;strokeWidth=2;fontColor=#7DD3FC;fontStyle=1;startSize=34;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="30" y="105" width="840" height="790" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t1_showrooms" value="[1] Showrooms&#xa;──────────────────────────&#xa;PK ShowroomId : INT&#xa;UQ Code : VARCHAR(20)&#xa;   Name : NVARCHAR(140)&#xa;   City : NVARCHAR(80)&#xa;   Address : NVARCHAR(250)&#xa;   Hotline : VARCHAR(25)&#xa;   HasEvSupercharger : BIT&#xa;   HasServiceCenter : BIT&#xa;   IsActive : BIT" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#1E293B;strokeColor=#38BDF8;fontColor=#F8FAFC;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d1">
+          <mxGeometry x="25" y="55" width="245" height="175" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t2_depts" value="[2] Departments&#xa;──────────────────────────&#xa;PK DepartmentId : INT&#xa;UQ Code : VARCHAR(20)&#xa;   Name : NVARCHAR(100)&#xa;   Description : NVARCHAR(300)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#1E293B;strokeColor=#38BDF8;fontColor=#F8FAFC;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d1">
+          <mxGeometry x="295" y="55" width="245" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t3_roles" value="[3] Roles (6 Chức danh)&#xa;──────────────────────────&#xa;PK RoleId : INT&#xa;UQ Code : VARCHAR(30)&#xa;   Name : NVARCHAR(100)&#xa;   IsExecutive : BIT&#xa;   BaseMonthlySalary : DECIMAL(18,2)&#xa;   CommissionRatePercent : DECIMAL(5,2)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#1E293B;strokeColor=#38BDF8;fontColor=#F8FAFC;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d1">
+          <mxGeometry x="565" y="55" width="255" height="145" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t6_employees" value="[6] Employees (Nhân sự &amp; Admin)&#xa;──────────────────────────&#xa;PK EmployeeId : INT&#xa;UQ EmployeeCode : VARCHAR(20)&#xa;   FullName : NVARCHAR(120)&#xa;   Gender : NVARCHAR(10)&#xa;   Phone : VARCHAR(20)&#xa;UQ Email : VARCHAR(120)&#xa;   PasswordHash : NVARCHAR(256)&#xa;   HireDate : DATE&#xa;FK ShowroomId : INT&#xa;FK DepartmentId : INT&#xa;FK RoleId : INT&#xa;   SalesTargetMonthly : DECIMAL(18,2)&#xa;   IsActive : BIT" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#0F172A;strokeColor=#7DD3FC;strokeWidth=2;fontColor=#F8FAFC;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d1">
+          <mxGeometry x="25" y="275" width="275" height="245" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t5_roleperms" value="[5] RolePermissions (RBAC 18×6)&#xa;──────────────────────────&#xa;PK,FK RoleId : INT&#xa;PK,FK FeatureId : INT&#xa;      CanView : BIT (Quyền Xem)&#xa;      CanEdit : BIT (Quyền Sửa)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#1E293B;strokeColor=#38BDF8;fontColor=#F8FAFC;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d1">
+          <mxGeometry x="565" y="250" width="255" height="115" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t4_features" value="[4] Features (18 Phân hệ Web/ERP)&#xa;──────────────────────────&#xa;PK FeatureId : INT&#xa;UQ Code : VARCHAR(50)&#xa;   NameVi : NVARCHAR(120)&#xa;   NameEn : NVARCHAR(120)&#xa;   ModuleGroup : NVARCHAR(60)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#1E293B;strokeColor=#38BDF8;fontColor=#F8FAFC;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d1">
+          <mxGeometry x="565" y="405" width="255" height="125" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t7_attend" value="[7] Attendances (Chấm công Ca)&#xa;──────────────────────────&#xa;PK AttendanceId : INT&#xa;FK EmployeeId : INT&#xa;   WorkDate : DATE (UQ Emp+Date)&#xa;   CheckInTime : DATETIME2&#xa;   CheckOutTime : DATETIME2&#xa;   WorkedHours : DECIMAL(6,2)&#xa;   Status : VARCHAR(20)&#xa;   Note : NVARCHAR(250)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#1E293B;strokeColor=#38BDF8;fontColor=#F8FAFC;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d1">
+          <mxGeometry x="25" y="565" width="275" height="165" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t28_audit" value="[28] SystemAuditLogs (Nhật ký Kiểm toán Bảo mật &amp; Phân quyền)&#xa;────────────────────────────────────────────────────────&#xa;PK AuditId : INT&#xa;FK EmployeeId : INT NULL      FK CustomerId : INT NULL&#xa;   ActorName : NVARCHAR(120)  ActorRole : VARCHAR(50)&#xa;   ActionCode : VARCHAR(50)   ModuleCode : VARCHAR(50)&#xa;   TargetRef : VARCHAR(80)    Channel : VARCHAR(25)&#xa;   Summary : NVARCHAR(400)    CreatedAt : DATETIME2" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#172554;strokeColor=#60A5FA;strokeWidth=2;fontColor=#EFF6FF;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d1">
+          <mxGeometry x="335" y="565" width="485" height="165" as="geometry" />
+        </mxCell>
+
+        <mxCell id="note_d1" value="FILE CODE QUẢN LÝ TÀI KHOẢN &amp; RBAC:&#xa;• AuthController.cs &amp; Services/AuthService.cs (JWT + SHA256)&#xa;• EnterpriseController.cs (GetEmployees, CreateEmployee, UpdateRbac)&#xa;• Services/AutonomousOpsService.cs (CheckStaffPermissionAsync + LogAudit)&#xa;• Web UI: EnterpriseErpPortal.tsx (tab='staff' &amp; tab='admin')" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="d1">
+          <mxGeometry x="320" y="275" width="225" height="135" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== DOMAIN 2: VEHICLE CATALOG & VIN INVENTORY (5 TABLES) ==================== -->
+        <mxCell id="d2" value="PHÂN HỆ 2: DANH MỤC XE ĐIỆN (EV) / HYBRID / XE XĂNG, TÙY CHỌN BESPOKE &amp; KHO SỐ KHUNG VIN (5 Bảng)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#181510;strokeColor=#D4AF37;strokeWidth=2;fontColor=#F5DFB0;fontStyle=1;startSize=34;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="900" y="105" width="840" height="790" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t8_brands" value="[8] Brands (Thương hiệu)&#xa;──────────────────────────&#xa;PK BrandId : INT&#xa;UQ Code : VARCHAR(20)&#xa;   Name : NVARCHAR(80)&#xa;   Country : NVARCHAR(60)&#xa;   Segment : NVARCHAR(50)&#xa;   Tagline : NVARCHAR(200)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#292524;strokeColor=#D4AF37;fontColor=#FAFAF9;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d2">
+          <mxGeometry x="25" y="55" width="245" height="150" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t9_cats" value="[9] VehicleCategories&#xa;──────────────────────────&#xa;PK CategoryId : INT&#xa;UQ Code : VARCHAR(30)&#xa;   NameVi : NVARCHAR(100)&#xa;   NameEn : NVARCHAR(100)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#292524;strokeColor=#D4AF37;fontColor=#FAFAF9;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d2">
+          <mxGeometry x="25" y="245" width="245" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t10_models" value="[10] VehicleModels (8 Dòng EV / Hybrid / Petrol)&#xa;──────────────────────────────────────────&#xa;PK ModelId : INT&#xa;UQ ModelCode : VARCHAR(30)&#xa;   Name : NVARCHAR(140)&#xa;FK BrandId : INT&#xa;FK CategoryId : INT&#xa;   FuelType : VARCHAR(20) [EV|Hybrid|Petrol]&#xa;   BasePrice : DECIMAL(18,2)&#xa;   Horsepower : INT | TorqueNm : INT&#xa;   ZeroToHundredSec : DECIMAL(4,1)&#xa;   RangeKm : INT | BatteryKwh : DECIMAL(6,1)&#xa;   FastChargeMins : INT&#xa;   FuelConsumptionLPer100Km : DECIMAL(5,2)&#xa;   EnergyConsumptionKwhPer100Km : DECIMAL(5,2)&#xa;   Seats : INT | Drivetrain : VARCHAR(40)&#xa;   WarrantyYears : INT | ImageUrl : NVARCHAR&#xa;   IsFeatured : BIT | IsActive : BIT" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#1C1917;strokeColor=#F5DFB0;strokeWidth=2;fontColor=#FAFAF9;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d2">
+          <mxGeometry x="305" y="55" width="320" height="330" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t11_trims" value="[11] VehicleTrimsAndColors (Bespoke Studio)&#xa;──────────────────────────────────────────&#xa;PK TrimOptionId : INT&#xa;FK ModelId : INT&#xa;   OptionType : VARCHAR(20)&#xa;     [Color | Interior | Wheel | TechPackage]&#xa;   OptionName : NVARCHAR(100)&#xa;   ColorHex : VARCHAR(20)&#xa;   PriceDelta : DECIMAL(18,2)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#292524;strokeColor=#D4AF37;fontColor=#FAFAF9;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d2">
+          <mxGeometry x="25" y="425" width="315" height="165" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t12_vin" value="[12] VehicleInventory (Kho Số khung VIN — Auto-FIFO)&#xa;──────────────────────────────────────────────&#xa;PK InventoryId : INT&#xa;UQ VinNumber : VARCHAR(32)&#xa;FK ModelId : INT&#xa;FK ShowroomId : INT&#xa;   ExteriorColor : NVARCHAR(60)&#xa;   InteriorTrim : NVARCHAR(80)&#xa;   ManufactureYear : INT&#xa;   CostPrice : DECIMAL(18,2)&#xa;   SellingPrice : DECIMAL(18,2)&#xa;   Status : VARCHAR(25) [Display|InStock|Reserved|Sold]&#xa;   OdometerKm : INT&#xa;   BatterySoHPercent : DECIMAL(5,2)&#xa;   ArrivedDate : DATE (Sắp xếp ưu tiên FIFO)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#292524;strokeColor=#F5DFB0;strokeWidth=2;fontColor=#FAFAF9;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d2">
+          <mxGeometry x="380" y="425" width="435" height="245" as="geometry" />
+        </mxCell>
+
+        <mxCell id="note_d2" value="FILE CODE SHOWROOM &amp; KHO VIN:&#xa;• Controllers/VehiclesController.cs (Auto-FIFO VIN, TCO 5 năm, Lịch trả góp)&#xa;• Web Storefront: ShowroomPage.tsx &amp; CompareAndFinanceSection.tsx&#xa;• Mobile PWA: autoverse-mobile/src/App.tsx" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="d2">
+          <mxGeometry x="25" y="615" width="335" height="115" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== DOMAIN 3: AUTO-PRIORITY ENGINE, SLA QUEUE & AI MANAGEMENT (5 TABLES) ==================== -->
+        <mxCell id="d3" value="PHÂN HỆ 3: CƠ CHẾ AUTO-ƯU TIÊN TỰ ĐỘNG, HÀNG ĐỢI SLA &amp; TRỢ LÝ AI QUẢN TRỊ ĐIỀU HÀNH (5 Bảng)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#17112B;strokeColor=#A78BFA;strokeWidth=2;fontColor=#DDD6FE;fontStyle=1;startSize=34;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1770" y="105" width="850" height="790" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t25_rules" value="[25] AutomationRules (Tập Luật Auto-Ưu tiên)&#xa;──────────────────────────────────────────&#xa;PK RuleId : INT&#xa;UQ RuleCode : VARCHAR(40)&#xa;   Name : NVARCHAR(160)&#xa;   Category : VARCHAR(30)&#xa;     [LeadScoring|OrderRouting|VinFifo|ServiceSla|StockAlert]&#xa;   ConditionExpression : NVARCHAR(300)&#xa;   PriorityBoost : INT&#xa;   SlaMinutes : INT&#xa;   AutoAssignRoleCode : VARCHAR(30)&#xa;   IsActive : BIT&#xa;   ExecutionCount : INT | LastExecutedAt : DATETIME2" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#2E1065;strokeColor=#A78BFA;fontColor=#F5F3FF;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d3">
+          <mxGeometry x="25" y="55" width="390" height="230" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t26_queue" value="[26] PriorityWorkQueue (Hàng đợi SLA Tự động Ưu tiên)&#xa;──────────────────────────────────────────&#xa;PK WorkItemId : INT&#xa;UQ WorkCode : VARCHAR(30)&#xa;   SourceType : VARCHAR(30) [Lead|Order|TestDrive|TradeIn|Service|Inventory]&#xa;   SourceRefCode : VARCHAR(30)&#xa;   Title : NVARCHAR(200)&#xa;   PriorityScore : INT (0..100)&#xa;   PriorityTier : VARCHAR(20) [P1_CRITICAL|P2_HIGH|P3_STANDARD|P4_NURTURE]&#xa;   AutoReason : NVARCHAR(400)&#xa;   AiNextAction : NVARCHAR(400)&#xa;FK ShowroomId : INT NULL&#xa;FK AssignedEmployeeId : INT NULL (Auto-Dispatch)&#xa;   SlaDueAt : DATETIME2&#xa;   Status : VARCHAR(20) [Pending|InProgress|Escalated|Completed]&#xa;   CreatedAt : DATETIME2 | CompletedAt : DATETIME2" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#1E1B4B;strokeColor=#C4B5FD;strokeWidth=2;fontColor=#F5F3FF;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d3">
+          <mxGeometry x="435" y="55" width="395" height="270" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t27_insights" value="[27] AiManagementInsights (AI Quản lý &amp; Thực thi 1 Chạm)&#xa;──────────────────────────────────────────&#xa;PK InsightId : INT&#xa;UQ InsightCode : VARCHAR(30)&#xa;   Domain : VARCHAR(30) [Revenue|Inventory|CRM_SLA|AfterSales|StaffKPI]&#xa;   Severity : VARCHAR(20) [Critical|Opportunity|Optimization]&#xa;   Title : NVARCHAR(200)&#xa;   ExecutiveSummary : NVARCHAR(800)&#xa;   RecommendedAction : NVARCHAR(400)&#xa;   ActionType : VARCHAR(40) [AUTO_DISPATCH_VIP|AUTO_RESTOCK_PARTS|...]&#xa;   EstimatedImpactVnd : DECIMAL(18,2)&#xa;   ConfidencePercent : DECIMAL(5,2)&#xa;FK GeneratedByEmployeeId : INT NULL&#xa;   Status : VARCHAR(20) [Active|Executed|Dismissed]&#xa;   CreatedAt : DATETIME2 | ExecutedAt : DATETIME2" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#2E1065;strokeColor=#A78BFA;fontColor=#F5F3FF;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d3">
+          <mxGeometry x="25" y="345" width="420" height="255" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t23_aichat" value="[23] AiConversations (AI Concierge &amp; Executive)&#xa;──────────────────────────────────────────&#xa;PK ConversationId : INT&#xa;   SessionId : VARCHAR(64)&#xa;FK CustomerId : INT NULL&#xa;   Channel : VARCHAR(20) [Web|MobileApp|ExecutiveERP]&#xa;   UserMessage : NVARCHAR(1000)&#xa;   AiResponse : NVARCHAR(MAX)&#xa;   DetectedIntent : VARCHAR(50)&#xa;   RecommendedModelCodes : NVARCHAR(200)&#xa;   CreatedAt : DATETIME2" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#312E81;strokeColor=#A78BFA;fontColor=#F5F3FF;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d3">
+          <mxGeometry x="465" y="345" width="365" height="205" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t24_settings" value="[24] SystemSettings (Tham số Động Toàn hệ thống)&#xa;──────────────────────────────────────────&#xa;PK SettingKey : VARCHAR(60)&#xa;   SettingValue : NVARCHAR(300)&#xa;   Description : NVARCHAR(300) | UpdatedAt : DATETIME2" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#312E81;strokeColor=#A78BFA;fontColor=#F5F3FF;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d3">
+          <mxGeometry x="465" y="570" width="365" height="95" as="geometry" />
+        </mxCell>
+
+        <mxCell id="note_d3" value="FILE CODE AUTO-ƯU TIÊN &amp; AI QUẢN TRỊ:&#xa;• Services/AutonomousOpsService.cs (Chấm điểm 0-100, Auto-Dispatch, SLA Escalation, Thực thi AI 1 chạm)&#xa;• Services/AiAdvisorService.cs (Customer RAG + ExecutiveChatAsync + Gemini API)&#xa;• Web UI: EnterpriseErpPortal.tsx (tab='auto_ops') &amp; AiCopilotWidget.tsx" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="d3">
+          <mxGeometry x="25" y="620" width="420" height="125" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== DOMAIN 4: CUSTOMERS, CRM PIPELINE, QR TEST DRIVE, TRADE-IN & ORDERS (6 TABLES) ==================== -->
+        <mxCell id="d4" value="PHÂN HỆ 4: KHÁCH HÀNG VIP, PHỄU CRM AUTO-PRIORITY, LÁI THỬ QR, THU CŨ ĐỔI MỚI &amp; HỢP ĐỒNG BÁN XE (6 Bảng)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#04231B;strokeColor=#10B981;strokeWidth=2;fontColor=#6EE7B7;fontStyle=1;startSize=34;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="30" y="930" width="1530" height="830" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t13_customers" value="[13] Customers (Hồ sơ Khách hàng &amp; VIP)&#xa;────────────────────────────────────&#xa;PK CustomerId : INT&#xa;UQ CustomerCode : VARCHAR(20)&#xa;   FullName : NVARCHAR(120)&#xa;   Phone : VARCHAR(20)&#xa;UQ Email : VARCHAR(120)&#xa;   City : NVARCHAR(80)&#xa;   PasswordHash : NVARCHAR(256)&#xa;   VipTier : VARCHAR(20) [Silver|Gold|Platinum]&#xa;   LoyaltyPoints : INT&#xa;   PreferredFuelType : VARCHAR(20)&#xa;   RegisteredAt : DATETIME2&#xa;   IsActive : BIT" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#064E3B;strokeColor=#34D399;strokeWidth=2;fontColor=#ECFDF5;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d4">
+          <mxGeometry x="25" y="60" width="330" height="250" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t14_leads" value="[14] SalesLeads (Phễu CRM tích hợp Auto-Priority)&#xa;──────────────────────────────────────────────&#xa;PK LeadId : INT&#xa;UQ LeadCode : VARCHAR(25)&#xa;FK CustomerId : INT NULL&#xa;   FullName : NVARCHAR(120) | Phone : VARCHAR(20)&#xa;FK InterestedModelId : INT NULL&#xa;FK AssignedSalesId : INT NULL (Auto-Dispatch)&#xa;   SourceChannel : VARCHAR(30) [Web|MobileApp|AiCopilot]&#xa;   Stage : VARCHAR(30) [New-&gt;TestDrive-&gt;Negotiating-&gt;Won]&#xa;   BudgetMax : DECIMAL(18,2)&#xa;   PriorityScore : INT (0..100)&#xa;   PriorityTier : VARCHAR(20) [P1_CRITICAL..P4]&#xa;   AutoPriorityReason : NVARCHAR(350)&#xa;   SlaDueAt : DATETIME2&#xa;   Notes : NVARCHAR(500) | UpdatedAt : DATETIME2" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#064E3B;strokeColor=#10B981;fontColor=#ECFDF5;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d4">
+          <mxGeometry x="405" y="60" width="420" height="265" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t15_testdrives" value="[15] TestDriveBookings (Đặt lịch Lái thử &amp; QR Pass)&#xa;──────────────────────────────────────────────&#xa;PK BookingId : INT&#xa;UQ BookingCode : VARCHAR(25)&#xa;FK CustomerId : INT&#xa;FK ModelId : INT&#xa;FK ShowroomId : INT&#xa;FK AssignedSalesId : INT NULL&#xa;   ScheduledAt : DATETIME2&#xa;UQ QrCodeToken : VARCHAR(64)&#xa;   SourcePlatform : VARCHAR(20) [Web|MobileApp]&#xa;   Status : VARCHAR(20) [Scheduled|CheckedIn|Completed]&#xa;   CustomerRating : INT | Feedback : NVARCHAR(400)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#064E3B;strokeColor=#10B981;fontColor=#ECFDF5;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d4">
+          <mxGeometry x="870" y="60" width="380" height="235" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t16_tradein" value="[16] TradeInRequests (Định giá Thu cũ Đổi mới)&#xa;──────────────────────────────────────────&#xa;PK TradeInId : INT&#xa;UQ RequestCode : VARCHAR(25)&#xa;FK CustomerId : INT&#xa;   CurrentVehicleMake : NVARCHAR(80)&#xa;   CurrentVehicleModel : NVARCHAR(100)&#xa;   ManufactureYear : INT | OdometerKm : INT&#xa;   ConditionGrade : VARCHAR(20)&#xa;   EstimatedValue : DECIMAL(18,2)&#xa;FK TargetModelId : INT NULL&#xa;   Status : VARCHAR(20) [Pending|Approved|Rejected]" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#064E3B;strokeColor=#10B981;fontColor=#ECFDF5;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d4">
+          <mxGeometry x="870" y="340" width="380" height="205" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t18_orders" value="[18] VehicleOrders (Đơn Đặt cọc Khóa VIN, Hợp đồng A4, Trả góp &amp; Hoa hồng)&#xa;──────────────────────────────────────────────────────────────────&#xa;PK OrderId : INT                   UQ OrderCode : VARCHAR(25)&#xa;FK CustomerId : INT                FK InventoryId : INT (Khóa Số khung VIN)&#xa;FK SalesEmployeeId : INT NULL      FK PromotionId : INT NULL&#xa;   ConfiguredOptionsJson : NVARCHAR(500)&#xa;   VehicleBasePrice : DECIMAL(18,2)   OptionsPrice : DECIMAL(18,2)&#xa;   DiscountAmount : DECIMAL(18,2)     TradeInDeduction : DECIMAL(18,2)&#xa;   RegistrationTax : DECIMAL(18,2)    TotalOnRoadPrice : DECIMAL(18,2)&#xa;   DepositAmount : DECIMAL(18,2)      PaymentType : VARCHAR(20) [Full|Installment]&#xa;   LoanTermMonths : INT               InterestRatePercent : DECIMAL(5,2)&#xa;   MonthlyInstallment : DECIMAL(18,2) SalesCommissionAmount : DECIMAL(18,2)&#xa;   SourcePlatform : VARCHAR(20)       Status : VARCHAR(25)&#xa;   CreatedAt : DATETIME2              DeliveredAt : DATETIME2&#xa;   RowVersion : ROWVERSION (Optimistic Concurrency chống đặt trùng VIN)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#065F46;strokeColor=#34D399;strokeWidth=2;fontColor=#ECFDF5;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d4">
+          <mxGeometry x="25" y="385" width="540" height="275" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t17_promos" value="[17] Promotions (Mã Đặc quyền &amp; Chiến dịch)&#xa;────────────────────────────────────&#xa;PK PromotionId : INT&#xa;UQ Code : VARCHAR(30)&#xa;   Title : NVARCHAR(150)&#xa;   ApplicableFuelType : VARCHAR(20)&#xa;   DiscountAmount : DECIMAL(18,2)&#xa;   DiscountPercent : DECIMAL(5,2)&#xa;   StartDate : DATETIME2 | EndDate : DATETIME2&#xa;   IsActive : BIT" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#064E3B;strokeColor=#10B981;fontColor=#ECFDF5;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d4">
+          <mxGeometry x="590" y="385" width="255" height="200" as="geometry" />
+        </mxCell>
+
+        <mxCell id="note_d4" value="FILE CODE BÁN HÀNG, CONCIERGE &amp; HỢP ĐỒNG A4:&#xa;• Controllers/SalesController.cs (ConciergeBooking không cần tạo TK trước, CreateOrder khóa VIN, QR Check-in, Trade-In)&#xa;• Hubs/AutoVerseHub.cs (SignalR Realtime Web ↔ Mobile App ↔ ERP)&#xa;• Web UI: ShowroomPage.tsx (Phiếu báo giá A4), CustomerGarageModal.tsx, EnterpriseErpPortal.tsx (Hợp đồng A4)" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="d4">
+          <mxGeometry x="25" y="685" width="760" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== DOMAIN 5: 5S WORKSHOP, PARTS & EV SUPERCHARGERS (4 TABLES + VIEWS/SP) ==================== -->
+        <mxCell id="d5" value="PHÂN HỆ 5: XƯỞNG DỊCH VỤ 5S, PHỤ TÙNG PIN EV &amp; TRẠM SẠC SIÊU NHANH 350kW (4 Bảng + Views/SP)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#082F3E;strokeColor=#22D3EE;strokeWidth=2;fontColor=#67E8F9;fontStyle=1;startSize=34;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1590" y="930" width="1030" height="830" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t19_chargers" value="[19] ChargingStations (Trạm Sạc EV 350kW)&#xa;────────────────────────────────────&#xa;PK StationId : INT&#xa;UQ StationCode : VARCHAR(25)&#xa;FK ShowroomId : INT&#xa;   Name : NVARCHAR(100)&#xa;   PowerKw : INT (180..350kW)&#xa;   ConnectorType : VARCHAR(30)&#xa;   PricePerKwh : DECIMAL(18,2)&#xa;   Status : VARCHAR(20) [Available|Charging|Maint]" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#0E7490;strokeColor=#22D3EE;fontColor=#ECFEFF;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d5">
+          <mxGeometry x="25" y="60" width="320" height="190" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t21_service" value="[21] ServiceAppointments (Lệnh Xưởng 5S &amp; Pin SoH)&#xa;──────────────────────────────────────────&#xa;PK ServiceId : INT&#xa;UQ ServiceCode : VARCHAR(25)&#xa;FK CustomerId : INT&#xa;FK ShowroomId : INT&#xa;FK TechnicianId : INT NULL&#xa;   VehicleName : NVARCHAR(140)&#xa;   PlateOrVin : VARCHAR(32)&#xa;   FuelType : VARCHAR(20) | ServiceType : NVARCHAR&#xa;   ScheduledAt : DATETIME2&#xa;   BatteryHealthSoH : DECIMAL(5,2)&#xa;   LaborCost / PartsCost / TotalCost : DECIMAL(18,2)&#xa;   Status : VARCHAR(25) [Booked-&gt;InService-&gt;Completed]" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#155E75;strokeColor=#67E8F9;strokeWidth=2;fontColor=#ECFEFF;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d5">
+          <mxGeometry x="380" y="60" width="370" height="250" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t20_parts" value="[20] PartsInventory (Kho Phụ tùng &amp; Vật tư Pin EV)&#xa;──────────────────────────────────────────&#xa;PK PartId : INT&#xa;UQ PartCode : VARCHAR(25)&#xa;   Name : NVARCHAR(140)&#xa;   Category : NVARCHAR(60)&#xa;   ApplicableFuelType : VARCHAR(20)&#xa;   UnitPrice : DECIMAL(18,2)&#xa;   StockQuantity : INT&#xa;   LowStockThreshold : INT (Kích hoạt Auto-Restock)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#0E7490;strokeColor=#22D3EE;fontColor=#ECFEFF;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d5">
+          <mxGeometry x="25" y="345" width="335" height="190" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t22_sparts" value="[22] ServiceOrderParts (Chi tiết Vật tư N-N)&#xa;────────────────────────────────────&#xa;PK,FK ServiceId : INT&#xa;PK,FK PartId : INT&#xa;      Quantity : INT&#xa;      UnitPriceSnapshot : DECIMAL(18,2)&#xa;      LineTotal : DECIMAL(18,2)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#0E7490;strokeColor=#22D3EE;fontColor=#ECFEFF;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d5">
+          <mxGeometry x="415" y="365" width="335" height="150" as="geometry" />
+        </mxCell>
+
+        <mxCell id="views_sp" value="VIEWS &amp; STORED PROCEDURES (database/03_views_procedures.sql)&#xa;──────────────────────────────────────────────────────&#xa;• View 1: dbo.vw_SalesByFuelType (Tổng hợp Doanh thu &amp; Lợi nhuận EV/Hybrid/Petrol)&#xa;• View 2: dbo.vw_EmployeePayrollCommission (Bảng lương cứng + Hoa hồng thực tế)&#xa;• Stored Proc: dbo.sp_UpgradeCustomerVipTier (@CustomerId -> Tự nâng Silver/Gold/Platinum)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#164E63;strokeColor=#F5DFB0;strokeWidth=1.5;fontColor=#FEF3C7;fontSize=11;fontFamily=Consolas;" vertex="1" parent="d5">
+          <mxGeometry x="25" y="575" width="725" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="note_d5" value="FILE CODE XƯỞNG 5S &amp; TRẠM SẠC:&#xa;• Controllers/ServiceCenterController.cs&#xa;• AutonomousOpsService.cs (AUTO_RESTOCK_PARTS tự động nhập +15 vật tư thiếu)&#xa;• Web ERP: EnterpriseErpPortal.tsx (tab='service') | Mobile PWA: App.tsx (tab='charging' &amp; 'garage')" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="d5">
+          <mxGeometry x="25" y="695" width="725" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== FOREIGN KEY RELATIONSHIPS (CROW'S FOOT 1 -> N) ==================== -->
+        <!-- Domain 1 internal FKs -->
+        <mxCell id="fk1" edge="1" parent="d1" source="t1_showrooms" target="t6_employees" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#38BDF8;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fk2" edge="1" parent="d1" source="t2_depts" target="t6_employees" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#38BDF8;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fk3" edge="1" parent="d1" source="t3_roles" target="t6_employees" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#38BDF8;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fk4" edge="1" parent="d1" source="t3_roles" target="t5_roleperms" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#38BDF8;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fk5" edge="1" parent="d1" source="t4_features" target="t5_roleperms" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#38BDF8;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fk6" edge="1" parent="d1" source="t6_employees" target="t7_attend" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#38BDF8;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fk7" edge="1" parent="d1" source="t6_employees" target="t28_audit" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#60A5FA;endArrow=ERmany;startArrow=ERzeroToOne;"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Domain 2 internal FKs -->
+        <mxCell id="fk8" edge="1" parent="d2" source="t8_brands" target="t10_models" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#D4AF37;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fk9" edge="1" parent="d2" source="t9_cats" target="t10_models" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#D4AF37;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fk10" edge="1" parent="d2" source="t10_models" target="t11_trims" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#D4AF37;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fk11" edge="1" parent="d2" source="t10_models" target="t12_vin" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#D4AF37;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Domain 4 internal FKs -->
+        <mxCell id="fk12" edge="1" parent="d4" source="t13_customers" target="t14_leads" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#10B981;endArrow=ERmany;startArrow=ERzeroToOne;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fk13" edge="1" parent="d4" source="t13_customers" target="t15_testdrives" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#10B981;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fk14" edge="1" parent="d4" source="t13_customers" target="t16_tradein" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#10B981;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fk15" edge="1" parent="d4" source="t13_customers" target="t18_orders" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#34D399;strokeWidth=2;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fk16" edge="1" parent="d4" source="t17_promos" target="t18_orders" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#10B981;endArrow=ERmany;startArrow=ERzeroToOne;"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Domain 5 internal FKs -->
+        <mxCell id="fk17" edge="1" parent="d5" source="t21_service" target="t22_sparts" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#22D3EE;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fk18" edge="1" parent="d5" source="t20_parts" target="t22_sparts" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#22D3EE;endArrow=ERmany;startArrow=ERone;"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Cross-Domain Master FKs -->
+        <mxCell id="xfk1" value="ShowroomId" edge="1" parent="1" source="t1_showrooms" target="t12_vin" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#94A3B8;dashed=1;endArrow=ERmany;startArrow=ERone;fontColor=#CBD5E1;fontSize=10;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="xfk2" value="InventoryId (Khóa VIN)" edge="1" parent="1" source="t12_vin" target="t18_orders" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#F5DFB0;strokeWidth=2;endArrow=ERmany;startArrow=ERone;fontColor=#F5DFB0;fontSize=10;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="xfk3" value="SalesEmployeeId" edge="1" parent="1" source="t6_employees" target="t18_orders" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#38BDF8;dashed=1;endArrow=ERmany;startArrow=ERzeroToOne;fontColor=#7DD3FC;fontSize=10;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="xfk4" value="AssignedSalesId" edge="1" parent="1" source="t6_employees" target="t14_leads" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#38BDF8;dashed=1;endArrow=ERmany;startArrow=ERzeroToOne;fontColor=#7DD3FC;fontSize=10;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="xfk5" value="AssignedEmployeeId" edge="1" parent="1" source="t6_employees" target="t26_queue" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#A78BFA;dashed=1;endArrow=ERmany;startArrow=ERzeroToOne;fontColor=#DDD6FE;fontSize=10;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="xfk6" value="GeneratedByEmployeeId" edge="1" parent="1" source="t6_employees" target="t27_insights" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#A78BFA;dashed=1;endArrow=ERmany;startArrow=ERzeroToOne;fontColor=#DDD6FE;fontSize=10;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="xfk7" value="ModelId" edge="1" parent="1" source="t10_models" target="t14_leads" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#D4AF37;dashed=1;endArrow=ERmany;startArrow=ERzeroToOne;fontColor=#F5DFB0;fontSize=10;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="xfk8" value="ModelId" edge="1" parent="1" source="t10_models" target="t15_testdrives" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#D4AF37;dashed=1;endArrow=ERmany;startArrow=ERone;fontColor=#F5DFB0;fontSize=10;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="xfk9" value="CustomerId" edge="1" parent="1" source="t13_customers" target="t21_service" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#22D3EE;dashed=1;endArrow=ERmany;startArrow=ERone;fontColor=#67E8F9;fontSize=10;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="xfk10" value="CustomerId" edge="1" parent="1" source="t13_customers" target="t23_aichat" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#A78BFA;dashed=1;endArrow=ERmany;startArrow=ERzeroToOne;fontColor=#DDD6FE;fontSize=10;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="xfk11" value="ShowroomId" edge="1" parent="1" source="t1_showrooms" target="t19_chargers" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#22D3EE;dashed=1;endArrow=ERmany;startArrow=ERone;fontColor=#67E8F9;fontSize=10;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="xfk12" value="TechnicianId" edge="1" parent="1" source="t6_employees" target="t21_service" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#22D3EE;dashed=1;endArrow=ERmany;startArrow=ERzeroToOne;fontColor=#67E8F9;fontSize=10;"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="logic-auto-priority-rbac" name="2. Cơ chế Logic Auto-Ưu tiên, AI Quản trị &amp; Phân quyền RBAC">
+    <mxGraphModel dx="1800" dy="1050" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1950" pageHeight="1150" math="0" shadow="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="lg_hdr" value="CƠ CHẾ HOẠT ĐỘNG &amp; LOGIC QUẢN TRỊ TỰ ĐỘNG: AUTO-PRIORITY ENGINE • AI EXECUTIVE COPILOT • DUAL-LEVEL RBAC (XEM / SỬA)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#111115;strokeColor=#D4AF37;strokeWidth=2.5;fontColor=#F5DFB0;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="30" width="1870" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s1" value="1. TÍN HIỆU ĐẦU VÀO ĐA KÊNH&#xa;──────────────────────────&#xa;• Khách đặt cọc khóa số VIN (Web/Mobile)&#xa;• Đặt lịch Lái thử Riêng tư (Concierge QR)&#xa;• Yêu cầu Định giá Thu cũ (Trade-In)&#xa;• Hỏi AI Concierge về TCO / Trả góp&#xa;• Kho phụ tùng 5S &lt;= Ngưỡng an toàn" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#18181B;strokeColor=#D4AF37;fontColor=#F4F4F5;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="330" height="190" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s2" value="2. THUẬT TOÁN AUTO-PRIORITY (0–100đ)&#xa;────────────────────────────────&#xa;• Hạng thẻ: Platinum (+26) | Gold (+16)&#xa;• Giá trị xe: Flagship ≥2.8 Tỷ (+22) | ≥1.5 Tỷ (+15)&#xa;• Cam kết tài chính: Có cọc / Trade-In (+18)&#xa;• Kênh số AI/Mobile (+6) | Chờ quá SLA (+12)&#xa;────────────────────────────────&#xa;→ P1_CRITICAL (≥85đ): Cam kết SLA 15 phút&#xa;→ P2_HIGH (≥70đ): Cam kết SLA 45 phút&#xa;→ P3_STANDARD (≥52đ): Cam kết SLA 120 phút" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#2E1065;strokeColor=#A78BFA;strokeWidth=2;fontColor=#F5F3FF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="430" y="130" width="400" height="215" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s3" value="3. CÂN BẰNG TẢI AUTO-DISPATCH &amp; FIFO VIN&#xa;────────────────────────────────────&#xa;• Đơn Flagship ≥ 3.0 Tỷ → Gán Giám đốc Showroom&#xa;  hoặc Senior Sales có tải Hàng đợi SLA thấp nhất&#xa;• Lệnh Xưởng / Phụ tùng → Gán Kỹ sư 5S đúng chi nhánh&#xa;• Kho VIN → Tự động ưu tiên số VIN nhập sớm nhất&#xa;  (FIFO Capital) &amp; Pin SoH 100% lên đầu Configurator&#xa;• Tự động Leo thang (Escalation) khi quá hạn SLA" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#064E3B;strokeColor=#10B981;strokeWidth=2;fontColor=#ECFDF5;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="890" y="130" width="440" height="215" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s4" value="4. AI QUẢN TRỊ HỖ TRỢ ĐIỀU HÀNH (1-CLICK)&#xa;────────────────────────────────────&#xa;• Phân tích trực tiếp 28 bảng SQL Server&#xa;• Sinh Chỉ thị Chiến lược (AiManagementInsights):&#xa;  1) AUTO_DISPATCH_VIP (Đẩy hồ sơ VIP P1)&#xa;  2) AUTO_RESTOCK_PARTS (Tự nhập +15 phụ tùng thiếu)&#xa;  3) PROMOTE_AGING_VIN (Kích hoạt ưu đãi giải phóng kho)&#xa;  4) REBALANCE_WORKLOAD (Chia đều tải nhân sự Sales)&#xa;• Chat Hỏi-Đáp Điều hành trực tiếp cho Ban Giám đốc" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#1E1B4B;strokeColor=#C4B5FD;strokeWidth=2;fontColor=#F5F3FF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1390" y="130" width="520" height="215" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s5" value="5. CƠ CHẾ TÀI KHOẢN &amp; MA TRẬN PHÂN QUYỀN RBAC 2 CẤP ĐỘ (18 PHÂN HỆ × 6 CHỨC DANH) + AUDIT LOG&#xa;──────────────────────────────────────────────────────────────────────────────────────────&#xa;• ADMIN (CEO / Super Admin): Toàn quyền XEM + SỬA cả 18/18 phân hệ, cấp mới/khóa Tài khoản Nhân sự, chỉnh Ma trận RBAC.&#xa;• DIRECTOR (Giám đốc Showroom): XEM + SỬA 16 phân hệ kinh doanh/vận hành, phê duyệt thực thi AI; Chỉ Xem (Read-Only) 2 phân hệ Hệ thống.&#xa;• SALES (Chuyên viên Tư vấn): Toàn quyền SỬA CRM, Lái thử QR, Hợp đồng, Thu cũ; Chỉ Xem (Read-Only — ẩn Giá vốn) Kho VIN, Khuyến mãi, Auto-Queue.&#xa;• SERVICE_ENG (Kỹ sư Xưởng 5S &amp; Pin EV): Toàn quyền SỬA Xưởng 5S, Kho Phụ tùng, Trạm sạc 350kW; Chỉ Xem Kho VIN &amp; BI.&#xa;• FINANCE_HR (Tài chính &amp; Nhân sự): Toàn quyền SỬA Bảng lương Hoa hồng, Báo cáo CSV, Hợp đồng; Chỉ Xem Danh bạ Nhân sự &amp; Khách VIP.&#xa;• MARKETING (CRM &amp; Chiến dịch): Toàn quyền SỬA Khuyến mãi, Huấn luyện AI, CRM; Chỉ Xem BI &amp; Danh mục xe.&#xa;→ Mọi thao tác thay đổi dữ liệu đều được kiểm tra trực tiếp trên SQL Server (CheckStaffPermissionAsync) và ghi vết vào bảng SystemAuditLogs." style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=16;fillColor=#0F172A;strokeColor=#38BDF8;strokeWidth=2;fontColor=#F8FAFC;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="420" width="1870" height="240" as="geometry" />
+        </mxCell>
+
+        <mxCell id="fl1" edge="1" parent="1" source="s1" target="s2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#D4AF37;strokeWidth=2.5;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fl2" edge="1" parent="1" source="s2" target="s3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#A78BFA;strokeWidth=2.5;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="fl3" edge="1" parent="1" source="s3" target="s4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#10B981;strokeWidth=2.5;"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

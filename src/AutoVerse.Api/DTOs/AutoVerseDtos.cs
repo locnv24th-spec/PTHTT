@@ -63,3 +63,39 @@ public record AddInventoryVinRequest(
 public record RbacUpdateRequest(int RoleId, int FeatureId, bool CanView, bool CanEdit);
 
 public record SettingUpdateRequest(string SettingKey, string SettingValue);
+
+public record GuestConciergeBookingRequest(
+    string FullName,
+    string Phone,
+    string? Email,
+    int ModelId,
+    int ShowroomId,
+    string RequestType, // "TestDrive" | "Consultation"
+    DateTime? ScheduledAt,
+    decimal? BudgetMax,
+    string? Notes,
+    string SourcePlatform
+);
+
+public record EmployeeCreateRequest(
+    string FullName,
+    string Gender,
+    string Phone,
+    string Email,
+    string Password,
+    int ShowroomId,
+    int DepartmentId,
+    int RoleId,
+    decimal SalesTargetMonthly
+);
+
+public record EmployeeUpdateRequest(
+    int RoleId,
+    int DepartmentId,
+    int ShowroomId,
+    decimal SalesTargetMonthly,
+    bool IsActive,
+    string? NewPassword
+);
+
+public record ExecutiveAiChatRequest(string Message);

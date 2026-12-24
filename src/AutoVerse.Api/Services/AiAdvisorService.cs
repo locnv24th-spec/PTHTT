@@ -246,4 +246,95 @@ public class AiAdvisorService
             return null;
         }
     }
+
+    // ==================== AI EXECUTIVE MANAGEMENT COPILOT (HỖ TRỢ QUẢN TRỊ & ĐIỀU HÀNH DOANH NGHIỆP) ====================
+    public async Task<object> ExecutiveChatAsync(string question, string actorName, string actorRole)
+    {
+        var q = question.Trim();
+        var lower = q.ToLowerInvariant();
+
+        var orders = await _db.VehicleOrders.Include(o => o.Inventory).ThenInclude(i => i.Model).Where(o => o.Status != "Cancelled").ToListAsync();
+        var inventory = await _db.VehicleInventory.Include(i => i.Model).ToListAsync();
+        var leads = await _db.SalesLeads.Include(l => l.InterestedModel).Include(l => l.AssignedSales).Where(l => l.Stage != "Won" && l.Stage != "Lost").OrderByDescending(l => l.PriorityScore).ToListAsync();
+        var queue = await _db.PriorityWorkQueue.Include(w => w.AssignedEmployee).Where(w => w.Status != "Completed").OrderByDescending(w => w.PriorityScore).ToListAsync();
+        var lowParts = await _db.PartsInventory.Where(p => p.StockQuantity <= p.LowStockThreshold).ToListAsync();
+        var insights = await _db.AiManagementInsights.Where(i => i.Status == "Active").OrderByDescending(i => i.EstimatedImpactVnd).ToListAsync();
+        var settings = await _db.SystemSettings.ToDictionaryAsync(s => s.SettingKey, s => s.SettingValue);
+        var geminiKey = settings.GetValueOrDefault("GeminiApiKey", "");
+
+        var totalRev = orders.Sum(o => o.TotalOnRoadPrice);
+        var grossProfit = orders.Sum(o => Math.Max(0, o.TotalOnRoadPrice - o.Inventory.CostPrice - o.RegistrationTax));
+        var readyVins = inventory.Count(i => i.Status is "ShowroomDisplay" or "InStock");
+        var p1Tasks = queue.Count(w => w.PriorityTier == "P1_CRITICAL");
+
+        string reply;
+        if (lower.Contains("ưu tiên") || lower.Contains("sla") || lower.Contains("khẩn") || lower.Contains("lead") || lower.Contains("gọi"))
+        {
+            var topLeads = leads.Take(3).Select(l =>
+                $"• **[{l.PriorityTier} — {l.PriorityScore}/100đ] {l.FullName}** ({l.LeadCode}): Quan tâm **{l.InterestedModel?.Name ?? "Flagship"}**, ngân sách **{(l.BudgetMax ?? 0) / 1e9m:0.00} Tỷ**, phụ trách: **{l.AssignedSales?.FullName ?? "Chờ Auto-Assign"}** — *{l.AutoPriorityReason}*");
+            reply =
+                $"**Báo cáo AI Điều hành — Danh sách Hồ sơ Auto-Ưu tiên Cao nhất hiện tại ({p1Tasks} tác vụ P1_CRITICAL):**\n\n" +
+                string.Join("\n", topLeads) +
+                $"\n\n**Khuyến nghị Hành động:** Hệ thống đang có **{queue.Count} nhiệm vụ mở** trong Hàng đợi SLA. Bạn có thể bấm **\"Chạy Auto-Ưu tiên & Phân bổ\"** ở tab *Auto-Ưu tiên & AI Ops* để tự động leo thang các hồ sơ sắp chạm hạn SLA 15 phút.";
+        }
+        else if (lower.Contains("kho") || lower.Contains("vin") || lower.Contains("tồn") || lower.Contains("phụ tùng"))
+        {
+            var byFuel = inventory.Where(i => i.Status is "ShowroomDisplay" or "InStock")
+                .GroupBy(i => i.Model.FuelType)
+                .Select(g => $"• **{g.Key}**: {g.Count()} VIN sẵn giao (Tổng giá trị vốn: **{g.Sum(x => x.CostPrice) / 1e9m:0.00} Tỷ**, biên gộp dự kiến: **+{g.Sum(x => x.SellingPrice - x.CostPrice) / 1e9m:0.00} Tỷ**)");
+            var partAlert = lowParts.Count == 0
+                ? "• Kho phụ tùng 5S ổn định 100%, không có mã vật tư dưới ngưỡng."
+                : $"• **Cảnh báo Phụ tùng ({lowParts.Count} mã thiếu):** {string.Join(", ", lowParts.Select(p => $"{p.Name} (còn {p.StockQuantity}/{p.LowStockThreshold})"))} — nên bấm **Thực thi AI Bổ sung Kho** ngay.";
+            reply =
+                $"**Phân tích AI Quản trị Tồn kho VIN & Vật tư 5S ({readyVins}/{inventory.Count} xe sẵn giao):**\n\n" +
+                string.Join("\n", byFuel) + "\n" + partAlert;
+        }
+        else if (lower.Contains("nhân sự") || lower.Contains("kpi") || lower.Contains("hoa hồng") || lower.Contains("sales"))
+        {
+            var emps = await _db.Employees.Include(e => e.Role).Where(e => e.IsActive).ToListAsync();
+            var lines = emps.Where(e => e.Role.Code is "DIRECTOR" or "SALES").Select(e =>
+            {
+                var sold = orders.Where(o => o.SalesEmployeeId == e.EmployeeId).ToList();
+                var vol = sold.Sum(o => o.TotalOnRoadPrice);
+                var openW = queue.Count(w => w.AssignedEmployeeId == e.EmployeeId);
+                var pct = e.SalesTargetMonthly > 0 ? Math.Round(vol * 100m / e.SalesTargetMonthly, 1) : 100m;
+                return $"• **{e.FullName}** ({e.Role.Name}): Doanh số **{vol / 1e9m:0.00} Tỷ** (Đạt **{pct}% KPI**), Hoa hồng **{sold.Sum(x => x.SalesCommissionAmount):N0}đ**, đang giữ **{openW} tác vụ SLA**";
+            });
+            reply = "**Đánh giá Hiệu suất Nhân sự & Cân bằng Tải Auto-Dispatch:**\n\n" + string.Join("\n", lines);
+        }
+        else
+        {
+            reply =
+                $"**Bản tin Điều hành Toàn cảnh từ AutoVerse AI Management ({actorName} — {actorRole}):**\n\n" +
+                $"• **Doanh thu Lũy kế:** **{totalRev / 1e9m:0.00} Tỷ VNĐ** | **Lợi nhuận gộp:** **+{grossProfit / 1e9m:0.00} Tỷ VNĐ**\n" +
+                $"• **Năng lực Kho VIN:** **{readyVins} xe sẵn số VIN** trên 8 dòng xe (EV, Hybrid PHEV, Petrol V6/V8)\n" +
+                $"• **Hàng đợi Auto-Ưu tiên:** **{queue.Count} nhiệm vụ đang mở** (trong đó **{p1Tasks} nhiệm vụ P1_CRITICAL** cam kết SLA 15 phút)\n" +
+                $"• **Đề xuất Chiến lược AI chờ duyệt:** **{insights.Count} chỉ thị tự động** (ước tính tác động doanh thu **{(insights.Sum(i => i.EstimatedImpactVnd) / 1e9m):0.00} Tỷ VNĐ**)\n\n" +
+                $"Bạn có thể hỏi sâu hơn: *\"Hồ sơ VIP nào cần ưu tiên gọi ngay?\"*, *\"Phân tích vốn tồn kho VIN & phụ tùng\"*, hoặc *\"Đánh giá KPI & cân bằng tải nhân sự Sales\"*.";
+        }
+
+        if (!string.IsNullOrWhiteSpace(geminiKey))
+        {
+            var llm = await TryCallGeminiAsync(geminiKey, $"[Vai trò quản lý: {actorRole}] {q}", await _db.VehicleModels.ToListAsync(), reply);
+            if (!string.IsNullOrWhiteSpace(llm)) reply = llm;
+        }
+
+        _db.AiConversations.Add(new AiConversation
+        {
+            SessionId = "exec-erp",
+            Channel = "ExecutiveERP",
+            UserMessage = $"[{actorRole}] {q}",
+            AiResponse = reply,
+            DetectedIntent = "EXECUTIVE_MANAGEMENT_COPILOT",
+            CreatedAt = DateTime.Now
+        });
+        await _db.SaveChangesAsync();
+
+        return new
+        {
+            reply,
+            summaryMetrics = new { totalRev, grossProfit, readyVins, openQueue = queue.Count, p1Tasks, activeInsights = insights.Count },
+            createdAt = DateTime.Now
+        };
+    }
 }

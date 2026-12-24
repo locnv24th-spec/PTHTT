@@ -1,6 +1,6 @@
 # AUTOVERSE ENTERPRISE — Flagship EV & Luxury Petrol Showroom • AI Copilot • DMS/ERP • Synced Mobile App
 
-> Hệ sinh thái Doanh nghiệp Ô tô Xe Xăng & Xe Điện toàn diện: **1 Central Online Server (ASP.NET Core 8 + SQL Server 24 bảng 3NF + SignalR)** đồng bộ thời gian thực với **Luxury Web Platform** và **Mobile App PWA**, tích hợp **AutoVerse AI Copilot** và **3 sơ đồ thiết kế Draw.io** có ghi chú file mã nguồn dưới từng chức năng.
+> Hệ sinh thái Thương mại & Quản trị Ô tô Hạng sang (Xe Điện EV • Hybrid PHEV • Xe Xăng ICE): **1 Central Online Server (ASP.NET Core 8 + SQL Server 28 bảng 3NF + Auto-Priority SLA Engine + AI Executive Copilot + Dual RBAC + SignalR)** đồng bộ thời gian thực giữa **Luxury Web Atelier** và **Mobile App PWA**, đi kèm **Sơ đồ ERD Draw.io Toàn bộ 28 Bảng Quản lý Hệ thống**.
 
 ---
 
@@ -8,17 +8,18 @@
 ```text
 autoverse-enterprise/
 ├── database/
-│   ├── 01_schema.sql                      # 24 bảng chuẩn hóa 3NF (SQL Server Express)
-│   ├── 02_seed.sql                        # Dữ liệu mẫu Showroom 3 miền, 6 mẫu xe EV/Hybrid/Petrol, 12 VIN
+│   ├── 01_schema.sql                      # 28 bảng chuẩn hóa 3NF (SQL Server Express: Auto-Priority, AI Ops, RBAC, Audit)
+│   ├── 02_seed.sql                        # 8 mẫu xe Flagship EV/Hybrid/Petrol, 16 VIN, 18×6 RBAC, Luật Auto-Ưu tiên & AI Insights
 │   └── 03_views_procedures.sql            # Views Doanh thu EV/ICE, Lương Hoa hồng & SP nâng hạng VIP
 ├── docs/
 │   ├── BAO_CAO_DO_AN_AUTOVERSE_ENTERPRISE.docx # Báo cáo Đồ án chuẩn học thuật (Word DOCX: mục lục nhảy trang, 11 hình HD, 10 nguồn)
 │   ├── BAO_CAO_DO_AN_AUTOVERSE_ENTERPRISE.md   # Báo cáo Đồ án phiên bản Markdown có anchor mục lục & hình ảnh
 │   ├── BAO_CAO_PTTKHTTT_AUTOVERSE.md           # Tài liệu tóm tắt PTTKHTTT
-│   ├── CODE_MAP_CHUC_NANG_VA_FILE.md           # Bảng đối chiếu chi tiết từng chức năng -> file code
-│   ├── images/                                 # 8 ảnh chụp thực tế HD + 3 sơ đồ kiến trúc/ERD 300 DPI
+│   ├── CODE_MAP_CHUC_NANG_VA_FILE.md           # Bảng đối chiếu chi tiết 23 chức năng -> file code
+│   ├── images/                                 # Ảnh chụp thực tế HD + sơ đồ kiến trúc/ERD 300 DPI
 │   └── diagrams/
-│       ├── 01_ERD_AutoVerse_24_Tables.drawio           # Sơ đồ ERD 24 bảng (mở bằng draw.io)
+│       ├── 01_ERD_Full_Web_Management_28_Tables.drawio # ERD Toàn bộ 28 bảng quản lý Web/ERP + Logic Auto-Priority & RBAC
+│       ├── 01_ERD_AutoVerse_24_Tables.drawio           # Sơ đồ ERD cốt lõi
 │       ├── 02_System_Architecture_And_CodeMap.drawio   # Kiến trúc vận hành + Note file code dưới mỗi chức năng
 │       └── 03_UML_EndToEnd_Flow_And_Sync.drawio        # Luồng nghiệp vụ End-to-End & đồng bộ Web-App
 ├── src/

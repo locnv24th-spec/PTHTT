@@ -175,10 +175,10 @@ export default function App() {
         {/* Top Mobile App Bar */}
         <header className="sticky top-0 z-30 bg-[#09090B]/90 backdrop-blur-xl border-b border-white/10 px-4 py-3 flex items-center justify-between">
           <div>
-            <div className="font-display font-extrabold text-white tracking-wider text-sm flex items-center gap-1.5">
-              AUTOVERSE <span className="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[9px]">APP</span>
+            <div className="font-display font-extrabold text-white tracking-[0.18em] text-sm flex items-center gap-1.5">
+              AUTOVERSE <span className="px-1.5 py-0.5 rounded bg-[#E2C08D]/20 text-[#F3D9A4] text-[9px]">ATELIER</span>
             </div>
-            <div className="text-[10px] text-zinc-400">Đồng bộ trực tiếp SQL Server & Web</div>
+            <div className="text-[10px] text-zinc-400">Ứng dụng Thành viên &amp; Điều khiển Trực tuyến</div>
           </div>
 
           <div className="flex items-center gap-2">
@@ -218,7 +218,7 @@ export default function App() {
               <div className="flex gap-1.5 overflow-x-auto pb-1">
                 {(['All', 'EV', 'Hybrid', 'Petrol'] as const).map((f) => (
                   <button key={f} onClick={() => setFuel(f)} className={`px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 cursor-pointer ${fuel === f ? 'gold-btn text-zinc-950' : 'bg-zinc-900 text-zinc-400 border border-white/10'}`}>
-                    {f === 'All' ? 'Tất cả' : f === 'EV' ? '⚡ Điện EV' : f === 'Hybrid' ? '🔋 Hybrid' : '🔥 Xăng ICE'}
+                    {f === 'All' ? 'Tất cả' : f === 'EV' ? 'Thuần Điện EV' : f === 'Hybrid' ? 'Hybrid PHEV' : 'Động cơ Xăng'}
                   </button>
                 ))}
               </div>
@@ -326,7 +326,7 @@ export default function App() {
                   <Award className="w-10 h-10 text-[#E2C08D] mx-auto" />
                   <div className="font-display font-bold text-white">Đăng nhập AutoVerse Mobile</div>
                   <p className="text-xs text-zinc-400">Xem hợp đồng đặt cọc xe, tình trạng sức khỏe pin EV và điểm VIP đồng bộ với Web.</p>
-                  <button onClick={demoLogin} className="w-full py-3 rounded-xl gold-btn text-zinc-950 font-extrabold text-xs cursor-pointer">Đăng nhập Demo Khách VIP</button>
+                  <button onClick={demoLogin} className="w-full py-3 rounded-xl gold-btn text-zinc-950 font-extrabold text-xs cursor-pointer">Đăng nhập Thành viên AutoVerse ID</button>
                 </div>
               ) : (
                 <>

@@ -1,9 +1,10 @@
 # BẢN ĐỒ MÃ NGUỒN (CODE MAP) — TỪNG CHỨC NĂNG NẰM Ở FILE NÀO?
 
 Tài liệu này đi kèm trực tiếp với 3 sơ đồ **Draw.io** trong thư mục `docs/diagrams/` (mở trực tiếp bằng https://app.diagrams.net hoặc extension *Draw.io Integration* trong VS Code):
-1. `docs/diagrams/01_ERD_AutoVerse_24_Tables.drawio` — Sơ đồ ERD 24 bảng SQL Server chuẩn 3NF kèm note file code theo từng nhóm bảng.
-2. `docs/diagrams/02_System_Architecture_And_CodeMap.drawio` — Sơ đồ kiến trúc vận hành **Web + Mobile App + AI + Online Server** kèm note màu vàng chỉ rõ file dưới từng chức năng.
-3. `docs/diagrams/03_UML_EndToEnd_Flow_And_Sync.drawio` — Luồng vận hành End-to-End từ Khách hàng đến Doanh nghiệp & cơ chế đồng bộ SignalR.
+1. `docs/diagrams/01_ERD_Full_Web_Management_28_Tables.drawio` — **Sơ đồ ERD Toàn bộ 28 Bảng Quản lý Hệ thống Web, Auto-Ưu tiên, AI Quản trị & RBAC (3NF)** gồm 2 trang: chi tiết 28 bảng + luồng logic Auto-Priority & Phân quyền 2 cấp (`CanView`/`CanEdit`).
+2. `docs/diagrams/01_ERD_AutoVerse_24_Tables.drawio` — Sơ đồ ERD tổng quan phân nhóm nghiệp vụ cốt lõi.
+3. `docs/diagrams/02_System_Architecture_And_CodeMap.drawio` — Sơ đồ kiến trúc vận hành **Web + Mobile App + AI + Online Server** kèm note màu vàng chỉ rõ file dưới từng chức năng.
+4. `docs/diagrams/03_UML_EndToEnd_Flow_And_Sync.drawio` — Luồng vận hành End-to-End từ Khách hàng đến Doanh nghiệp & cơ chế đồng bộ SignalR.
 
 ---
 
@@ -30,3 +31,7 @@ Tài liệu này đi kèm trực tiếp với 3 sơ đồ **Draw.io** trong thư
 | **17** | **In Hợp đồng Đặt cọc / Mua bán A4 & Duyệt Thu cũ (Trade-In)** | `src/AutoVerse.Api/Controllers/SalesController.cs` (`UpdateTradeInStatus`) | `src/autoverse-web/src/components/EnterpriseErpPortal.tsx` (`tab === 'orders'`, `'crm'`) | Đồng bộ trạng thái Hợp đồng & Trade-In | `VehicleOrders`, `TradeInRequests`, `Customers` |
 | **18** | **Quản lý Mã Khuyến mãi & Đặt lịch Xưởng 5S từ Mobile App** | `EnterpriseController.cs` (`SavePromotion`), `ServiceCenterController.cs` | `EnterpriseErpPortal.tsx` (`tab === 'admin'`) | `src/autoverse-mobile/src/App.tsx` (`tab === 'garage'`) | `Promotions`, `ServiceAppointments` |
 | **19** | **Public Online Server HTTPS Tunnel & LAN QR Mobile** | `EnterpriseController.cs` (`GetServerInfo`) + `start-public-tunnel.ps1` | `src/autoverse-web/src/App.tsx` (Modal QR Mobile App) | Truy cập trực tiếp qua LAN IP hoặc Cloudflare HTTPS | — |
+| **20** | **Cơ chế Auto-Ưu tiên Tự động, Chấm điểm SLA & Auto-Dispatch** | `Services/AutonomousOpsService.cs`, `EnterpriseController.cs` (`GetAutonomousOps`, `RunAutoPriorityEngine`) | `EnterpriseErpPortal.tsx` (`tab === 'auto_ops'`, `'crm'`) & `ShowroomPage.tsx` (Auto-Priority Sort & FIFO VIN) | Tự động đẩy tác vụ từ Mobile vào Hàng đợi SLA | `AutomationRules`, `PriorityWorkQueue`, `SalesLeads` |
+| **21** | **Trợ lý AI Quản trị Điều hành & Thực thi Tự động 1 Chạm** | `Services/AiAdvisorService.cs` (`ExecutiveChatAsync`), `AutonomousOpsService.cs` (`ExecuteAiDirectiveAsync`) | `EnterpriseErpPortal.tsx` (`tab === 'auto_ops'` — AI Directives & Executive Copilot) | — | `AiManagementInsights`, `AiConversations` |
+| **22** | **Đặt lịch Lái thử Riêng tư & Báo giá Lăn bánh A4 (Không cần đăng nhập trước)** | `SalesController.cs` (`ConciergeBooking` `[AllowAnonymous]`) | `ShowroomPage.tsx` (`#private-concierge` & Modal `Phiếu Báo Giá Lăn Bánh A4`) | — | `Customers`, `SalesLeads`, `TestDriveBookings`, `PriorityWorkQueue` |
+| **23** | **Quản lý Tài khoản Nhân sự / Admin, RBAC 2 Cấp (`CanView`/`CanEdit`) & Audit Log** | `EnterpriseController.cs` (`GetEmployeesManagement`, `CreateEmployeeAccount`, `UpdateEmployeeAccount`, `UpdateRbac`) | `EnterpriseErpPortal.tsx` (`tab === 'staff'` & `'admin'`), `CustomerGarageModal.tsx` (`AuthModal`) | — | `Employees`, `Roles`, `Features`, `RolePermissions`, `SystemAuditLogs` |

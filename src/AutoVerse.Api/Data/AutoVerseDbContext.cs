@@ -31,6 +31,10 @@ public class AutoVerseDbContext : DbContext
     public DbSet<ServiceOrderPart> ServiceOrderParts => Set<ServiceOrderPart>();
     public DbSet<AiConversation> AiConversations => Set<AiConversation>();
     public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
+    public DbSet<AutomationRule> AutomationRules => Set<AutomationRule>();
+    public DbSet<PriorityWorkItem> PriorityWorkQueue => Set<PriorityWorkItem>();
+    public DbSet<AiManagementInsight> AiManagementInsights => Set<AiManagementInsight>();
+    public DbSet<SystemAuditLog> SystemAuditLogs => Set<SystemAuditLog>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -61,6 +65,10 @@ public class AutoVerseDbContext : DbContext
         b.Entity<ServiceOrderPart>().ToTable("ServiceOrderParts").HasKey(x => new { x.ServiceId, x.PartId });
         b.Entity<AiConversation>().ToTable("AiConversations").HasKey(x => x.ConversationId);
         b.Entity<SystemSetting>().ToTable("SystemSettings").HasKey(x => x.SettingKey);
+        b.Entity<AutomationRule>().ToTable("AutomationRules").HasKey(x => x.RuleId);
+        b.Entity<PriorityWorkItem>().ToTable("PriorityWorkQueue").HasKey(x => x.WorkItemId);
+        b.Entity<AiManagementInsight>().ToTable("AiManagementInsights").HasKey(x => x.InsightId);
+        b.Entity<SystemAuditLog>().ToTable("SystemAuditLogs").HasKey(x => x.AuditId);
 
         b.Entity<VehicleModel>()
             .HasMany(m => m.TrimOptions)

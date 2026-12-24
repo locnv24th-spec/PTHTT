@@ -25,8 +25,8 @@ export const CompareAndFinanceSection: React.FC<{ models: any[]; onOpenConfig: (
   const compared = compareIds.map((id) => models.find((m) => m.modelId === id) || models[0]);
 
   const rows: { label: string; render: (m: any) => string }[] = [
-    { label: 'Loại động cơ / Nhiên liệu', render: (m) => m.fuelType === 'EV' ? '⚡ Thuần Điện (EV)' : m.fuelType === 'Hybrid' ? '🔋 Xăng Lai Điện (PHEV)' : '🔥 Động cơ Xăng (ICE)' },
-    { label: 'Giá niêm yết', render: (m) => formatBillion(m.basePrice) },
+    { label: 'Hệ truyền động', render: (m) => m.fuelType === 'EV' ? 'Thuần Điện 800V (EV)' : m.fuelType === 'Hybrid' ? 'Xăng Lai Điện (Plug-in Hybrid)' : 'Động cơ Xăng Tăng áp (ICE)' },
+    { label: 'Giá niêm yết tiêu chuẩn', render: (m) => formatBillion(m.basePrice) },
     { label: 'Lệ phí trước bạ (NĐ 51/2025)', render: (m) => m.fuelType === 'EV' ? '0% (Miễn đến 28/02/2027)' : '10% theo giá niêm yết' },
     { label: 'Công suất / Mô-men xoắn', render: (m) => `${m.horsepower} HP / ${m.torqueNm} Nm` },
     { label: 'Tăng tốc 0–100 km/h', render: (m) => `${m.zeroToHundredSec} giây` },

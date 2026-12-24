@@ -3,32 +3,50 @@
 @layer base {
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #09090B;
+    background-color: #060608;
+    color: #F4F4F5;
   }
   h1, h2, h3, .font-display {
     font-family: 'Outfit', 'Inter', sans-serif;
   }
+  .font- editorial, .font-serif-luxury {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+  }
 }
 
 .luxury-card {
-  background: linear-gradient(180deg, rgba(24, 24, 27, 0.88) 0%, rgba(14, 14, 17, 0.96) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(20, 20, 24, 0.92) 0%, rgba(10, 10, 13, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow: 0 20px 45px -22px rgba(0, 0, 0, 0.85);
 }
 
 .luxury-card:hover {
-  border-color: rgba(226, 192, 141, 0.35);
+  border-color: rgba(212, 175, 55, 0.36);
+}
+
+.luxury-glass {
+  background: rgba(12, 12, 16, 0.78);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 .gold-gradient {
-  background: linear-gradient(135deg, #F3D9A4 0%, #D4A359 50%, #B8863B 100%);
+  background: linear-gradient(135deg, #F5DFB0 0%, #D4AF37 52%, #AA8226 100%);
+}
+
+.gold-text {
+  background: linear-gradient(135deg, #FAF0D7 0%, #E2C08D 50%, #C59B43 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #09090B; }
+::-webkit-scrollbar-track { background: #060608; }
 ::-webkit-scrollbar-thumb { background: #27272A; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #3F3F46; }
 
 @media print {
   body { background: #fff !important; color: #111 !important; }
   .no-print { display: none !important; }
-  .luxury-card { background: #fff !important; border: 1px solid #d4d4d8 !important; color: #111 !important; }
+  .luxury-card { background: #fff !important; border: 1px solid #d4d4d8 !important; color: #111 !important; box-shadow: none !important; }
 }

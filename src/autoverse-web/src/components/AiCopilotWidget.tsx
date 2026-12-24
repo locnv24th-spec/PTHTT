@@ -34,7 +34,7 @@ export const AiCopilotWidget: React.FC<Props> = ({ user, open, setOpen, onSelect
   const [messages, setMessages] = useState<ChatMsg[]>([
     {
       role: 'ai',
-      text: 'Chào mừng đến với **AutoVerse AI Copilot**. Tôi đồng hành cùng bạn tư vấn chọn Xe Điện (EV), Hybrid và Xe Xăng theo ngân sách, phân tích chi phí nuôi xe 5 năm (TCO), tính trả góp ngân hàng và kiểm tra kho số khung VIN thực tế!',
+      text: 'Kính chào quý khách đến với **AutoVerse AI Concierge**. Tôi sẵn sàng hỗ trợ quý khách lựa chọn dòng Xe Thuần Điện (EV), Hybrid Hạng Sang hoặc Xe Xăng Hiệu năng cao phù hợp nhất, đối chiếu chi phí sở hữu 5 năm (TCO), hoạch định trả góp và kiểm tra số khung VIN thực tế tại Showroom.',
     },
   ]);
   const [input, setInput] = useState('');
@@ -108,7 +108,7 @@ export const AiCopilotWidget: React.FC<Props> = ({ user, open, setOpen, onSelect
         className="fixed bottom-6 right-6 z-40 group flex items-center gap-3 px-5 py-3.5 rounded-full gold-gradient text-zinc-950 font-bold text-sm shadow-2xl shadow-[#D4A359]/30 hover:scale-105 transition cursor-pointer no-print"
       >
         <Sparkles className="w-5 h-5" />
-        <span>Tư vấn AI Copilot</span>
+        <span>AI Concierge</span>
         <span className="w-2 h-2 rounded-full bg-emerald-600 animate-ping" />
       </button>
     );

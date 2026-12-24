@@ -2,7 +2,7 @@
 -- AUTOVERSE ENTERPRISE - HỆ SINH THÁI SHOWROOM XE XĂNG & XE ĐIỆN + DMS/ERP + AI
 -- File: 01_schema.sql
 -- DBMS: Microsoft SQL Server 2022/2025 Express
--- Quy mô: 24 Bảng chuẩn hóa 3NF cho Doanh nghiệp Kinh doanh & Dịch vụ Ô tô
+-- Quy mô: 28 Bảng chuẩn hóa 3NF cho Doanh nghiệp Kinh doanh, Auto-Ưu tiên & AI Quản trị Ô tô
 -- =============================================================================
 
 IF DB_ID(N'AutoVerseDB') IS NULL
@@ -15,6 +15,10 @@ USE AutoVerseDB;
 GO
 
 -- Drop theo thứ tự khóa ngoại nếu khởi tạo lại
+IF OBJECT_ID(N'dbo.SystemAuditLogs', N'U') IS NOT NULL DROP TABLE dbo.SystemAuditLogs;
+IF OBJECT_ID(N'dbo.AiManagementInsights', N'U') IS NOT NULL DROP TABLE dbo.AiManagementInsights;
+IF OBJECT_ID(N'dbo.PriorityWorkQueue', N'U') IS NOT NULL DROP TABLE dbo.PriorityWorkQueue;
+IF OBJECT_ID(N'dbo.AutomationRules', N'U') IS NOT NULL DROP TABLE dbo.AutomationRules;
 IF OBJECT_ID(N'dbo.AiConversations', N'U') IS NOT NULL DROP TABLE dbo.AiConversations;
 IF OBJECT_ID(N'dbo.ServiceOrderParts', N'U') IS NOT NULL DROP TABLE dbo.ServiceOrderParts;
 IF OBJECT_ID(N'dbo.ServiceAppointments', N'U') IS NOT NULL DROP TABLE dbo.ServiceAppointments;
@@ -156,7 +160,7 @@ CREATE TABLE dbo.VehicleModels (
     FuelConsumptionLPer100Km DECIMAL(5,2) NULL, -- Lít/100km cho Petrol / Hybrid
     EnergyConsumptionKwhPer100Km DECIMAL(5,2) NULL, -- kWh/100km cho EV
     Seats INT NOT NULL DEFAULT 5,
-    Drivetrain VARCHAR(20) NOT NULL DEFAULT 'AWD',
+    Drivetrain VARCHAR(40) NOT NULL DEFAULT 'AWD',
     Transmission NVARCHAR(60) NOT NULL DEFAULT N'1 cấp điện tử',
     WarrantyYears INT NOT NULL DEFAULT 5,
     ImageUrl NVARCHAR(300) NOT NULL,
@@ -225,6 +229,11 @@ CREATE TABLE dbo.SalesLeads (
     Stage VARCHAR(30) NOT NULL DEFAULT 'New'
         CHECK (Stage IN ('New','Contacted','TestDriveScheduled','Negotiating','Won','Lost')),
     BudgetMax DECIMAL(18,2) NULL,
+    PriorityScore INT NOT NULL DEFAULT 55 CHECK (PriorityScore >= 0 AND PriorityScore <= 100),
+    PriorityTier VARCHAR(20) NOT NULL DEFAULT 'P2_HIGH'
+        CHECK (PriorityTier IN ('P1_CRITICAL','P2_HIGH','P3_STANDARD','P4_NURTURE')),
+    AutoPriorityReason NVARCHAR(350) NULL,
+    SlaDueAt DATETIME2 NULL,
     Notes NVARCHAR(500) NULL,
     CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
     UpdatedAt DATETIME2 NOT NULL DEFAULT GETDATE()
@@ -368,7 +377,7 @@ CREATE TABLE dbo.AiConversations (
     ConversationId INT IDENTITY(1,1) PRIMARY KEY,
     SessionId VARCHAR(64) NOT NULL,
     CustomerId INT NULL FOREIGN KEY REFERENCES dbo.Customers(CustomerId),
-    Channel VARCHAR(20) NOT NULL DEFAULT 'Web' CHECK (Channel IN ('Web','MobileApp')),
+    Channel VARCHAR(20) NOT NULL DEFAULT 'Web' CHECK (Channel IN ('Web','MobileApp','ExecutiveERP')),
     UserMessage NVARCHAR(1000) NOT NULL,
     AiResponse NVARCHAR(MAX) NOT NULL,
     DetectedIntent VARCHAR(50) NULL,
@@ -382,5 +391,72 @@ CREATE TABLE dbo.SystemSettings (
     SettingValue NVARCHAR(300) NOT NULL,
     Description NVARCHAR(300) NOT NULL,
     UpdatedAt DATETIME2 NOT NULL DEFAULT GETDATE()
+);
+
+-- 25. Tập Luật Tự động Ưu tiên, Chấm điểm & Phân bổ Thông minh (Auto-Priority Rules Engine)
+CREATE TABLE dbo.AutomationRules (
+    RuleId INT IDENTITY(1,1) PRIMARY KEY,
+    RuleCode VARCHAR(40) NOT NULL UNIQUE,
+    Name NVARCHAR(160) NOT NULL,
+    Category VARCHAR(30) NOT NULL CHECK (Category IN ('LeadScoring','OrderRouting','VinFifoAllocation','ServiceSla','StockAlert')),
+    ConditionExpression NVARCHAR(300) NOT NULL,
+    PriorityBoost INT NOT NULL DEFAULT 15,
+    SlaMinutes INT NOT NULL DEFAULT 30,
+    AutoAssignRoleCode VARCHAR(30) NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    ExecutionCount INT NOT NULL DEFAULT 0,
+    LastExecutedAt DATETIME2 NULL
+);
+
+-- 26. Hàng đợi Công việc Tự động Ưu tiên & Cam kết SLA (Autonomous Priority Work Queue)
+CREATE TABLE dbo.PriorityWorkQueue (
+    WorkItemId INT IDENTITY(1,1) PRIMARY KEY,
+    WorkCode VARCHAR(30) NOT NULL UNIQUE,
+    SourceType VARCHAR(30) NOT NULL CHECK (SourceType IN ('Lead','Order','TestDrive','TradeIn','Service','Inventory')),
+    SourceRefCode VARCHAR(30) NOT NULL,
+    Title NVARCHAR(200) NOT NULL,
+    PriorityScore INT NOT NULL CHECK (PriorityScore >= 0 AND PriorityScore <= 100),
+    PriorityTier VARCHAR(20) NOT NULL CHECK (PriorityTier IN ('P1_CRITICAL','P2_HIGH','P3_STANDARD','P4_NURTURE')),
+    AutoReason NVARCHAR(400) NOT NULL,
+    AiNextAction NVARCHAR(400) NOT NULL,
+    ShowroomId INT NULL FOREIGN KEY REFERENCES dbo.Showrooms(ShowroomId),
+    AssignedEmployeeId INT NULL FOREIGN KEY REFERENCES dbo.Employees(EmployeeId),
+    SlaDueAt DATETIME2 NOT NULL,
+    Status VARCHAR(20) NOT NULL DEFAULT 'Pending' CHECK (Status IN ('Pending','InProgress','Completed','Escalated')),
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
+    CompletedAt DATETIME2 NULL
+);
+
+-- 27. Phân tích & Đề xuất Điều hành từ AI Quản trị (AI Executive Management Insights)
+CREATE TABLE dbo.AiManagementInsights (
+    InsightId INT IDENTITY(1,1) PRIMARY KEY,
+    InsightCode VARCHAR(30) NOT NULL UNIQUE,
+    Domain VARCHAR(30) NOT NULL CHECK (Domain IN ('Revenue','Inventory','CRM_SLA','AfterSales','StaffKPI')),
+    Severity VARCHAR(20) NOT NULL CHECK (Severity IN ('Critical','Opportunity','Optimization')),
+    Title NVARCHAR(200) NOT NULL,
+    ExecutiveSummary NVARCHAR(800) NOT NULL,
+    RecommendedAction NVARCHAR(400) NOT NULL,
+    ActionType VARCHAR(40) NOT NULL,
+    EstimatedImpactVnd DECIMAL(18,2) NOT NULL DEFAULT 0,
+    ConfidencePercent DECIMAL(5,2) NOT NULL DEFAULT 92.5,
+    GeneratedByEmployeeId INT NULL FOREIGN KEY REFERENCES dbo.Employees(EmployeeId),
+    Status VARCHAR(20) NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active','Executed','Dismissed')),
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
+    ExecutedAt DATETIME2 NULL
+);
+
+-- 28. Nhật ký Kiểm toán Bảo mật & Lịch sử Thao tác Phân quyền (System Audit Logs)
+CREATE TABLE dbo.SystemAuditLogs (
+    AuditId INT IDENTITY(1,1) PRIMARY KEY,
+    EmployeeId INT NULL FOREIGN KEY REFERENCES dbo.Employees(EmployeeId),
+    CustomerId INT NULL FOREIGN KEY REFERENCES dbo.Customers(CustomerId),
+    ActorName NVARCHAR(120) NOT NULL,
+    ActorRole VARCHAR(50) NOT NULL,
+    ActionCode VARCHAR(50) NOT NULL,
+    ModuleCode VARCHAR(50) NOT NULL,
+    TargetRef VARCHAR(80) NULL,
+    Summary NVARCHAR(400) NOT NULL,
+    Channel VARCHAR(25) NOT NULL DEFAULT 'WebERP',
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE()
 );
 GO

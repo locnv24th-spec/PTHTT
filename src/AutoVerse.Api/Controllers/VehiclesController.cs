@@ -6,6 +6,7 @@ using AutoVerse.Api.Data;
 using AutoVerse.Api.DTOs;
 using AutoVerse.Api.Hubs;
 using AutoVerse.Api.Models;
+using AutoVerse.Api.Services;
 
 namespace AutoVerse.Api.Controllers;
 
@@ -15,11 +16,13 @@ public class VehiclesController : ControllerBase
 {
     private readonly AutoVerseDbContext _db;
     private readonly IHubContext<AutoVerseHub> _hub;
+    private readonly AutonomousOpsService _ops;
 
-    public VehiclesController(AutoVerseDbContext db, IHubContext<AutoVerseHub> hub)
+    public VehiclesController(AutoVerseDbContext db, IHubContext<AutoVerseHub> hub, AutonomousOpsService ops)
     {
         _db = db;
         _hub = hub;
+        _ops = ops;
     }
 
     [HttpGet("meta")]
@@ -65,8 +68,13 @@ public class VehiclesController : ControllerBase
                 trimOptions = m.TrimOptions.Select(t => new { t.TrimOptionId, t.OptionType, t.OptionName, t.ColorHex, t.PriceDelta }),
                 availableVins = m.InventoryItems
                     .Where(i => i.Status == "ShowroomDisplay" || i.Status == "InStock")
-                    .Select(i => new { i.InventoryId, i.VinNumber, i.ExteriorColor, i.InteriorTrim, i.SellingPrice, i.Status, showroomName = i.Showroom.Name, showroomCity = i.Showroom.City }),
-                availableCount = m.InventoryItems.Count(i => i.Status == "ShowroomDisplay" || i.Status == "InStock")
+                    .OrderBy(i => i.ArrivedDate)
+                    .ThenByDescending(i => i.BatterySoHPercent ?? 100m)
+                    .Select(i => new { i.InventoryId, i.VinNumber, i.ExteriorColor, i.InteriorTrim, i.SellingPrice, i.Status, i.BatterySoHPercent, showroomName = i.Showroom.Name, showroomCity = i.Showroom.City }),
+                availableCount = m.InventoryItems.Count(i => i.Status == "ShowroomDisplay" || i.Status == "InStock"),
+                autoRecommendationScore = (m.IsFeatured ? 30 : 12)
+                    + (m.FuelType == "EV" ? 22 : m.FuelType == "Hybrid" ? 18 : 14)
+                    + (m.InventoryItems.Count(i => i.Status == "ShowroomDisplay" || i.Status == "InStock") * 12)
             })
             .ToListAsync();
 
@@ -176,6 +184,9 @@ public class VehiclesController : ControllerBase
     [HttpPost("models")]
     public async Task<IActionResult> CreateModel([FromBody] VehicleModel req)
     {
+        var perm = await _ops.CheckStaffPermissionAsync(User, "VEHICLES_CAT", requireEdit: true);
+        if (!perm.Allowed) return StatusCode(403, new { message = perm.DenyReason });
+
         var code = req.ModelCode.Trim().ToUpperInvariant();
         if (await _db.VehicleModels.AnyAsync(m => m.ModelCode == code))
             return BadRequest(new { message = "Mã dòng xe đã tồn tại." });
@@ -219,6 +230,9 @@ public class VehiclesController : ControllerBase
     [HttpPost("inventory")]
     public async Task<IActionResult> AddInventoryVin([FromBody] AddInventoryVinRequest req)
     {
+        var perm = await _ops.CheckStaffPermissionAsync(User, "VIN_INVENTORY", requireEdit: true);
+        if (!perm.Allowed) return StatusCode(403, new { message = perm.DenyReason });
+
         var vin = req.VinNumber.Trim().ToUpperInvariant();
         if (await _db.VehicleInventory.AnyAsync(i => i.VinNumber == vin))
             return BadRequest(new { message = "Số khung VIN này đã tồn tại trong kho." });
@@ -247,6 +261,9 @@ public class VehiclesController : ControllerBase
     [HttpPatch("inventory/{id:int}/status")]
     public async Task<IActionResult> UpdateVinStatus(int id, [FromBody] Dictionary<string, string> body)
     {
+        var perm = await _ops.CheckStaffPermissionAsync(User, "VIN_INVENTORY", requireEdit: true);
+        if (!perm.Allowed) return StatusCode(403, new { message = perm.DenyReason });
+
         var item = await _db.VehicleInventory.FindAsync(id);
         if (item == null) return NotFound();
         if (body.TryGetValue("status", out var st))

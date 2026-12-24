@@ -14,11 +14,28 @@ public class AiCopilotController : ControllerBase
 {
     private readonly AiAdvisorService _ai;
     private readonly AutoVerseDbContext _db;
+    private readonly AutonomousOpsService _ops;
 
-    public AiCopilotController(AiAdvisorService ai, AutoVerseDbContext db)
+    public AiCopilotController(AiAdvisorService ai, AutoVerseDbContext db, AutonomousOpsService ops)
     {
         _ai = ai;
         _db = db;
+        _ops = ops;
+    }
+
+    [Authorize]
+    [HttpPost("executive-chat")]
+    public async Task<IActionResult> ExecutiveChat([FromBody] ExecutiveAiChatRequest req)
+    {
+        if (string.IsNullOrWhiteSpace(req.Message))
+            return BadRequest(new { message = "Vui lòng nhập nội dung cần AI Quản trị phân tích." });
+
+        var check = await _ops.CheckStaffPermissionAsync(User, "BI_DASHBOARD", requireEdit: false);
+        var actorName = check.Actor?.FullName ?? "Ban Điều Hành";
+        var actorRole = check.Actor?.Role.Name ?? "Executive";
+
+        var result = await _ai.ExecutiveChatAsync(req.Message, actorName, actorRole);
+        return Ok(result);
     }
 
     [HttpPost("chat")]
