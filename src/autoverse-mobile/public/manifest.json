@@ -1,0 +1,9 @@
+{
+  "name": "AutoVerse Mobile — EV & Luxury Petrol App",
+  "short_name": "AutoVerse",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
+  "description": "Ứng dụng di động đồng bộ Showroom Xe Xăng & Xe Điện, Trạm sạc EV, QR Pass và AI Copilot"
+}

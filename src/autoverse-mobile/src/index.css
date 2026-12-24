@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+@layer base {
+  body { font-family: 'Inter', system-ui, sans-serif; }
+  h1, h2, h3, .font-display { font-family: 'Outfit', 'Inter', sans-serif; }
+}
+
+.gold-btn {
+  background: linear-gradient(135deg, #F3D9A4 0%, #D4A359 60%, #B8863B 100%);
+}
