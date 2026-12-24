@@ -15,7 +15,7 @@
           <mxGeometry x="40" y="100" width="1280" height="310" as="geometry" />
         </mxCell>
 
-        <mxCell id="w1" value="1. Showroom Xe Xăng/Điện&#xa;Cấu hình 360°, TCO 5 năm,&#xa;Đặt cọc VIN &amp; Lái thử QR" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#27272A;strokeColor=#E2C08D;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="l_web">
+        <mxCell id="w1" value="1. Showroom Hạng Sang Atelier (8 Xe)&#xa;Cấu hình Bespoke, Tính lăn bánh Tỉnh/Thành,&#xa;Phiếu Báo giá A4, TCO 5 năm &amp; Lái thử QR" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#27272A;strokeColor=#E2C08D;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="l_web">
           <mxGeometry x="20" y="50" width="275" height="80" as="geometry" />
         </mxCell>
         <mxCell id="w1_note" value="📝 FILE:&#xa;src/autoverse-web/src/components/ShowroomPage.tsx&#xa;src/autoverse-web/src/App.tsx" style="shape=note;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=6;" vertex="1" parent="l_web">
@@ -36,7 +36,7 @@
           <mxGeometry x="630" y="145" width="285" height="75" as="geometry" />
         </mxCell>
 
-        <mxCell id="w4" value="4. Cổng Doanh nghiệp DMS/ERP&#xa;BI Dashboard, Kho VIN, CRM,&#xa;Xưởng 5S, Lương Hoa hồng, RBAC" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#38BDF8;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="l_web">
+        <mxCell id="w4" value="4. Cổng Doanh nghiệp Autonomous DMS (10 Tab)&#xa;BI, Auto-Ưu tiên SLA &amp; AI Quản trị, Kho VIN,&#xa;CRM, Hợp đồng A4, Nhân sự &amp; RBAC 18×6" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#38BDF8;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="l_web">
           <mxGeometry x="945" y="50" width="315" height="80" as="geometry" />
         </mxCell>
         <mxCell id="w4_note" value="📝 FILE:&#xa;src/autoverse-web/src/components/EnterpriseErpPortal.tsx&#xa;src/autoverse-web/src/api.ts" style="shape=note;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=6;" vertex="1" parent="l_web">
@@ -83,10 +83,10 @@
           <mxGeometry x="325" y="150" width="290" height="75" as="geometry" />
         </mxCell>
 
-        <mxCell id="a3" value="AI Copilot RAG Engine&#xa;Phân tích ngôn ngữ tự nhiên,&#xa;Truy vấn Live DB + Gemini API" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#312E81;strokeColor=#A78BFA;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="l_api">
+        <mxCell id="a3" value="AI Copilot + Auto-Priority Ops&#xa;Customer RAG + Executive AI Chat,&#xa;Chấm điểm SLA 0–100 &amp; Auto-Dispatch" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#312E81;strokeColor=#A78BFA;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="l_api">
           <mxGeometry x="640" y="55" width="310" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="a3_n" value="📝 FILE:&#xa;src/AutoVerse.Api/Controllers/AiCopilotController.cs&#xa;src/AutoVerse.Api/Services/AiAdvisorService.cs" style="shape=note;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=6;" vertex="1" parent="l_api">
+        <mxCell id="a3_n" value="📝 FILE:&#xa;Services/AiAdvisorService.cs (RAG + Executive)&#xa;Services/AutonomousOpsService.cs (SLA + RBAC)" style="shape=note;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=6;" vertex="1" parent="l_api">
           <mxGeometry x="640" y="150" width="310" height="75" as="geometry" />
         </mxCell>
 
@@ -104,7 +104,7 @@
           <mxGeometry x="1310" y="150" width="310" height="75" as="geometry" />
         </mxCell>
 
-        <mxCell id="a6" value="Enterprise BI, HR, RBAC &amp; Backup&#xa;Lương + Hoa hồng, Ma trận 16×6,&#xa;Xuất CSV Excel &amp; Backup JSON" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#F472B6;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="l_api">
+        <mxCell id="a6" value="Enterprise BI, Staff Accounts, RBAC &amp; Audit&#xa;Lương Hoa hồng, Ma trận 18×6 (Xem/Sửa),&#xa;Quản lý Tài khoản Nhân sự &amp; Backup 28 Bảng" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#F472B6;fontColor=#FFFFFF;fontStyle=1;fontSize=11;" vertex="1" parent="l_api">
           <mxGeometry x="1645" y="55" width="390" height="80" as="geometry" />
         </mxCell>
         <mxCell id="a6_n" value="📝 FILE:&#xa;src/AutoVerse.Api/Controllers/EnterpriseController.cs" style="shape=note;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=6;" vertex="1" parent="l_api">
@@ -116,13 +116,13 @@
         </mxCell>
 
         <!-- LAYER 3: SINGLE SOURCE OF TRUTH DATABASE -->
-        <mxCell id="l_db" value="TẦNG 3: SINGLE SOURCE OF TRUTH — MICROSOFT SQL SERVER EXPRESS (AutoVerseDB — 24 Bảng 3NF)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#18181B;strokeColor=#F59E0B;fontColor=#FCD34D;fontStyle=1;startSize=32;" vertex="1" parent="1">
+        <mxCell id="l_db" value="TẦNG 3: SINGLE SOURCE OF TRUTH — MICROSOFT SQL SERVER EXPRESS (AutoVerseDB — 28 Bảng 3NF)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#18181B;strokeColor=#F59E0B;fontColor=#FCD34D;fontStyle=1;startSize=32;" vertex="1" parent="1">
           <mxGeometry x="40" y="870" width="2060" height="210" as="geometry" />
         </mxCell>
-        <mxCell id="db_box" value="Entity Framework Core 8 ORM (AutoVerseDbContext)  ⇄  SQL Server Express (.\SQLEXPRESS\AutoVerseDB)&#xa;24 Bảng Chuẩn 3NF + 2 Views Doanh thu/Hoa hồng + Stored Procedure Nâng hạng VIP + Khóa lạc quan RowVersion chống đặt cọc trùng VIN" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#292524;strokeColor=#F59E0B;fontColor=#FEF3C7;fontSize=12;fontStyle=1;" vertex="1" parent="l_db">
+        <mxCell id="db_box" value="Entity Framework Core 8 ORM (AutoVerseDbContext)  ⇄  SQL Server Express (.\SQLEXPRESS\AutoVerseDB)&#xa;28 Bảng Chuẩn 3NF (gồm AutomationRules, PriorityWorkQueue, AiManagementInsights, SystemAuditLogs) + 2 Views + Stored Proc VIP + RowVersion" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#292524;strokeColor=#F59E0B;fontColor=#FEF3C7;fontSize=12;fontStyle=1;" vertex="1" parent="l_db">
           <mxGeometry x="30" y="48" width="1280" height="135" as="geometry" />
         </mxCell>
-        <mxCell id="db_note" value="📝 FILE CODE DATABASE &amp; ORM:&#xa;• Schema 24 bảng: database/01_schema.sql&#xa;• Dữ liệu mẫu: database/02_seed.sql&#xa;• Views &amp; SP: database/03_views_procedures.sql&#xa;• EF Core Models: src/AutoVerse.Api/Models/Entities.cs&#xa;• DbContext: src/AutoVerse.Api/Data/AutoVerseDbContext.cs" style="shape=note;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="l_db">
+        <mxCell id="db_note" value="📝 FILE CODE DATABASE &amp; ORM:&#xa;• Schema 28 bảng: database/01_schema.sql&#xa;• Dữ liệu mẫu: database/02_seed.sql&#xa;• Views &amp; SP: database/03_views_procedures.sql&#xa;• EF Core Models: src/AutoVerse.Api/Models/Entities.cs&#xa;• DbContext: src/AutoVerse.Api/Data/AutoVerseDbContext.cs" style="shape=note;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="l_db">
           <mxGeometry x="1350" y="48" width="680" height="135" as="geometry" />
         </mxCell>
 

@@ -23,14 +23,14 @@
           <mxGeometry x="380" y="230" width="290" height="75" as="geometry" />
         </mxCell>
 
-        <mxCell id="s3" value="BƯỚC 3: LÁI THỬ QR / ĐẶT CỌC VIN&#xa;Cấp mã QR lái thử hoặc khóa VIN&#xa;(Status=Reserved) chống đặt trùng" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#064E3B;strokeColor=#10B981;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+        <mxCell id="s3" value="BƯỚC 3: ĐẶT CỌC VIN &amp; AUTO-PRIORITY&#xa;Khóa VIN (RowVersion), Chấm điểm SLA&#xa;0–100đ &amp; Auto-Dispatch Cố vấn tối ưu" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#064E3B;strokeColor=#10B981;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="730" y="120" width="300" height="90" as="geometry" />
         </mxCell>
-        <mxCell id="s3n" value="📝 FILE:&#xa;SalesController.cs (CreateOrder/BookTestDrive)&#xa;AutoVerseHub.cs (Broadcast SignalR)&#xa;Table: VehicleOrders, TestDriveBookings" style="shape=note;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=6;" vertex="1" parent="1">
+        <mxCell id="s3n" value="📝 FILE:&#xa;SalesController.cs + AutonomousOpsService.cs&#xa;AutoVerseHub.cs (Broadcast SignalR)&#xa;Table: VehicleOrders, PriorityWorkQueue" style="shape=note;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=6;" vertex="1" parent="1">
           <mxGeometry x="730" y="230" width="300" height="75" as="geometry" />
         </mxCell>
 
-        <mxCell id="s4" value="BƯỚC 4: ERP DUYỆT &amp; GIAO XE&#xa;Sales duyệt CRM, ký hợp đồng,&#xa;chuyển VIN=Sold &amp; tính Hoa hồng" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#38BDF8;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+        <mxCell id="s4" value="BƯỚC 4: AI QUẢN TRỊ, RBAC &amp; HỢP ĐỒNG A4&#xa;AI Thực thi 1 chạm, In HĐ A4, Kiểm tra&#xa;phân quyền 2 cấp (Xem/Sửa) &amp; Audit Log" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#38BDF8;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="1090" y="120" width="310" height="90" as="geometry" />
         </mxCell>
         <mxCell id="s4n" value="📝 FILE:&#xa;EnterpriseErpPortal.tsx (tabs: crm, orders, hr)&#xa;EnterpriseController.cs (GetHrPayroll)&#xa;View: vw_EmployeePayrollCommission" style="shape=note;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=6;" vertex="1" parent="1">
