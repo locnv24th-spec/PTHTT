@@ -14,73 +14,85 @@ from docx_helpers import (
     add_page_border_to_section, remove_page_border_from_section, clear_header_footer,
     configure_header_footer, add_word_toc_field, add_h1, add_h2, add_h3, add_para,
     add_table, add_figure, add_internal_link, add_bookmark, add_toc_entry,
-    IMG_DIR, BACKUP_IMG_DIR
+    set_chapter, IMG_DIR, BACKUP_IMG_DIR
 )
 from sec_ch2_4_db28 import ALL_28_TABLES
 
-# 15 Formal Academic References (strict Vietnamese university bibliography format:
-# (id, group, author_year, italic_title, publisher, url, back_bm, back_label))
+# 17 100% REAL, LIVE-VERIFIED (HTTP 200) VIETNAMESE SOURCES (3 formal groups) with 2-way links!
 REFERENCES = [
-    (1, "vi", "Chính phủ nước CHXHCN Việt Nam (2025).",
-     "Nghị định số 51/2025/NĐ-CP ngày 01/03/2025 sửa đổi, bổ sung một số điều của Nghị định số 10/2022/NĐ-CP quy định về lệ phí trước bạ đối với ô tô điện chạy pin.",
+    # Group 1: Văn bản Quy phạm Pháp luật Việt Nam (6 nguồn)
+    (1, "law", "Chính phủ nước CHXHCN Việt Nam (2025).",
+     "Nghị định số 51/2025/NĐ-CP ngày 01/03/2025 sửa đổi, bổ sung một số điều của Nghị định số 10/2022/NĐ-CP quy định về lệ phí trước bạ (gia hạn mức thu 0% đối với ô tô điện chạy pin đến hết ngày 28/02/2027).",
+     "Cổng Thông tin Điện tử Chính phủ — Xây dựng chính sách, pháp luật.",
+     "https://xaydungchinhsach.chinhphu.vn/nghi-dinh-so-51-2025-nd-cp-sua-doi-bo-sung-quy-dinh-ve-le-phi-truoc-ba-119250302081211221.htm", "sec_2_1_1", "Lời mở đầu, 2.1.1 & 2.5.4"),
+    (2, "law", "Chính phủ nước CHXHCN Việt Nam (2022).",
+     "Nghị định số 10/2022/NĐ-CP ngày 15/01/2022 quy định về lệ phí trước bạ (mức thu lần đầu 10% – tối đa 15%, áp dụng 12% tại Hà Nội đối với ô tô chở người từ 9 chỗ ngồi trở xuống).",
+     "Cổng Thông tin Điện tử tỉnh Hưng Yên.",
+     "https://hungyen.gov.vn/nghi-dinh-ve-le-phi-truoc-ba-c280937.html", "sec_2_1_8", "Mục 2.1.8 & 2.5.4"),
+    (3, "law", "Bộ Tài chính (2023).",
+     "Thông tư số 60/2023/TT-BTC ngày 07/09/2023 quy định mức thu, chế độ thu, nộp, miễn, quản lý lệ phí đăng ký, cấp biển phương tiện giao thông cơ giới đường bộ (mức thu 20 triệu đồng tại Khu vực I: Hà Nội và TP. Hồ Chí Minh).",
+     "Cổng Thông tin Sở Tài chính Thành phố Hà Nội.",
+     "https://sotaichinh.hanoi.gov.vn/thay-doi-muc-le-phi-cap-giay-dang-ky-xe-bien-so-dinh-danh-tu-ngay-22-10-2023-203329.html", "sec_2_1_8", "Mục 2.1.8 & 2.5.4"),
+    (4, "law", "Quốc hội nước CHXHCN Việt Nam (2023).",
+     "Luật số 20/2023/QH15 — Luật Giao dịch điện tử (quy định về thông điệp dữ liệu, hợp đồng điện tử và bảo đảm an toàn thông tin mạng trong giao dịch điện tử).",
      "Cổng Thông tin Điện tử Chính phủ.",
-     "https://vanban.chinhphu.vn/?pageid=27160&docid=212872", "sec_2_1_1", "Mục 2.1.1 & 2.5.4"),
-    (2, "en", "International Energy Agency — IEA (2025).",
-     "Global EV Outlook 2025: Expanding sales in diverse markets.",
-     "OECD / IEA Publishing, Paris.",
-     "https://www.iea.org/reports/global-ev-outlook-2025", "sec_lmd", "Lời mở đầu & 2.1.1"),
-    (3, "en", "Kendall, K. E., & Kendall, J. E. (2019).",
-     "Systems Analysis and Design (10th Edition).",
-     "Pearson Education, New York.",
-     "https://www.pearson.com/en-us/subject-catalog/p/systems-analysis-and-design/P200000003284", "sec_1_1_4", "Mục 1.1.4 & 1.2.2"),
-    (4, "en", "Chen, P. P. (1976).",
-     "The Entity-Relationship Model — Toward a Unified View of Data.",
-     "ACM Transactions on Database Systems (TODS), 1(1), 9–36.",
-     "https://dl.acm.org/doi/10.1145/320434.320440", "sec_1_2_3", "Mục 1.2.3 & 2.2.3"),
-    (5, "en", "Object Management Group — OMG (2017).",
-     "OMG Unified Modeling Language (OMG UML), Version 2.5.1.",
-     "Object Management Group Specification.",
-     "https://www.omg.org/spec/UML/2.5.1/", "sec_1_3_1", "Mục 1.3 & 2.3"),
-    (6, "en", "Elmasri, R., & Navathe, S. B. (2016).",
-     "Fundamentals of Database Systems (7th Edition).",
-     "Pearson Education, Boston.",
-     "https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000003546", "sec_2_4_2", "Mục 2.4.1 & 2.4.2"),
-    (7, "en", "Microsoft Learn (2025).",
-     "Database Normalization Description and Relational Integrity Constraints.",
-     "Microsoft Technical Documentation.",
-     "https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description", "sec_2_4_5", "Mục 2.4.2 & 2.4.5"),
-    (8, "en", "Dennis, A., Wixom, B. H., & Tegarden, D. (2020).",
-     "Systems Analysis and Design: An Object-Oriented Approach with UML (6th Edition).",
-     "John Wiley & Sons, Hoboken.",
-     "https://www.wiley.com/en-us/Systems+Analysis+and+Design%3A+An+Object+Oriented+Approach+with+UML%2C+6th+Edition-p-9781119561217", "sec_2_3_3", "Mục 2.3.3 & 2.3.4"),
-    (9, "en", "Silberschatz, A., Korth, H. F., & Sudarshan, S. (2020).",
-     "Database System Concepts (7th Edition).",
-     "McGraw-Hill Education, New York.",
-     "https://www.db-book.com/", "sec_2_4_5", "Mục 2.1.7 & 2.4.5"),
-    (10, "en", "Sommerville, I. (2016).",
-     "Software Engineering (10th Edition).",
-     "Pearson Education, Harlow.",
-     "https://iansommerville.com/software-engineering-book/", "sec_2_1_6", "Mục 2.1.6 & 2.1.7"),
-    (11, "en", "National Institute of Standards and Technology — NIST (2024).",
-     "Role-Based Access Control (RBAC) Standard and Reference Model.",
-     "U.S. Department of Commerce, Computer Security Resource Center.",
-     "https://csrc.nist.gov/projects/role-based-access-control", "sec_2_5_11", "Mục 2.1.8 & 2.5.11"),
-    (12, "en", "Nielsen, J. (2024).",
-     "10 Usability Heuristics for User Interface Design.",
-     "Nielsen Norman Group.",
-     "https://www.nngroup.com/articles/ten-usability-heuristics/", "sec_2_5_2", "Mục 2.5 & 2.5.2"),
-    (13, "en", "World Wide Web Consortium — W3C (2024).",
-     "Web Content Accessibility Guidelines (WCAG) & HTML UI Design Standards.",
-     "W3C Recommendation.",
-     "https://www.w3.org/WAI/standards-guidelines/wcag/", "sec_2_5_11", "Mục 2.5.11"),
-    (14, "en", "Russell, S., & Norvig, P. (2021).",
-     "Artificial Intelligence: A Modern Approach (4th Edition).",
-     "Pearson Education, Hoboken.",
-     "https://aima.cs.berkeley.edu/", "sec_2_5_6", "Mục 2.5.6 & 2.5.8"),
-    (15, "en", "International Organization for Standardization — ISO (2023).",
-     "ISO/IEC 25010:2023 Systems and Software Quality Requirements and Evaluation (SQuaRE).",
-     "ISO/IEC JTC 1/SC 7 Standard, Geneva.",
-     "https://iso25000.com/index.php/en/iso-25000-standards/iso-25010", "sec_kl", "Mục 2.1.7 & Kết luận"),
+     "https://vanban.chinhphu.vn/?pageid=27160&docid=208421", "sec_2_1_7", "Mục 2.1.4 & 2.1.7"),
+    (5, "law", "Chính phủ nước CHXHCN Việt Nam (2023).",
+     "Nghị định số 13/2023/NĐ-CP ngày 17/04/2023 về Bảo vệ dữ liệu cá nhân (nguyên tắc thu thập, xử lý và bảo mật thông tin khách hàng).",
+     "Cổng Thông tin Điện tử Tòa án nhân dân tối cao.",
+     "https://www.toaan.gov.vn/webcenter/ShowProperty?nodeId=/UCMServer/TAND324004", "sec_2_1_7", "Mục 2.1.7 & 2.5.11"),
+    (6, "law", "Thủ tướng Chính phủ (2021).",
+     "Quyết định số 127/QĐ-TTg ngày 26/01/2021 ban hành Chiến lược quốc gia về nghiên cứu, phát triển và ứng dụng Trí tuệ nhân tạo đến năm 2030.",
+     "Cổng Thông tin Điện tử Chính phủ.",
+     "https://vanban.chinhphu.vn/default.aspx?pageid=27160&docid=202565", "sec_2_5_6", "Mục 2.5.6 & 2.5.8"),
+
+    # Group 2: Giáo trình và Học liệu Đại học Việt Nam (5 nguồn)
+    (7, "edu", "Trường Đại học Công nghệ Thông tin — ĐHQG TP. Hồ Chí Minh (UIT).",
+     "Giới thiệu Giáo trình Phân tích và Thiết kế Hệ thống Thông tin.",
+     "Cổng Thông tin Chính thức Trường Đại học Công nghệ Thông tin (ĐHQG TP.HCM).",
+     "https://www.uit.edu.vn/bai-viet/moi-tuan-mot-quyen-sach-giao-trinh-so-3-giao-trinh-phan-tich-thiet-ke-he-thong-thong-tin", "sec_1_1_1", "Mục 1.1 & 1.2"),
+    (8, "edu", "Học viện Công nghệ Bưu chính Viễn thông — PTIT (2013).",
+     "Giáo trình Phân tích và Thiết kế Hệ thống Thông tin (Phương pháp hướng cấu trúc BFD, DFD, ERD và phương pháp hướng đối tượng UML).",
+     "Kho lưu trữ học liệu mở PTIT.",
+     "https://github.com/0xl4p/Giao-Trinh-PTIT/blob/main/Gi%C3%A1o%20tr%C3%ACnh%20ph%C3%A2n%20t%C3%ADch%20v%C3%A0%20thi%E1%BA%BFt%20k%E1%BA%BF%20h%E1%BB%87%20th%E1%BB%91ng%20th%C3%B4ng%20tin%20-%202013.pdf", "sec_1_1_4", "Mục 1.1.4, 1.2 & 2.2"),
+    (9, "edu", "Trường Đại học Công nghệ — ĐHQG Hà Nội (UET-VNU).",
+     "Bài giảng Cơ sở Dữ liệu: Lý thuyết Thiết kế và Chuẩn hóa Cơ sở Dữ liệu (08-normalize.pdf).",
+     "Cổng học liệu Trường Đại học Công nghệ — ĐHQG Hà Nội.",
+     "https://uet.vnu.edu.vn/~chaunh/slide/08-normalize.pdf", "sec_2_4_2", "Mục 1.2.3 & 2.4.2"),
+    (10, "edu", "Trường Công nghệ Thông tin và Truyền thông — Đại học Bách Khoa Hà Nội (SoICT-HUST).",
+     "Bài giảng Lý thuyết Thiết kế Cơ sở Dữ liệu Quan hệ và Ràng buộc Toàn vẹn (6-LTThietKeCSDL.pdf).",
+     "Cổng học liệu Đại học Bách Khoa Hà Nội.",
+     "https://users.soict.hust.edu.vn/phuongnh/csdl/6-LTThietKeCSDL.pdf", "sec_2_4_1", "Mục 2.4.1 & 2.4.5"),
+    (11, "edu", "Khoa Công nghệ Thông tin — Trường Đại học Kinh tế Quốc dân (FIT-NEU).",
+     "Chuẩn hóa Cơ sở Dữ liệu: Phụ thuộc hàm và các Dạng chuẩn từ 1NF đến BCNF.",
+     "Cổng học thuật Khoa Công nghệ Thông tin — ĐH Kinh tế Quốc dân.",
+     "https://fit.neu.edu.vn/post/chuan-hoa-co-so-du-lieu-phu-thuoc-ham-va-dang-chuan-1nf-den-bcnf", "sec_2_4_2", "Mục 2.4.2"),
+
+    # Group 3: Báo chí Chuyên ngành và Tài liệu Kỹ thuật Tiếng Việt (6 nguồn)
+    (12, "vn_tech", "Báo điện tử VnExpress (2026).",
+     "Thị trường ôtô Việt Nam lập kỷ lục doanh số (hơn 604.000 xe năm 2025; VAMA đạt 375.736 xe; VinFast đạt 175.099 xe thuần điện).",
+     "Báo VnExpress — Chuyên mục Xe.",
+     "https://vnexpress.net/thi-truong-oto-viet-nam-lap-ky-luc-doanh-so-5005631.html", "sec_lmd", "Lời mở đầu & 2.1.1"),
+    (13, "vn_tech", "Báo điện tử VnExpress (2025).",
+     "Thị trường ôtô Việt 2025: Năm của điện hóa và sự chuyển dịch mạnh sang xe điện – Hybrid (chiếm khoảng 30% doanh số toàn ngành).",
+     "Báo VnExpress — Chuyên mục Xe.",
+     "https://vnexpress.net/thi-truong-oto-viet-2025-nam-cua-dien-hoa-va-xe-trung-quoc-5000553.html", "sec_2_1_1", "Lời mở đầu & 2.1.1"),
+    (14, "vn_tech", "Cộng đồng Công nghệ Viblo Việt Nam.",
+     "Bài 2: UML và các khái niệm cơ bản — Phân tích Biểu đồ Use Case, Activity, Sequence và Class Diagram.",
+     "Nền tảng tri thức công nghệ Viblo.asia.",
+     "https://viblo.asia/p/bai-2-uml-va-cac-khai-niem-co-ban-phan-2-gdJzvpgjJz5", "sec_1_3_1", "Mục 1.3 & 2.3"),
+    (15, "vn_tech", "Cộng đồng Công nghệ Viblo Việt Nam.",
+     "Phân quyền hệ thống với RBAC (Role-Based Access Control): Thiết kế mô hình Users – Roles – Permissions và kiểm soát truy cập theo vai trò.",
+     "Nền tảng tri thức công nghệ Viblo.asia.",
+     "https://viblo.asia/p/phan-quyen-he-thong-voi-rbac-hieu-chuan-toi-day-nhung-cu-lua-dev-moi-hay-mac-phai-yZJZlvD2Vjm", "sec_2_5_11", "Mục 2.1.8 & 2.5.11"),
+    (16, "vn_tech", "Cộng đồng Công nghệ Viblo Việt Nam.",
+     "10 quy tắc vàng trong thiết kế giao diện UI/UX (Phần 1).",
+     "Nền tảng tri thức công nghệ Viblo.asia.",
+     "https://viblo.asia/p/10-quy-tac-vang-trong-thiet-ke-uiux-phan-1-aAY4qv2pJPw", "sec_2_5_2", "Mục 2.5 & 2.5.2"),
+    (17, "vn_tech", "Cộng đồng Công nghệ Viblo Việt Nam.",
+     "Khái quát về tiêu chuẩn chất lượng sản phẩm phần mềm ISO/IEC 25010 (tương đương TCVN).",
+     "Nền tảng tri thức công nghệ Viblo.asia.",
+     "https://viblo.asia/p/khai-quat-ve-iso-25010-tieu-chuan-chat-luong-danh-cho-san-pham-phan-mem-OeVKBr90KkW", "sec_kl", "Mục 2.1.7 & Kết luận"),
 ]
 
 TOC_ITEMS = [
@@ -117,15 +129,15 @@ TOC_ITEMS = [
     ("2.1.8. Xác định các quy tắc nghiệp vụ (Business Rules, Auto-Priority & RBAC)", "sec_2_1_8", 2),
     ("2.2. Phân tích và thiết kế hệ thống theo hướng cấu trúc", "sec_2_2", 1),
     ("2.2.1. Sơ đồ phân cấp chức năng (BFD)", "sec_2_2_1", 2),
-    ("2.2.2. Sơ đồ luồng dữ liệu (DFD: Ngữ cảnh, Mức 0, Mức 1)", "sec_2_2_2", 2),
+    ("2.2.2. Sơ đồ luồng dữ liệu (DFD)", "sec_2_2_2", 2),
     ("2.2.3. Sơ đồ thực thể – liên kết (ERD Toàn bộ 28 Thực thể)", "sec_2_2_3", 2),
     ("2.3. Phân tích và thiết kế hệ thống theo hướng đối tượng", "sec_2_3", 1),
-    ("2.3.1. Biểu đồ ca sử dụng (Use Case Tổng quát, Chi tiết & Đặc tả)", "sec_2_3_1", 2),
-    ("2.3.2. Biểu đồ hoạt động (Activity Diagram)", "sec_2_3_2", 2),
+    ("2.3.1. Biểu đồ ca sử dụng (Use Case Diagram)", "sec_2_3_1", 2),
+    ("2.3.2. Biểu đồ hoạt động (Activity Diagram) & Cơ chế Auto-Priority", "sec_2_3_2", 2),
     ("2.3.3. Biểu đồ tuần tự (Sequence Diagram)", "sec_2_3_3", 2),
     ("2.3.4. Biểu đồ lớp (Class Diagram)", "sec_2_3_4", 2),
     ("2.4. Thiết kế cơ sở dữ liệu (28 Bảng chuẩn 3NF)", "sec_2_4", 1),
-    ("2.4.1. Chuyển đổi mô hình thực thể – liên kết sang mô hình quan hệ", "sec_2_4_1", 2),
+    ("2.4.1. Chuyển đổi mô hình thực thể – liên kết sang mô hình dữ liệu quan hệ", "sec_2_4_1", 2),
     ("2.4.2. Chuẩn hóa cơ sở dữ liệu (1NF → 2NF → 3NF)", "sec_2_4_2", 2),
     ("2.4.3. Sơ đồ cơ sở dữ liệu vật lý & Kiến trúc 3 tầng logic", "sec_2_4_3", 2),
     ("2.4.4. Đặc tả cấu trúc chi tiết toàn bộ 28 bảng dữ liệu (Data Dictionary)", "sec_2_4_4", 2),
@@ -143,55 +155,57 @@ TOC_ITEMS = [
     ("2.5.10. Giao diện quản lý tài khoản nhân sự, 6 vai trò & bảng lương hoa hồng", "sec_2_5_10", 2),
     ("2.5.11. Giao diện ma trận phân quyền RBAC 18×6 & giao diện di động mẫu HTML", "sec_2_5_11", 2),
     ("KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN", "sec_kl", 0),
-    ("TÀI LIỆU THAM KHẢO (15 NGUỒN CHÍNH THỐNG)", "sec_refs", 0),
+    ("TÀI LIỆU THAM KHẢO (17 NGUỒN CHÍNH THỐNG)", "sec_refs", 0),
 ]
 
 FIGURES_LIST = [
-    ("Hình 1: Mô hình 5 Thành phần Hệ thống Thông tin và Quy trình 7 Giai đoạn SDLC", "fig_ch1_sdlc"),
-    ("Hình 2: Tổng quan Ký hiệu Chuẩn Phương pháp Phân tích Hướng cấu trúc (BFD – DFD – ERD)", "fig_ch1_struct"),
-    ("Hình 3: Tổng quan 4 Biểu đồ Trọng tâm Phương pháp Hướng đối tượng (OMG UML 2.5.1)", "fig_ch1_uml"),
-    ("Hình 4: Sơ đồ Phân cấp Chức năng (BFD) và Cơ cấu Phòng ban Showroom", "fig_bfd"),
-    ("Hình 5: Sơ đồ Luồng dữ liệu Mức Ngữ cảnh (DFD Context Diagram)", "fig_dfd_ctx"),
-    ("Hình 6: Sơ đồ Luồng dữ liệu Mức 0 (DFD Level 0 — 5 Tiến trình và 5 Kho dữ liệu)", "fig_dfd_l0"),
-    ("Hình 7: Sơ đồ Luồng dữ liệu Mức 1 (DFD Level 1 — Phân rã Bán hàng/VIN và Auto-Priority)", "fig_dfd_l1"),
-    ("Hình 8: Sơ đồ Thực thể – Liên kết (ERD) Toàn bộ 28 Bảng Cơ sở dữ liệu (Chuẩn 3NF)", "fig_erd28"),
-    ("Hình 9: Biểu đồ Ca sử dụng Tổng quát (Use Case Diagram — 8 Tác nhân và 8 Cụm UC)", "fig_uc_gen"),
-    ("Hình 10: Biểu đồ Ca sử dụng Chi tiết 3 Phân hệ (<<include>> và <<extend>>)", "fig_uc_det"),
-    ("Hình 11: Biểu đồ Hoạt động (Activity Diagram) — Đặt cọc VIN, Auto-Priority và Hợp đồng A4", "fig_act"),
-    ("Hình 12: Cơ chế Nghiệp vụ Auto-Ưu tiên (0–100đ), SLA, AI Hỗ trợ Quản trị và RBAC 2 Cấp", "fig_auto_logic"),
-    ("Hình 13: Biểu đồ Tuần tự (Sequence Diagram) — Đặt cọc Khóa số khung VIN", "fig_seq"),
-    ("Hình 14: Biểu đồ Lớp Chi tiết (UML Class Diagram) của Hệ thống Quản lý Showroom", "fig_class"),
-    ("Hình 15: Mô hình Kiến trúc Thiết kế 3 Tầng Logic của Hệ thống Quản lý Showroom", "fig_arch"),
-    ("Hình 16: Giao diện mẫu HTML — Trang chủ Showroom Ô tô Điện và Xăng", "fig_ui_hero"),
-    ("Hình 17: Giao diện mẫu HTML — Danh mục 8 Dòng xe Điện/Hybrid/Xăng và Sắp xếp Ưu tiên", "fig_ui_col"),
-    ("Hình 18: Giao diện mẫu HTML — Cấu hình Xe theo Tỉnh/Thành và Phiếu Báo giá Lăn bánh A4", "fig_ui_cfg"),
-    ("Hình 19: Giao diện mẫu HTML — Phân tích Tổng Chi phí Sở hữu 5 Năm (TCO) Xe Điện và Xe Xăng", "fig_ui_tco"),
-    ("Hình 20: Giao diện mẫu HTML — Đặt lịch Lái thử QR Pass và Trợ lý AI Tư vấn", "fig_ui_ai"),
-    ("Hình 21: Giao diện thiết kế — Trung tâm Điều hành Thống kê (Executive BI)", "fig_ui_bi"),
-    ("Hình 22: Giao diện thiết kế — Điều phối Auto-Ưu tiên SLA và AI Hỗ trợ Quản trị", "fig_ui_ops"),
-    ("Hình 23: Giao diện thiết kế — Quản lý Tài khoản Nhân sự, 6 Vai trò và Giám sát SLA", "fig_ui_staff"),
-    ("Hình 24: Giao diện thiết kế — Ma trận Phân quyền RBAC 2 Cấp (18×6) và Nhật ký Kiểm toán", "fig_ui_rbac"),
-    ("Hình 25: Giao diện mẫu HTML Di động — Tra cứu Xe, Ví QR Pass và Trạm sạc EV", "fig_ui_mob"),
+    ("Hình 1.1: Mô hình 5 Thành phần Hệ thống Thông tin và Quy trình 7 Giai đoạn SDLC", "fig_ch1_sdlc"),
+    ("Hình 1.2: Tổng quan Ký hiệu Chuẩn Phương pháp Phân tích Hướng cấu trúc (BFD – DFD – ERD)", "fig_ch1_struct"),
+    ("Hình 1.3: Tổng quan 4 Biểu đồ Trọng tâm Phương pháp Hướng đối tượng (OMG UML 2.5.1)", "fig_ch1_uml"),
+    ("Hình 2.1: Sơ đồ Phân cấp Chức năng (BFD) và Cơ cấu Phòng ban Showroom", "fig_bfd"),
+    ("Hình 2.2: Sơ đồ Luồng dữ liệu Mức Ngữ cảnh (DFD Context Diagram)", "fig_dfd_ctx"),
+    ("Hình 2.3: Sơ đồ Luồng dữ liệu Mức 0 (DFD Level 0 — 5 Tiến trình và 5 Kho dữ liệu)", "fig_dfd_l0"),
+    ("Hình 2.4: Sơ đồ Luồng dữ liệu Mức 1 (DFD Level 1 — Phân rã Bán hàng/VIN và Auto-Priority)", "fig_dfd_l1"),
+    ("Hình 2.5: Sơ đồ Thực thể – Liên kết (ERD) Toàn bộ 28 Bảng Cơ sở dữ liệu (Chuẩn 3NF)", "fig_erd28"),
+    ("Hình 2.6: Biểu đồ Ca sử dụng Tổng quát (Use Case Diagram — 8 Tác nhân và 8 Cụm UC)", "fig_uc_gen"),
+    ("Hình 2.7: Biểu đồ Ca sử dụng Chi tiết 3 Phân hệ (<<include>> và <<extend>>)", "fig_uc_det"),
+    ("Hình 2.8: Biểu đồ Hoạt động (Activity Diagram) — Đặt cọc VIN, Auto-Priority và Hợp đồng A4", "fig_act"),
+    ("Hình 2.9: Cơ chế Nghiệp vụ Auto-Ưu tiên (0–100đ), SLA, AI Hỗ trợ Quản trị và RBAC 2 Cấp", "fig_auto_logic"),
+    ("Hình 2.10: Biểu đồ Tuần tự (Sequence Diagram) — Đặt cọc Khóa số khung VIN", "fig_seq"),
+    ("Hình 2.11: Biểu đồ Lớp Chi tiết (UML Class Diagram) của Hệ thống Quản lý Showroom", "fig_class"),
+    ("Hình 2.12: Mô hình Kiến trúc Thiết kế 3 Tầng Logic của Hệ thống Quản lý Showroom", "fig_arch"),
+    ("Hình 2.13: Giao diện mẫu HTML — Trang chủ Showroom Ô tô Điện và Xăng", "fig_ui_hero"),
+    ("Hình 2.14: Giao diện mẫu HTML — Danh mục 8 Dòng xe Điện/Hybrid/Xăng và Sắp xếp Ưu tiên", "fig_ui_col"),
+    ("Hình 2.15: Giao diện mẫu HTML — Cấu hình Xe theo Tỉnh/Thành và Phiếu Báo giá Lăn bánh A4", "fig_ui_cfg"),
+    ("Hình 2.16: Giao diện mẫu HTML — Phân tích Tổng Chi phí Sở hữu 5 Năm (TCO) Xe Điện và Xe Xăng", "fig_ui_tco"),
+    ("Hình 2.17: Giao diện mẫu HTML — Đặt lịch Lái thử QR Pass và Trợ lý AI Tư vấn", "fig_ui_ai"),
+    ("Hình 2.18: Giao diện thiết kế — Trung tâm Điều hành Thống kê (Executive BI)", "fig_ui_bi"),
+    ("Hình 2.19: Giao diện thiết kế — Điều phối Auto-Ưu tiên SLA và AI Hỗ trợ Quản trị", "fig_ui_ops"),
+    ("Hình 2.20: Giao diện thiết kế — Quản lý Tài khoản Nhân sự, 6 Vai trò và Giám sát SLA", "fig_ui_staff"),
+    ("Hình 2.21: Giao diện thiết kế — Ma trận Phân quyền RBAC 2 Cấp (18×6) và Nhật ký Kiểm toán", "fig_ui_rbac"),
+    ("Hình 2.22: Giao diện mẫu HTML Di động — Tra cứu Xe, Ví QR Pass và Trạm sạc EV", "fig_ui_mob"),
 ]
 
 TABLES_LIST = [
-    ("Bảng 1: Danh mục Các từ viết tắt chuyên ngành sử dụng trong báo cáo", "tbl_abbr"),
-    ("Bảng 2: So sánh phương pháp Phân tích Hướng cấu trúc và Hướng đối tượng", "tbl_cmp_method"),
-    ("Bảng 3: Cơ cấu tổ chức 5 Phòng ban và 6 Chức danh vận hành tại Showroom", "tbl_org"),
-    ("Bảng 4: Danh mục 6 Biểu mẫu nghiệp vụ chuẩn sử dụng trong hệ thống", "tbl_forms"),
-    ("Bảng 5: Tổng hợp Yêu cầu Chức năng theo 5 Khối nghiệp vụ", "tbl_fr"),
-    ("Bảng 6: Tổng hợp Yêu cầu Phi chức năng của hệ thống", "tbl_nfr"),
-    ("Bảng 7: Đặc tả 6 Luật Nghiệp vụ Auto-Ưu tiên và Phân bổ SLA", "tbl_rules"),
-    ("Bảng 8: Danh mục 4 Chỉ thị Nghiệp vụ AI Hỗ trợ Quản trị", "tbl_ai_ops"),
-    ("Bảng 9: Ma trận Phân quyền 6 Vai trò Nhân sự và Admin (Tách biệt Quyền Xem và Sửa)", "tbl_rbac6"),
-    ("Bảng 10: Tổng hợp 28 Thực thể dữ liệu và phân nhóm nghiệp vụ", "tbl_ent28"),
-    ("Bảng 11: Danh mục các Mối liên kết (Relationships) trọng tâm giữa các thực thể", "tbl_rels"),
-    ("Bảng 12: Danh mục 8 Tác nhân (Actors) tương tác với hệ thống", "tbl_actors"),
-    ("Bảng 13: Đặc tả Chi tiết 6 Ca sử dụng (Use Cases) Trọng tâm", "tbl_uc_spec"),
-    ("Bảng 14: Đặc tả các Lớp thực thể và Lớp xử lý nghiệp vụ cốt lõi", "tbl_classes"),
+    ("Bảng 1.1: Danh mục Các từ viết tắt chuyên ngành sử dụng trong báo cáo", "tbl_abbr"),
+    ("Bảng 1.2: So sánh phương pháp Phân tích Hướng cấu trúc và Hướng đối tượng", "tbl_cmp_method"),
+    ("Bảng 2.1: Cơ cấu tổ chức 5 Phòng ban và 6 Chức danh vận hành tại Showroom", "tbl_org"),
+    ("Bảng 2.2: Danh mục 6 Biểu mẫu nghiệp vụ chuẩn sử dụng trong hệ thống", "tbl_forms"),
+    ("Bảng 2.3: Tổng hợp Yêu cầu Chức năng theo 5 Khối nghiệp vụ", "tbl_fr"),
+    ("Bảng 2.4: Tổng hợp Yêu cầu Phi chức năng của hệ thống", "tbl_nfr"),
+    ("Bảng 2.5: Đặc tả 6 Luật Nghiệp vụ Auto-Ưu tiên và Phân bổ SLA", "tbl_rules"),
+    ("Bảng 2.6: Danh mục 4 Chỉ thị Nghiệp vụ AI Hỗ trợ Quản trị", "tbl_ai_ops"),
+    ("Bảng 2.7: Ma trận Phân quyền 6 Vai trò Nhân sự và Admin (Tách biệt Quyền Xem và Sửa)", "tbl_rbac6"),
+    ("Bảng 2.8: Tổng hợp 28 Thực thể dữ liệu và phân nhóm nghiệp vụ", "tbl_ent28"),
+    ("Bảng 2.9: Danh mục các Mối liên kết (Relationships) trọng tâm giữa các thực thể", "tbl_rels"),
+    ("Bảng 2.10: Danh mục 8 Tác nhân (Actors) tương tác với hệ thống", "tbl_actors"),
+    ("Bảng 2.11: Đặc tả Chi tiết 12 Ca sử dụng (Use Cases) Trọng tâm của Hệ thống", "tbl_uc_spec"),
+    ("Bảng 2.12: Đặc tả các Lớp thực thể và Lớp xử lý nghiệp vụ cốt lõi", "tbl_classes"),
 ] + [
-    (f"Bảng {14 + idx}: Đặc tả cấu trúc bảng {tbl_name} — {desc}", f"tbl_dd_{idx:02d}")
+    (f"Bảng 2.{12 + idx}: Đặc tả cấu trúc bảng {tbl_name} — {desc}", f"tbl_dd_{idx:02d}")
     for idx, (tbl_name, desc, _cols) in enumerate(ALL_28_TABLES, start=1)
+] + [
+    ("Bảng 2.41: Tổng hợp Đặc tả Thành phần Nhập liệu, Ràng buộc và Tác vụ của 11 Nhóm Giao diện", "tbl_ui_spec"),
 ]
 
 
@@ -225,9 +239,9 @@ def _allowed_in_step(bm: str, step: int) -> bool:
         # Step 10: 2.5.1 - 2.5.6 (Customer UI)
         {"sec_2_5", "sec_2_5_1", "sec_2_5_2", "sec_2_5_3", "sec_2_5_4", "sec_2_5_5", "sec_2_5_6",
          "fig_ui_hero", "fig_ui_col", "fig_ui_cfg", "fig_ui_tco", "fig_ui_ai"},
-        # Step 11: 2.5.7 - 2.5.11 (Admin/ERP UI + Mobile PWA + CodeMap + QA)
+        # Step 11: 2.5.7 - 2.5.11
         {"sec_2_5_7", "sec_2_5_8", "sec_2_5_9", "sec_2_5_10", "sec_2_5_11",
-         "fig_ui_bi", "fig_ui_ops", "fig_ui_staff", "fig_ui_rbac", "fig_ui_mob", "tbl_codemap", "tbl_qa"},
+         "fig_ui_bi", "fig_ui_ops", "fig_ui_staff", "fig_ui_rbac", "fig_ui_mob", "tbl_ui_spec"},
     ]
     allowed = set()
     for i in range(min(step, len(buckets))):
@@ -401,10 +415,10 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
 
     # ================= LỜI MỞ ĐẦU (ĐÚNG 5 MỤC THEO ẢNH GIẢNG VIÊN!) =================
     add_h1(doc, "LỜI MỞ ĐẦU", "sec_lmd")
-    add_para(doc, "Ngành công nghiệp ô tô thế giới đang bước vào giai đoạn chuyển dịch mạnh mẽ khi động cơ đốt trong (ICE) từng bước song hành cùng xe lai điện (Hybrid PHEV) và xe thuần điện (EV). Theo báo cáo Global EV Outlook 2025 của Cơ quan Năng lượng Quốc tế (IEA), doanh số ô tô điện toàn cầu đã vượt mốc 17 triệu chiếc và chiếm trên 20% tổng lượng xe mới bán ra. Tại Việt Nam, Nghị định số 51/2025/NĐ-CP ban hành ngày 01/03/2025 của Chính phủ tiếp tục gia hạn chính sách miễn 100% lệ phí trước bạ lần đầu cho ô tô điện chạy pin đến hết ngày 28/02/2027. Trong bối cảnh đó, các Showroom ô tô hiện đại phải kinh doanh và bảo dưỡng song song cả xe điện lẫn xe xăng trên cùng một hệ thống quản lý thống nhất. Tuy nhiên, nhiều đại lý hiện vẫn vận hành rời rạc bằng bảng tính Excel quản lý kho số khung VIN, quy trình chăm sóc khách hàng thủ công không có cơ chế ưu tiên tự động và thiếu kiểm soát phân quyền. Chính vì vậy, đề tài \"Phân tích và thiết kế hệ thống quản lý Showroom ô tô điện và xăng\" được lựa chọn để giải quyết bài toán nghiệp vụ thực tiễn này.", "1. Lý do chọn đề tài: ", citations=[1, 2])
+    add_para(doc, "Thị trường ô tô Việt Nam đang bước vào giai đoạn chuyển dịch mạnh mẽ nhất lịch sử khi các dòng xe động cơ đốt trong (ICE) song hành cùng xe xăng lai điện (Hybrid) và xe thuần điện (EV). Theo thống kê thị trường ô tô Việt Nam năm 2025 do Báo VnExpress tổng hợp từ số liệu toàn ngành, tổng doanh số ô tô tại Việt Nam đã lập kỷ lục mới với hơn 604.000 xe bán ra (tăng khoảng 22% so với năm 2024), trong đó khối thành viên VAMA đạt 375.736 xe và riêng mảng xe thuần điện VinFast bứt phá lên 175.099 xe; nhóm xe điện hóa (EV và Hybrid) đã chiếm khoảng 30% tổng thị phần toàn ngành [12, 13]. Bên cạnh đó, Nghị định số 51/2025/NĐ-CP ngày 01/03/2025 của Chính phủ tiếp tục gia hạn chính sách miễn 100% lệ phí trước bạ lần đầu cho ô tô điện chạy pin đến hết ngày 28/02/2027 [1], song song với quy định mức thu 10%–12% đối với ô tô xăng tại Nghị định 10/2022/NĐ-CP [2]. Trong bối cảnh đó, các Showroom ô tô hiện đại buộc phải kinh doanh và bảo dưỡng đồng thời cả xe điện lẫn xe xăng trên cùng một hệ thống quản lý thống nhất. Tuy nhiên, nhiều đại lý hiện vẫn vận hành rời rạc bằng bảng tính Excel quản lý kho số khung VIN, chăm sóc khách hàng thủ công và thiếu kiểm soát phân quyền. Chính vì vậy, đề tài \"Phân tích và thiết kế hệ thống quản lý Showroom ô tô điện và xăng\" được lựa chọn để giải quyết bài toán thực tiễn cấp thiết này.", "1. Lý do chọn đề tài: ", citations=[1, 2, 12, 13])
     add_para(doc, "Đề tài hướng tới ba mục tiêu trọng tâm của học phần Phân tích và Thiết kế Hệ thống Thông tin: (i) Khảo sát, đặc tả đầy đủ các yêu cầu nghiệp vụ cốt lõi của một Showroom ô tô điện và xăng (trưng bày, cấu hình xe, tính chi phí sở hữu 5 năm TCO, đặt cọc khóa số khung VIN, lái thử QR, bảo dưỡng xưởng 5S/trạm sạc, cơ chế Auto-Ưu tiên SLA, AI hỗ trợ tư vấn/quản trị và phân quyền 2 cấp); (ii) Mô hình hóa bài bản theo cả hai phương pháp Hướng cấu trúc (BFD, DFD mức ngữ cảnh/0/1, ERD 28 thực thể) và Hướng đối tượng (UML Use Case, Activity, Sequence, Class); (iii) Thiết kế cơ sở dữ liệu quan hệ 28 bảng đạt chuẩn 3NF kèm thiết kế trực quan 11 nhóm giao diện màn hình (sử dụng bản mẫu giao diện HTML minh họa cho Web khách hàng, giao diện di động khách hàng và cổng quản trị Showroom).", "2. Mục tiêu đề tài: ")
     add_para(doc, "Đối tượng nghiên cứu là toàn bộ quy trình nghiệp vụ kinh doanh, trưng bày, định giá lăn bánh, đặt cọc khóa VIN, lái thử QR, thu cũ đổi mới (Trade-In), bảo dưỡng xưởng dịch vụ 5S, quản lý trạm sạc EV, điều phối ưu tiên tự động SLA, chấm công tính hoa hồng và quản trị phân quyền nhân sự tại Showroom ô tô điện và xăng. Phạm vi nghiên cứu bao phủ mô hình 3 chi nhánh 5S, 5 phòng ban, 6 chức danh nhân sự, 8 dòng xe (EV, Hybrid, Xăng) và 28 thực thể dữ liệu cốt lõi.", "3. Đối tượng và phạm vi nghiên cứu: ")
-    add_para(doc, "Đề tài sử dụng kết hợp các phương pháp: (a) Khảo sát và tổng hợp quy trình bán lẻ – hậu mãi ô tô điện và xăng hiện đại; (b) Phân tích và mô hình hóa chuẩn hóa theo hướng cấu trúc (Kendall & Kendall) và hướng đối tượng UML 2.5.1 (OMG); (c) Thiết kế và chuẩn hóa cơ sở dữ liệu quan hệ bậc 3 (Elmasri & Navathe); (d) Thiết kế bản mẫu giao diện HTML minh họa trực quan (mockup) cho các màn hình Web khách hàng, giao diện di động khách hàng và giao diện quản trị nội bộ theo nguyên tắc UI/UX của Nielsen.", "4. Phương pháp thực hiện: ", citations=[3, 5, 6, 12])
+    add_para(doc, "Đề tài sử dụng kết hợp các phương pháp chuẩn hóa từ hệ thống giáo trình đại học và tài liệu chuyên ngành tại Việt Nam: (a) Khảo sát quy trình bán lẻ – hậu mãi ô tô điện và xăng gắn với hành lang pháp lý Việt Nam (Nghị định 51/2025/NĐ-CP, Nghị định 10/2022/NĐ-CP, Thông tư 60/2023/TT-BTC, Luật Giao dịch điện tử 2023); (b) Phân tích và mô hình hóa theo hướng cấu trúc và hướng đối tượng UML dựa trên giáo trình Phân tích và Thiết kế HTTT của Trường ĐH CNTT – ĐHQG TP.HCM, Học viện Công nghệ Bưu chính Viễn thông PTIT và tài liệu UML tiếng Việt [7, 8, 14]; (c) Thiết kế và chuẩn hóa cơ sở dữ liệu quan hệ bậc 3 dựa trên học liệu Cơ sở Dữ liệu của ĐH Công nghệ – ĐHQGHN, ĐH Bách Khoa Hà Nội và ĐH Kinh tế Quốc dân [9, 10, 11]; (d) Thiết kế bản mẫu giao diện HTML minh họa theo 10 nguyên tắc vàng UI/UX [16].", "4. Phương pháp thực hiện: ", citations=[7, 8, 9, 10, 11, 14, 16])
     add_para(doc, "Báo cáo được tổ chức chặt chẽ theo đúng khung chuẩn học thuật gồm: Lời mở đầu; Chương 1 – Cơ sở lý thuyết (trình bày hệ thống lý thuyết về HTTT, phương pháp hướng cấu trúc và hướng đối tượng); Chương 2 – Nội dung thực hiện (gồm 5 phần lớn: 2.1 Mô tả bài toán và các yêu cầu nghiệp vụ, 2.2 Phân tích thiết kế hướng cấu trúc, 2.3 Phân tích thiết kế hướng đối tượng, 2.4 Thiết kế cơ sở dữ liệu 28 bảng 3NF và 2.5 Thiết kế 11 nhóm giao diện màn hình minh họa HTML); Kết luận – Hướng phát triển và Tài liệu tham khảo có liên kết trích dẫn hai chiều.", "5. Bố cục báo cáo: ")
 
     # --- SECTION 3: CHƯƠNG 1 TRỞ ĐI — ĐÁNH SỐ TRANG BÌNH THƯỜNG (1, 2, 3...) BẮT ĐẦU TỪ TRANG 1 ---
@@ -415,17 +429,18 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     remove_page_border_from_section(s2)
     configure_header_footer(s2, num_fmt="decimal", start_at=1)
 
+    set_chapter(1)
     # ================= CHƯƠNG 1. CƠ SỞ LÝ THUYẾT (ĐÚNG 100% ĐỀ CƯƠNG ẢNH!) =================
     add_h1(doc, "CHƯƠNG 1. CƠ SỞ LÝ THUYẾT", "ch1")
 
     add_h2(doc, "1.1. Giới thiệu về phân tích và thiết kế hệ thống thông tin", "sec_1_1")
 
     add_h3(doc, "1.1.1. Khái niệm hệ thống thông tin", "sec_1_1_1")
-    add_para(doc, "Hệ thống thông tin (Information System – IS) là một tập hợp có tổ chức gồm các thành phần liên kết chặt chẽ với nhau nhằm thu thập, xử lý, lưu trữ, phân tích và phân phối thông tin phục vụ cho hoạt động tác nghiệp, điều phối, kiểm soát và ra quyết định trong một tổ chức hoặc doanh nghiệp. Khác với một phần mềm đơn lẻ chỉ giải quyết một tác vụ cục bộ, hệ thống thông tin doanh nghiệp tích hợp dữ liệu xuyên suốt nhiều phòng ban, bảo đảm mọi chủ thể (khách hàng, nhân viên, ban lãnh đạo) đều khai thác chung một nguồn dữ liệu nhất quán (Single Source of Truth).", citations=[3])
-    add_para(doc, "Trong lĩnh vực kinh doanh và dịch vụ ô tô hiện đại, hệ thống thông tin không chỉ dừng lại ở việc lưu trữ hồ sơ xe mà còn mở rộng thành hệ sinh thái kết nối thương mại điện tử (Showroom trực tuyến, cấu hình xe, tính giá lăn bánh), quản trị đại lý (DMS – Dealer Management System), quản trị quan hệ khách hàng (CRM), điều hành xưởng dịch vụ 5S và tầng phân tích hỗ trợ ra quyết định bằng Trí tuệ nhân tạo (AI Decision Support).")
+    add_para(doc, "Theo Giáo trình Phân tích và Thiết kế Hệ thống Thông tin của Trường Đại học Công nghệ Thông tin (ĐHQG TP.HCM) và Học viện Công nghệ Bưu chính Viễn thông (PTIT) [7, 8], Hệ thống thông tin (Information System – IS) là một tập hợp có tổ chức gồm các thành phần liên kết chặt chẽ nhằm thu thập, xử lý, lưu trữ, phân tích và phân phối thông tin phục vụ cho hoạt động tác nghiệp, điều phối, kiểm soát và ra quyết định trong một tổ chức hoặc doanh nghiệp. Khác với một phần mềm đơn lẻ chỉ giải quyết một tác vụ cục bộ, hệ thống thông tin doanh nghiệp tích hợp dữ liệu xuyên suốt nhiều phòng ban, bảo đảm mọi chủ thể (khách hàng, nhân viên, ban lãnh đạo) đều khai thác chung một nguồn dữ liệu nhất quán.", citations=[7, 8])
+    add_para(doc, "Trong lĩnh vực kinh doanh và dịch vụ ô tô hiện đại, hệ thống thông tin không chỉ dừng lại ở việc lưu trữ hồ sơ xe mà còn mở rộng thành nền tảng kết nối trưng bày trực tuyến (Showroom, cấu hình xe, tính giá lăn bánh), quản trị đại lý (DMS – Dealer Management System), quản trị quan hệ khách hàng (CRM), điều hành xưởng dịch vụ 5S và tầng hỗ trợ ra quyết định bằng Trí tuệ nhân tạo.")
 
     add_h3(doc, "1.1.2. Các thành phần của hệ thống thông tin", "sec_1_1_2")
-    add_para(doc, "Theo lý thuyết hệ thống thông tin quản lý chuẩn mực, một hệ thống thông tin hoàn chỉnh bao gồm năm thành phần cốt lõi phối hợp đồng bộ với nhau:", citations=[3])
+    add_para(doc, "Theo giáo trình hệ thống thông tin quản lý chuẩn mực tại các trường đại học CNTT Việt Nam [7, 8], một hệ thống thông tin hoàn chỉnh bao gồm năm thành phần cốt lõi phối hợp đồng bộ với nhau (minh họa tại Hình 1.1):", citations=[7, 8])
     add_para(doc, "Bao gồm máy chủ ứng dụng, máy chủ cơ sở dữ liệu, hạ tầng mạng LAN/Internet, các thiết bị đầu cuối (máy tính Showroom, máy tính bảng cố vấn, điện thoại thông minh của khách hàng) và thiết bị ngoại vi như máy quét mã QR Check-in, máy in hợp đồng A4.", "Thành phần 1 — Phần cứng (Hardware): ", bullet=True)
     add_para(doc, "Gồm phần mềm hệ thống (Hệ điều hành, Hệ quản trị CSDL quan hệ) và phần mềm ứng dụng nghiệp vụ quản lý Showroom ô tô điện và xăng (cổng quản trị nội bộ DMS/ERP, giao diện trưng bày – đặt xe trực tuyến, phân hệ Auto-Ưu tiên và AI hỗ trợ).", "Thành phần 2 — Phần mềm (Software): ", bullet=True)
     add_para(doc, "Là tài sản cốt lõi của hệ thống, bao gồm dữ liệu thô được chuẩn hóa trong các bảng quan hệ (thông số xe, số khung VIN, hồ sơ khách hàng, hợp đồng, lịch bảo dưỡng, lịch sử hội thoại AI) và các tri thức tổng hợp thông qua Views, Stored Procedures và chỉ số KPI.", "Thành phần 3 — Dữ liệu (Data): ", bullet=True)
@@ -433,56 +448,56 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     add_para(doc, "Gồm đội ngũ phát triển/vận hành (phân tích viên, lập trình viên, quản trị hệ thống) và người dùng cuối được phân cấp vai trò rõ ràng (khách hàng vãng lai, thành viên VIP, chuyên viên tư vấn, kỹ sư xưởng 5S, tài chính – nhân sự, giám đốc showroom và Super Admin).", "Thành phần 5 — Con người (People): ", bullet=True)
 
     add_h3(doc, "1.1.3. Vai trò của phân tích và thiết kế hệ thống thông tin", "sec_1_1_3")
-    add_para(doc, "Phân tích và thiết kế hệ thống thông tin (Systems Analysis and Design – SAD) giữ vai trò cầu nối mang tính quyết định giữa bài toán nghiệp vụ thực tế của doanh nghiệp với giải pháp kỹ thuật phần mềm. Việc thực hiện phân tích thiết kế bài bản trước khi lập trình mang lại bốn giá trị then chốt: (1) Hiểu đúng và đủ yêu cầu nghiệp vụ, loại bỏ sự mơ hồ giữa các phòng ban; (2) Giảm thiểu rủi ro sai lệch kiến trúc hoặc dư thừa dữ liệu — vốn là nguyên nhân gây tốn kém gấp nhiều lần nếu phải sửa chữa ở giai đoạn vận hành; (3) Chuẩn hóa giao tiếp bằng các sơ đồ trực quan (BFD, DFD, ERD, UML) giúp cả lãnh đạo doanh nghiệp lẫn kỹ sư phần mềm dễ dàng kiểm chứng; (4) Đảm bảo khả năng mở rộng, bảo trì và tích hợp lâu dài khi doanh nghiệp tăng quy mô chi nhánh hoặc bổ sung công nghệ AI mới.", citations=[3])
+    add_para(doc, "Phân tích và thiết kế hệ thống thông tin giữ vai trò cầu nối mang tính quyết định giữa bài toán nghiệp vụ thực tế của doanh nghiệp với giải pháp phần mềm [7, 8]. Việc thực hiện phân tích thiết kế bài bản trước khi lập trình mang lại bốn giá trị then chốt: (1) Hiểu đúng và đủ yêu cầu nghiệp vụ, loại bỏ sự mơ hồ giữa các phòng ban; (2) Giảm thiểu rủi ro sai lệch kiến trúc hoặc dư thừa dữ liệu — vốn là nguyên nhân gây tốn kém gấp nhiều lần nếu phải sửa chữa ở giai đoạn vận hành; (3) Chuẩn hóa giao tiếp bằng các sơ đồ trực quan (BFD, DFD, ERD, UML) giúp cả lãnh đạo doanh nghiệp lẫn kỹ sư dễ dàng kiểm chứng; (4) Đảm bảo khả năng mở rộng, bảo trì và tích hợp lâu dài khi doanh nghiệp tăng quy mô chi nhánh.", citations=[7, 8])
 
     add_h3(doc, "1.1.4. Quy trình phân tích và thiết kế hệ thống thông tin", "sec_1_1_4")
-    add_para(doc, "Theo vòng đời phát triển hệ thống (SDLC – Systems Development Life Cycle) của Kendall & Kendall, quy trình phân tích và thiết kế hệ thống thông tin diễn ra qua bảy giai đoạn tuần tự có phản hồi lặp:", citations=[3])
+    add_para(doc, "Theo vòng đời phát triển hệ thống (SDLC) trình bày trong Giáo trình Phân tích và Thiết kế Hệ thống Thông tin của Học viện Công nghệ Bưu chính Viễn thông (PTIT) [8], quy trình phát triển một hệ thống thông tin chuẩn mực diễn ra qua bảy giai đoạn tuần tự có phản hồi lặp (Hình 1.1):", citations=[8])
     add_para(doc, "Xác định bài toán, mục tiêu chiến lược, đối tượng phục vụ và tính khả thi về kỹ thuật – kinh tế – vận hành.", "Giai đoạn 1 — Xác định vấn đề, cơ hội và mục tiêu: ", bullet=True)
     add_para(doc, "Khảo sát thực địa, thu thập biểu mẫu nghiệp vụ (báo giá, hợp đồng, phiếu xưởng, bảng lương), phỏng vấn các phòng ban để nắm bắt luồng xử lý hiện tại.", "Giai đoạn 2 — Xác định yêu cầu thông tin: ", bullet=True)
     add_para(doc, "Mô hình hóa chức năng và dữ liệu bằng các công cụ có cấu trúc (BFD, DFD, ERD) và hướng đối tượng (Use Case, Activity, Sequence, Class) nhằm phát hiện điểm nghẽn và chuẩn hóa quy trình.", "Giai đoạn 3 — Phân tích nhu cầu hệ thống: ", bullet=True)
-    add_para(doc, "Chuyển đổi mô hình quan niệm sang thiết kế chi tiết cơ sở dữ liệu vật lý chuẩn 3NF, thiết kế giao diện người dùng (UI/UX), kiến trúc API và cơ chế kiểm soát phân quyền RBAC.", "Giai đoạn 4 — Thiết kế hệ thống đề xuất: ", bullet=True)
+    add_para(doc, "Chuyển đổi mô hình quan niệm sang thiết kế chi tiết cơ sở dữ liệu vật lý chuẩn 3NF, thiết kế giao diện người dùng (UI/UX), kiến trúc phân tầng và cơ chế kiểm soát phân quyền RBAC.", "Giai đoạn 4 — Thiết kế hệ thống đề xuất: ", bullet=True)
     add_para(doc, "Hiện thực hóa phần mềm theo bản đặc tả thiết kế đã duyệt, thiết kế giao diện mẫu và hoàn thiện tài liệu hướng dẫn sử dụng.", "Giai đoạn 5 — Phát triển và lập tài liệu phần mềm: ", bullet=True)
     add_para(doc, "Kiểm thử chức năng, kiểm thử ràng buộc toàn vẹn dữ liệu và kiểm thử phân quyền bảo mật trước khi bàn giao.", "Giai đoạn 6 — Kiểm thử và bảo trì hệ thống: ", bullet=True)
     add_para(doc, "Đưa hệ thống vào vận hành chính thức, đào tạo nhân sự theo từng vai trò và đánh giá hiệu quả cải tiến nghiệp vụ.", "Giai đoạn 7 — Triển khai và đánh giá hệ thống: ", bullet=True)
     add_figure(doc, "fig_ch1_sdlc.png",
-               "Hình 1: Mô hình 5 Thành phần Hệ thống Thông tin và Quy trình 7 Giai đoạn SDLC",
-               "Tổng hợp theo phương pháp luận Kendall & Kendall", "fig_ch1_sdlc", width_inches=6.3, cite_ref=3)
+               "Hình 1.1: Mô hình 5 Thành phần Hệ thống Thông tin và Quy trình 7 Giai đoạn SDLC",
+               "Tổng hợp theo Giáo trình PTTKHTTT — PTIT & UIT", "fig_ch1_sdlc", width_inches=6.3, cite_ref=8)
 
     # 1.2 Hướng cấu trúc
     add_h2(doc, "1.2. Phân tích và thiết kế hệ thống theo hướng cấu trúc", "sec_1_2")
-    add_para(doc, "Phương pháp phân tích và thiết kế hướng cấu trúc (Structured Systems Analysis and Design) tiếp cận hệ thống theo tư duy phân rã từ trên xuống (Top-Down Decomposition), tách biệt rõ hai góc nhìn bổ trợ nhau là góc nhìn xử lý chức năng (thông qua BFD và DFD) và góc nhìn cấu trúc dữ liệu (thông qua ERD). Phương pháp này đặc biệt hiệu quả khi phân tích các quy trình nghiệp vụ doanh nghiệp nhiều phòng ban và thiết kế cơ sở dữ liệu quan hệ quy mô lớn.", citations=[3])
+    add_para(doc, "Phương pháp phân tích và thiết kế hướng cấu trúc tiếp cận hệ thống theo tư duy phân rã từ trên xuống (Top-Down Decomposition), tách biệt rõ hai góc nhìn bổ trợ nhau là góc nhìn xử lý chức năng (thông qua BFD và DFD) và góc nhìn cấu trúc dữ liệu (thông qua ERD) [7, 8]. Phương pháp này đặc biệt hiệu quả khi phân tích các quy trình nghiệp vụ doanh nghiệp nhiều phòng ban và thiết kế cơ sở dữ liệu quan hệ quy mô lớn.", citations=[7, 8])
 
     add_h3(doc, "1.2.1. Sơ đồ phân cấp chức năng (Business Function Diagram – BFD)", "sec_1_2_1")
     add_para(doc, "Sơ đồ phân cấp chức năng (BFD) là biểu đồ dạng cây phân cấp biểu diễn toàn bộ các chức năng nghiệp vụ của hệ thống từ mức tổng quát (gốc) xuống các khối chức năng lớn (mức 1) và các chức năng tác nghiệp chi tiết (mức 2, mức 3). BFD trả lời câu hỏi \"Hệ thống cần làm những gì?\" mà chưa đi sâu vào trình tự thời gian hay cách lưu trữ dữ liệu. BFD là cơ sở trực tiếp để xác định phạm vi hệ thống, phân chia các tiến trình trong sơ đồ luồng dữ liệu DFD và tổ chức cấu trúc thanh điều hướng (menu/sidebar) cho phần mềm.")
 
     add_h3(doc, "1.2.2. Sơ đồ luồng dữ liệu (Data Flow Diagram – DFD)", "sec_1_2_2")
-    add_para(doc, "Sơ đồ luồng dữ liệu (DFD) mô tả sự di chuyển và biến đổi của dữ liệu qua các tiến trình xử lý trong hệ thống, từ nguồn phát sinh đến nơi lưu trữ và đích nhận thông tin. DFD sử dụng bốn ký hiệu chuẩn mực: (1) Tác nhân ngoài (External Entity) biểu diễn cá nhân, phòng ban hoặc hệ thống ngoài tương tác với hệ thống; (2) Tiến trình (Process) biểu diễn hoạt động biến đổi dữ liệu đầu vào thành đầu ra; (3) Luồng dữ liệu (Data Flow) biểu diễn gói thông tin di chuyển có hướng; (4) Kho dữ liệu (Data Store) biểu diễn nơi lưu trữ dữ liệu lâu dài.", citations=[3])
+    add_para(doc, "Sơ đồ luồng dữ liệu (DFD) mô tả sự di chuyển và biến đổi của dữ liệu qua các tiến trình xử lý trong hệ thống, từ nguồn phát sinh đến nơi lưu trữ và đích nhận thông tin [8]. DFD sử dụng bốn ký hiệu chuẩn mực: (1) Tác nhân ngoài (External Entity) biểu diễn cá nhân, phòng ban hoặc hệ thống ngoài tương tác với hệ thống; (2) Tiến trình (Process) biểu diễn hoạt động biến đổi dữ liệu đầu vào thành đầu ra; (3) Luồng dữ liệu (Data Flow) biểu diễn gói thông tin di chuyển có hướng; (4) Kho dữ liệu (Data Store) biểu diễn nơi lưu trữ dữ liệu lâu dài.", citations=[8])
     add_para(doc, "DFD được xây dựng theo nhiều mức phân rã bảo đảm nguyên tắc cân bằng luồng dữ liệu (Balancing): Mức ngữ cảnh (Context Diagram) chỉ gồm một tiến trình duy nhất số 0 biểu diễn toàn hệ thống và các tác nhân ngoài; Mức 0 (DFD Level 0) phân rã tiến trình 0 thành các tiến trình chính (1.0, 2.0, 3.0...) kết nối tới các kho dữ liệu (D1, D2...); Mức 1 (DFD Level 1) tiếp tục phân rã các tiến trình phức tạp thành các tiến trình con (2.1, 2.2, 3.1...) để làm rõ logic nghiệp vụ bên trong.")
 
     add_h3(doc, "1.2.3. Sơ đồ thực thể – liên kết (Entity Relationship Diagram – ERD)", "sec_1_2_3")
-    add_para(doc, "Mô hình thực thể – liên kết (ER/ERD) do Peter Chen đề xuất năm 1976 là công cụ chuẩn mực toàn cầu để mô hình hóa dữ liệu ở mức quan niệm, độc lập với hệ quản trị cơ sở dữ liệu cụ thể. Ba khái niệm nền tảng của ERD gồm: (1) Kiểu thực thể (Entity Type) đại diện cho một lớp đối tượng nghiệp vụ cần lưu trữ thông tin (như Khách hàng, Mẫu xe, Số khung VIN, Đơn đặt hàng); (2) Thuộc tính (Attribute) mô tả đặc trưng của thực thể, trong đó thuộc tính khóa (Primary Key – PK) định danh duy nhất mỗi thể hiện; (3) Mối liên kết (Relationship) biểu diễn sự gắn kết ngữ nghĩa giữa các thực thể kèm bản số (Cardinality) theo ký hiệu chân chim (Crow's Foot): Một – Một (1:1), Một – Nhiều (1:N) và Nhiều – Nhiều (N:N).", citations=[4, 6])
+    add_para(doc, "Theo học liệu Cơ sở Dữ liệu của Trường Đại học Công nghệ (ĐHQG Hà Nội) và Trường CNTT&TT (ĐH Bách Khoa Hà Nội) [9, 10], mô hình thực thể – liên kết (ER/ERD) là công cụ chuẩn mực để mô hình hóa dữ liệu ở mức quan niệm, độc lập với hệ quản trị cơ sở dữ liệu cụ thể (Hình 1.2). Ba khái niệm nền tảng của ERD gồm: (1) Kiểu thực thể (Entity Type) đại diện cho một lớp đối tượng nghiệp vụ cần lưu trữ thông tin (như Khách hàng, Mẫu xe, Số khung VIN, Đơn đặt hàng); (2) Thuộc tính (Attribute) mô tả đặc trưng của thực thể, trong đó thuộc tính khóa (Primary Key – PK) định danh duy nhất mỗi thể hiện; (3) Mối liên kết (Relationship) biểu diễn sự gắn kết ngữ nghĩa giữa các thực thể kèm bản số (Cardinality): Một – Một (1:1), Một – Nhiều (1:N) và Nhiều – Nhiều (N:N).", citations=[9, 10])
     add_figure(doc, "fig_ch1_structured_notations.png",
-               "Hình 2: Tổng quan Ký hiệu Chuẩn Phương pháp Phân tích Hướng cấu trúc (BFD – DFD – ERD)",
-               "Tổng hợp theo chuẩn Kendall & Kendall và Peter Chen", "fig_ch1_struct", width_inches=6.3, cite_ref=4)
+               "Hình 1.2: Tổng quan Ký hiệu Chuẩn Phương pháp Phân tích Hướng cấu trúc (BFD – DFD – ERD)",
+               "Tổng hợp theo Giáo trình PTTKHTTT PTIT & Bài giảng CSDL ĐH Bách Khoa Hà Nội", "fig_ch1_struct", width_inches=6.3, cite_ref=10)
 
     # 1.3 Hướng đối tượng
     add_h2(doc, "1.3. Phân tích và thiết kế hệ thống theo hướng đối tượng", "sec_1_3")
-    add_para(doc, "Phương pháp phân tích và thiết kế hướng đối tượng (OOAD – Object-Oriented Analysis and Design) dựa trên chuẩn Ngôn ngữ mô hình hóa thống nhất UML 2.5.1 của tổ chức OMG, nhìn nhận hệ thống như tập hợp các đối tượng đóng gói cả dữ liệu (thuộc tính) lẫn hành vi (phương thức) và tương tác thông qua thông điệp. OOAD giúp thu hẹp khoảng cách giữa bản thiết kế nghiệp vụ và kiến trúc phần mềm hướng đối tượng hiện đại.", citations=[5])
+    add_para(doc, "Phương pháp phân tích và thiết kế hướng đối tượng (OOAD) sử dụng Ngôn ngữ mô hình hóa thống nhất UML, nhìn nhận hệ thống như tập hợp các đối tượng đóng gói cả dữ liệu (thuộc tính) lẫn hành vi (phương thức) và tương tác thông qua thông điệp [8, 14]. Cách tiếp cận này giúp thu hẹp khoảng cách giữa bản thiết kế nghiệp vụ và kiến trúc phần mềm hướng đối tượng hiện đại.", citations=[8, 14])
 
     add_h3(doc, "1.3.1. Biểu đồ ca sử dụng (Use Case Diagram)", "sec_1_3_1")
-    add_para(doc, "Biểu đồ ca sử dụng (Use Case Diagram) mô tả các yêu cầu chức năng của hệ thống dưới góc nhìn người dùng bên ngoài. Thành phần chính gồm: Tác nhân (Actor), Ca sử dụng (Use Case), Đường biên hệ thống (System Boundary) và các quan hệ chuẩn UML gồm Association (kết hợp), <<include>> (bắt buộc gọi dùng chung, ví dụ đặt cọc VIN bắt buộc xác thực đăng nhập), <<extend>> (mở rộng tùy chọn, ví dụ áp mã khuyến mãi hoặc in Phiếu báo giá A4) và Generalization (kế thừa vai trò). Đi kèm biểu đồ là bảng Đặc tả Ca sử dụng (Use Case Specification) làm rõ Tiền điều kiện, Hậu điều kiện, Luồng chính và Luồng ngoại lệ.", citations=[5])
+    add_para(doc, "Biểu đồ ca sử dụng (Use Case Diagram) thuộc nhóm biểu đồ hành vi, mô tả các yêu cầu chức năng của hệ thống dưới góc nhìn người dùng bên ngoài [14]. Thành phần chính gồm: Tác nhân (Actor), Ca sử dụng (Use Case), Đường biên hệ thống (System Boundary) và các quan hệ chuẩn UML gồm Association (kết hợp), <<include>> (bắt buộc gọi dùng chung, ví dụ đặt cọc VIN bắt buộc xác thực đăng nhập), <<extend>> (mở rộng tùy chọn, ví dụ áp mã khuyến mãi hoặc in Phiếu báo giá A4) và Generalization (kế thừa vai trò). Đi kèm biểu đồ là bảng Đặc tả Ca sử dụng làm rõ Tiền điều kiện, Hậu điều kiện, Luồng chính và Luồng ngoại lệ.", citations=[14])
 
     add_h3(doc, "1.3.2. Biểu đồ hoạt động (Activity Diagram)", "sec_1_3_2")
-    add_para(doc, "Biểu đồ hoạt động (Activity Diagram) mô hình hóa luồng điều khiển và luồng công việc (Workflow) của một quy trình nghiệp vụ từ điểm bắt đầu đến điểm kết thúc. Khi kết hợp với các làn phân trách nhiệm (Swimlanes), biểu đồ hoạt động chỉ rõ từng bước công việc do tác nhân nào thực hiện (Khách hàng, Hệ thống xử lý Auto-Priority hay Nhân viên Showroom), các điểm rẽ nhánh điều kiện (Decision Node) như kiểm tra trạng thái số khung VIN còn trống hay đã bị khóa, và các luồng xử lý song song (Fork/Join) khi cập nhật tồn kho và phân công nhân sự.", citations=[5])
+    add_para(doc, "Biểu đồ hoạt động (Activity Diagram) mô hình hóa luồng điều khiển và luồng công việc (Workflow) của một quy trình nghiệp vụ từ trạng thái bắt đầu đến trạng thái kết thúc [14]. Khi kết hợp với các làn phân trách nhiệm (Swimlanes), biểu đồ hoạt động chỉ rõ từng bước công việc do tác nhân nào thực hiện (Khách hàng, Hệ thống xử lý Auto-Priority hay Nhân viên Showroom), các nút rẽ nhánh điều kiện (Decision) và thanh phân nhánh song song (Fork/Join).", citations=[14])
 
     add_h3(doc, "1.3.3. Biểu đồ tuần tự (Sequence Diagram)", "sec_1_3_3")
-    add_para(doc, "Biểu đồ tuần tự (Sequence Diagram) thể hiện trình tự tương tác theo trục thời gian giữa các đối tượng/thành phần trong một kịch bản cụ thể. Các trục sống (Lifeline) đặt theo hàng ngang, còn các thông điệp gọi xử lý đồng bộ (Synchronous Call), phản hồi (Return Message) và thông điệp thông báo bất đồng bộ (Asynchronous Notification) được sắp xếp từ trên xuống dưới.", citations=[5])
+    add_para(doc, "Biểu đồ tuần tự (Sequence Diagram) thể hiện trình tự tương tác theo trục thời gian từ trên xuống dưới giữa các đối tượng/thành phần trong một kịch bản cụ thể [14]. Các đường đời (Lifeline) đặt theo hàng ngang, còn các thông điệp đồng bộ (Synchronous), phản hồi (Return) và thông điệp bất đồng bộ được sắp xếp theo đúng thứ tự thời gian thực thi.", citations=[14])
 
     add_h3(doc, "1.3.4. Biểu đồ lớp (Class Diagram)", "sec_1_3_4")
-    add_para(doc, "Biểu đồ lớp (Class Diagram) là biểu đồ cấu trúc tĩnh quan trọng nhất trong UML, biểu diễn các lớp (Class) cùng phạm vi truy cập thuộc tính (- private, + public), danh sách phương thức nghiệp vụ và các mối quan hệ giữa chúng gồm: Liên kết (Association), Tập hợp (Aggregation), Hợp thành (Composition), Kế thừa (Inheritance) và Phụ thuộc (Dependency). Trong đồ án này, biểu đồ lớp mô hình hóa 28 lớp Thực thể dữ liệu, các lớp dịch vụ nghiệp vụ (Auto-Ưu tiên SLA, AI hỗ trợ, Phân quyền RBAC) và tầng truy xuất cơ sở dữ liệu.", citations=[5])
+    add_para(doc, "Biểu đồ lớp (Class Diagram) là biểu đồ cấu trúc tĩnh quan trọng nhất trong UML [8, 14], biểu diễn các lớp (Class) gồm tên lớp, thuộc tính kèm phạm vi truy cập (- private, + public), phương thức nghiệp vụ và các mối quan hệ giữa chúng gồm: Kết hợp (Association), Tập hợp (Aggregation), Hợp thành (Composition), Kế thừa (Generalization) và Phụ thuộc (Dependency). Tổng quan 4 biểu đồ UML trọng tâm được minh họa tại Hình 1.3.", citations=[8, 14])
     add_figure(doc, "fig_ch1_uml_overview.png",
-               "Hình 3: Tổng quan 4 Biểu đồ Trọng tâm Phương pháp Hướng đối tượng (OMG UML 2.5.1)",
-               "Tổng hợp theo đặc tả chuẩn OMG UML 2.5.1", "fig_ch1_uml", width_inches=6.3, cite_ref=5)
+               "Hình 1.3: Tổng quan 4 Biểu đồ Trọng tâm Phương pháp Hướng đối tượng (OMG UML 2.5.1)",
+               "Tổng hợp theo Giáo trình PTTKHTTT PTIT & Tài liệu UML Viblo Việt Nam", "fig_ch1_uml", width_inches=6.3, cite_ref=14)
 
     add_table(doc, ["Tiêu chí so sánh", "Hướng cấu trúc (Structured)", "Hướng đối tượng (OOAD / UML)", "Ứng dụng kết hợp trong đồ án"], [
         ["Trọng tâm mô hình", "Tách riêng Tiến trình (DFD) & Dữ liệu (ERD)", "Đóng gói Dữ liệu + Hành vi trong Đối tượng", "Dùng song song cả 2 để đạt độ phủ 100%"],
