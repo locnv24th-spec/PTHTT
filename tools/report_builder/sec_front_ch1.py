@@ -355,21 +355,58 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     add_para(doc, "Đầu tiên, em xin gửi lời cảm ơn chân thành đến tập thể quý Thầy Cô Trường Đại học Kinh tế Công nghiệp Long An (DLA) và quý Thầy Cô Khoa Công nghệ đã tận tâm giảng dạy, trang bị những kiến thức nền tảng vững chắc về Phân tích Thiết kế Hệ thống Thông tin, Cơ sở dữ liệu quan hệ chuẩn hóa và Kỹ thuật phát triển phần mềm hiện đại.")
     add_para(doc, "Đặc biệt, em xin bày tỏ lòng biết ơn sâu sắc nhất tới Thầy ThS. Ngô Văn Linh – Giảng viên hướng dẫn học phần Phân tích và Thiết kế Hệ thống Thông tin (Lớp 24TH). Thầy đã trực tiếp hướng dẫn chi tiết về phương pháp tiếp cận bài toán, cấu trúc chuẩn mực của một bản đặc tả phân tích thiết kế hướng cấu trúc (BFD, DFD, ERD) kết hợp hướng đối tượng (UML Use Case, Activity, Sequence, Class), cũng như những yêu cầu thực tiễn để bản thiết kế sát với hoạt động doanh nghiệp.")
     add_para(doc, "Trong suốt quá trình thực hiện đề tài \"Phân tích và thiết kế hệ thống quản lý Showroom ô tô điện và xăng\", em đã nỗ lực vận dụng tối đa kiến thức đã học kết hợp tìm hiểu quy trình quản trị đại lý ô tô hiện đại. Tuy nhiên do thời gian và kinh nghiệm thực tế còn hạn chế, báo cáo khó tránh khỏi những thiếu sót. Em rất mong nhận được những nhận xét, góp ý quý báu từ Thầy để hoàn thiện hơn nữa kiến thức và hành trang nghề nghiệp của mình.")
-    ps = doc.add_paragraph("\nXin chân thành cảm ơn Thầy!\nSinh viên thực hiện\nNguyễn Võ Phước Lộc – 2452010004")
-    ps.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    for r in ps.runs: r.bold = True; r.font.name = "Times New Roman"; r.font.size = Pt(12.5)
+    add_para(doc, "Em xin chân thành cảm ơn!")
+
+    from docx.oxml import OxmlElement, parse_xml
+    from docx.oxml.ns import qn, nsdecls
+    from docx.enum.table import WD_TABLE_ALIGNMENT
+
+    def _make_borderless_sig_table(left_w=3.0, right_w=3.2):
+        tb = doc.add_table(rows=1, cols=2)
+        tb.alignment = WD_TABLE_ALIGNMENT.CENTER
+        tb._tbl.tblPr.append(parse_xml(
+            f'<w:tblBorders {nsdecls("w")}>'
+            '<w:top w:val="none"/><w:bottom w:val="none"/>'
+            '<w:left w:val="none"/><w:right w:val="none"/>'
+            '<w:insideH w:val="none"/><w:insideV w:val="none"/>'
+            '</w:tblBorders>'
+        ))
+        trPr = tb.rows[0]._tr.get_or_add_trPr()
+        trPr.append(OxmlElement("w:cantSplit"))
+        tb.rows[0].cells[0].width = Inches(left_w)
+        tb.rows[0].cells[1].width = Inches(right_w)
+        return tb.rows[0].cells[0], tb.rows[0].cells[1]
+
+    def _add_sig_line(cell, text, bold=False, italic=False, size=12.5, space_before=0, space_after=2, first=False):
+        p = cell.paragraphs[0] if first else cell.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_before = Pt(space_before)
+        p.paragraph_format.space_after = Pt(space_after)
+        p.paragraph_format.line_spacing = 1.2
+        r = p.add_run(text)
+        r.bold = bold; r.italic = italic
+        r.font.name = "Times New Roman"; r.font.size = Pt(size)
+        r.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+        return p
+
+    # Khối ký tên Sinh viên thực hiện (bên phải, có khoảng trống ký tay + ghi sẵn họ tên)
+    c_sv_l, c_sv_r = _make_borderless_sig_table(2.8, 3.4)
+    c_sv_l.paragraphs[0].text = ""
+    _add_sig_line(c_sv_r, "Tây Ninh, ngày .... tháng .... năm 2026", italic=True, size=12, space_before=8, space_after=3, first=True)
+    _add_sig_line(c_sv_r, "SINH VIÊN THỰC HIỆN", bold=True, size=12.5, space_after=2)
+    _add_sig_line(c_sv_r, "(Ký và ghi rõ họ tên)", italic=True, size=11, space_after=56)
+    _add_sig_line(c_sv_r, "Nguyễn Võ Phước Lộc", bold=True, size=13, space_after=2)
+    _add_sig_line(c_sv_r, "MSSV: 2452010004 – Lớp: 24TH", size=11.5, space_after=0)
 
     doc.add_page_break()
 
-    # NHẬN XÉT CỦA GIẢNG VIÊN (18 dòng chấm tab-leader thẳng tắp đúng khổ A4 16.0 cm)
+    # NHẬN XÉT CỦA GIẢNG VIÊN (14 dòng chấm tab-leader + khung Điểm & Chữ ký GVHD trọn trên 1 trang A4)
     add_h1(doc, "NHẬN XÉT CỦA GIẢNG VIÊN", "sec_nhanxet")
-    from docx.oxml import OxmlElement
-    from docx.oxml.ns import qn
-    for _ in range(18):
+    for _ in range(14):
         pd = doc.add_paragraph()
-        pd.paragraph_format.space_before = Pt(4)
-        pd.paragraph_format.space_after = Pt(8)
-        pd.paragraph_format.line_spacing = 1.25
+        pd.paragraph_format.space_before = Pt(3)
+        pd.paragraph_format.space_after = Pt(7)
+        pd.paragraph_format.line_spacing = 1.22
         pPr = pd._p.get_or_add_pPr()
         tabs = OxmlElement("w:tabs")
         tab = OxmlElement("w:tab")
@@ -380,9 +417,17 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
         pPr.append(tabs)
         r_dot = pd.add_run("\t")
         r_dot.font.name = "Times New Roman"; r_dot.font.size = Pt(13)
-    pg = doc.add_paragraph("\nĐiểm đánh giá: .............. / 10            Chữ ký Giảng viên hướng dẫn: ............................")
-    pg.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    pg.runs[0].bold = True; pg.runs[0].font.name = "Times New Roman"; pg.runs[0].font.size = Pt(12.5)
+
+    # Khối Điểm đánh giá (trái) & Chữ ký Giảng viên hướng dẫn (phải, có chỗ trống ký + ghi sẵn họ tên GVHD)
+    c_gv_l, c_gv_r = _make_borderless_sig_table(2.8, 3.4)
+    _add_sig_line(c_gv_l, "ĐIỂM ĐÁNH GIÁ", bold=True, size=12.5, space_before=14, space_after=8, first=True)
+    _add_sig_line(c_gv_l, "Điểm bằng số: ............ / 10", bold=True, size=12, space_after=8)
+    _add_sig_line(c_gv_l, "Điểm bằng chữ: ........................", size=11.5, space_after=0)
+
+    _add_sig_line(c_gv_r, "Tây Ninh, ngày .... tháng .... năm 2026", italic=True, size=12, space_before=14, space_after=3, first=True)
+    _add_sig_line(c_gv_r, "GIẢNG VIÊN HƯỚNG DẪN", bold=True, size=12.5, space_after=2)
+    _add_sig_line(c_gv_r, "(Ký và ghi rõ họ tên)", italic=True, size=11, space_after=56)
+    _add_sig_line(c_gv_r, "ThS. Ngô Văn Linh", bold=True, size=13, space_after=0)
 
     doc.add_page_break()
 
