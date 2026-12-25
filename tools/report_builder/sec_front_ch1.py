@@ -353,7 +353,7 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     # LỜI CẢM ƠN
     add_h1(doc, "LỜI CẢM ƠN", "sec_camon")
     add_para(doc, "Đầu tiên, em xin gửi lời cảm ơn chân thành đến tập thể quý Thầy Cô Trường Đại học Kinh tế Công nghiệp Long An (DLA) và quý Thầy Cô Khoa Công nghệ đã tận tâm giảng dạy, trang bị những kiến thức nền tảng vững chắc về Phân tích Thiết kế Hệ thống Thông tin, Cơ sở dữ liệu quan hệ chuẩn hóa và Kỹ thuật phát triển phần mềm hiện đại.")
-    add_para(doc, "Đặc biệt, em xin bày tỏ lòng biết ơn sâu sắc nhất tới Thầy ThS. Ngô Văn Linh – Giảng viên hướng dẫn môn Phân tích Thiết kế Hệ thống Thông tin (Lớp 24TH). Thầy đã trực tiếp hướng dẫn chi tiết về phương pháp tiếp cận bài toán, cấu trúc chuẩn mực của một bản đặc tả phân tích thiết kế hướng cấu trúc (BFD, DFD, ERD) kết hợp hướng đối tượng (UML Use Case, Activity, Sequence, Class), cũng như những yêu cầu thực tiễn để hệ thống triển khai khớp chặt chẽ với bản thiết kế.")
+    add_para(doc, "Đặc biệt, em xin bày tỏ lòng biết ơn sâu sắc nhất tới Thầy ThS. Ngô Văn Linh – Giảng viên hướng dẫn học phần Phân tích và Thiết kế Hệ thống Thông tin (Lớp 24TH). Thầy đã trực tiếp hướng dẫn chi tiết về phương pháp tiếp cận bài toán, cấu trúc chuẩn mực của một bản đặc tả phân tích thiết kế hướng cấu trúc (BFD, DFD, ERD) kết hợp hướng đối tượng (UML Use Case, Activity, Sequence, Class), cũng như những yêu cầu thực tiễn để bản thiết kế sát với hoạt động doanh nghiệp.")
     add_para(doc, "Trong suốt quá trình thực hiện đề tài \"Phân tích và thiết kế hệ thống quản lý Showroom ô tô điện và xăng\", em đã nỗ lực vận dụng tối đa kiến thức đã học kết hợp tìm hiểu quy trình quản trị đại lý ô tô hiện đại. Tuy nhiên do thời gian và kinh nghiệm thực tế còn hạn chế, báo cáo khó tránh khỏi những thiếu sót. Em rất mong nhận được những nhận xét, góp ý quý báu từ Thầy để hoàn thiện hơn nữa kiến thức và hành trang nghề nghiệp của mình.")
     ps = doc.add_paragraph("\nXin chân thành cảm ơn Thầy!\nSinh viên thực hiện\nNguyễn Võ Phước Lộc – 2452010004")
     ps.alignment = WD_ALIGN_PARAGRAPH.RIGHT
@@ -423,7 +423,7 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
         ["TCO", "Total Cost of Ownership", "Tổng chi phí sở hữu xe 5 năm (mua xe, thuế, điện/xăng, bảo dưỡng)"],
         ["SLA", "Service Level Agreement", "Cam kết thời gian phản hồi tối đa theo tầng ưu tiên (P1: 15 phút)"],
         ["RBAC", "Role-Based Access Control", "Kiểm soát truy cập theo vai trò (tách biệt CanView và CanEdit)"],
-        ["RAG", "Retrieval-Augmented Generation", "Kỹ thuật AI truy xuất dữ liệu sống SQL Server trước khi phản hồi"],
+        ["RAG", "Retrieval-Augmented Generation", "Kỹ thuật trợ lý AI truy xuất dữ liệu trực tiếp từ CSDL trước khi phản hồi"],
         ["SoH / FIFO", "State of Health / First-In First-Out", "Sức khỏe pin cao áp EV (%) / Quy tắc ưu tiên xuất kho nhập trước"],
         ["HTML / UI", "HyperText Markup Language / User Interface", "Giao diện Web & di động mẫu dựng bằng HTML để minh họa thiết kế màn hình"],
         ["3NF", "Third Normal Form", "Dạng chuẩn bậc 3 trong thiết kế cơ sở dữ liệu quan hệ"],

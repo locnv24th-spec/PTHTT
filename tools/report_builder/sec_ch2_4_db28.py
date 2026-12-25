@@ -176,7 +176,7 @@ ALL_28_TABLES = [
     ("AiConversations", "Lịch sử Hội thoại AI Concierge & AI Điều hành (Đồng bộ 3 Kênh)", [
         ("1", "ConversationId", "INT IDENTITY(1,1)", "PRIMARY KEY", "Mã phiên hội thoại AI"),
         ("2", "SessionId / CustomerId", "VARCHAR(64) / INT", "FK -> Customers (NULL)", "Mã phiên chat và liên kết khách hàng để đồng bộ Web <-> App"),
-        ("3", "Channel", "VARCHAR(20)", "CHECK(Web|MobileApp|ExecutiveERP)", "Kênh phát sinh câu hỏi (Khách Web, Mobile App hay Ban Giám đốc)"),
+        ("3", "Channel", "VARCHAR(20)", "CHECK(Web|MobileApp|ExecutiveERP)", "Kênh phát sinh câu hỏi (Giao diện Web, Giao diện di động hay Ban Giám đốc)"),
         ("4", "UserMessage / AiResponse", "NVARCHAR(1000 / MAX)", "NOT NULL", "Nội dung câu hỏi và phản hồi phân tích của AI"),
         ("5", "DetectedIntent / RecommendedModelCodes / CreatedAt", "VARCHAR / NVARCHAR / DATETIME2", "NULL / DEFAULT", "Ý định nhận diện, danh sách mã xe gợi ý và thời điểm ghi nhận"),
     ]),
