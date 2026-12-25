@@ -199,13 +199,14 @@ TABLES_LIST = [
     ("Bảng 2.8: Tổng hợp 28 Thực thể dữ liệu và phân nhóm nghiệp vụ", "tbl_ent28"),
     ("Bảng 2.9: Danh mục các Mối liên kết (Relationships) trọng tâm giữa các thực thể", "tbl_rels"),
     ("Bảng 2.10: Danh mục 8 Tác nhân (Actors) tương tác với hệ thống", "tbl_actors"),
-    ("Bảng 2.11: Đặc tả Chi tiết 12 Ca sử dụng (Use Cases) Trọng tâm của Hệ thống", "tbl_uc_spec"),
-    ("Bảng 2.12: Đặc tả các Lớp thực thể và Lớp xử lý nghiệp vụ cốt lõi", "tbl_classes"),
+    ("Bảng 2.11: Đặc tả Chi tiết 6 Ca sử dụng Khối Khách hàng và Bán hàng (UC-A1 – UC-A6)", "tbl_uc_spec_1"),
+    ("Bảng 2.12: Đặc tả Chi tiết 6 Ca sử dụng Khối Vận hành, AI Quản trị và Phân quyền (UC-B1 – UC-C4)", "tbl_uc_spec_2"),
+    ("Bảng 2.13: Đặc tả các Lớp thực thể và Lớp xử lý nghiệp vụ cốt lõi", "tbl_classes"),
 ] + [
-    (f"Bảng 2.{12 + idx}: Đặc tả cấu trúc bảng {tbl_name} — {desc}", f"tbl_dd_{idx:02d}")
+    (f"Bảng 2.{13 + idx}: Đặc tả cấu trúc bảng {tbl_name} — {desc}", f"tbl_dd_{idx:02d}")
     for idx, (tbl_name, desc, _cols) in enumerate(ALL_28_TABLES, start=1)
 ] + [
-    ("Bảng 2.41: Tổng hợp Đặc tả Thành phần Nhập liệu, Ràng buộc và Tác vụ của 11 Nhóm Giao diện", "tbl_ui_spec"),
+    ("Bảng 2.42: Tổng hợp Đặc tả Thành phần Nhập liệu, Ràng buộc và Tác vụ của 11 Nhóm Giao diện", "tbl_ui_spec"),
 ]
 
 
@@ -229,7 +230,7 @@ def _allowed_in_step(bm: str, step: int) -> bool:
         # Step 5: 2.2.3 (ERD 28 bang)
         {"sec_2_2_3", "fig_erd28", "tbl_ent28", "tbl_rels"},
         # Step 6: 2.3.1 (Use Case)
-        {"sec_2_3", "sec_2_3_1", "fig_uc_gen", "fig_uc_det", "tbl_actors", "tbl_uc_spec"},
+        {"sec_2_3", "sec_2_3_1", "fig_uc_gen", "fig_uc_det", "tbl_actors", "tbl_uc_spec_1", "tbl_uc_spec_2"},
         # Step 7: 2.3.2 - 2.3.4 (Activity, Sequence, Class)
         {"sec_2_3_2", "sec_2_3_3", "sec_2_3_4", "fig_act", "fig_auto_logic", "fig_seq", "fig_class", "tbl_classes"},
         # Step 8: 2.4.1 - 2.4.3 (ER->Relational, 3NF, Physical)
@@ -317,15 +318,16 @@ def _render_dla_cover_content(doc, is_inner_cover: bool = False):
 
     p_bot = doc.add_paragraph()
     p_bot.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_bot.paragraph_format.space_before = Pt(58 if is_inner_cover else 68)
+    p_bot.paragraph_format.space_before = Pt(86 if is_inner_cover else 96)
     rbot = p_bot.add_run("TÂY NINH, 2026")
     rbot.bold = True; rbot.font.name = "Times New Roman"; rbot.font.size = Pt(13)
     rbot.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
 
 def build_front_matter_and_chapter1(doc, step: int = 12):
-    # --- SECTION 1: COVER PAGE (FRAMED) + INNER COVER PAGE / BÌA LÓT (UNFRAMED), NO PAGE NUMBERS ---
+    # --- SECTION 1: COVER PAGE (FRAMED) + INNER COVER PAGE / BÌA LÓT (UNFRAMED), CHUẨN A4 (21x29.7cm), NO PAGE NUMBERS ---
     s0 = doc.sections[0]
+    s0.page_width = Cm(21.0); s0.page_height = Cm(29.7)
     s0.top_margin = Cm(2.0); s0.bottom_margin = Cm(2.0)
     s0.left_margin = Cm(3.0); s0.right_margin = Cm(2.0)
     s0.different_first_page_header_footer = False
@@ -339,8 +341,9 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     doc.add_page_break()
     _render_dla_cover_content(doc, is_inner_cover=True)
 
-    # --- SECTION 2: FRONT MATTER (LỜI CẢM ƠN -> LỜI MỞ ĐẦU): ROMAN NUMERALS (i, ii, iii...) ---
+    # --- SECTION 2: FRONT MATTER (LỜI CẢM ƠN -> LỜI MỞ ĐẦU): CHUẨN A4, ROMAN NUMERALS (i, ii, iii...) ---
     s1 = doc.add_section(WD_SECTION.NEW_PAGE)
+    s1.page_width = Cm(21.0); s1.page_height = Cm(29.7)
     s1.top_margin = Cm(2.0); s1.bottom_margin = Cm(2.0)
     s1.left_margin = Cm(3.0); s1.right_margin = Cm(2.0)
     s1.different_first_page_header_footer = False
@@ -358,12 +361,27 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
 
     doc.add_page_break()
 
-    # NHẬN XÉT CỦA GIẢNG VIÊN
+    # NHẬN XÉT CỦA GIẢNG VIÊN (18 dòng chấm tab-leader thẳng tắp đúng khổ A4 16.0 cm)
     add_h1(doc, "NHẬN XÉT CỦA GIẢNG VIÊN", "sec_nhanxet")
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
     for _ in range(18):
-        pd = doc.add_paragraph(".................................................................................................................................................................")
-        pd.paragraph_format.space_after = Pt(7)
-    pg = doc.add_paragraph("\nĐiểm đánh giá: ...................... / 10                    Chữ ký Giảng viên hướng dẫn: ....................................")
+        pd = doc.add_paragraph()
+        pd.paragraph_format.space_before = Pt(4)
+        pd.paragraph_format.space_after = Pt(8)
+        pd.paragraph_format.line_spacing = 1.25
+        pPr = pd._p.get_or_add_pPr()
+        tabs = OxmlElement("w:tabs")
+        tab = OxmlElement("w:tab")
+        tab.set(qn("w:val"), "right")
+        tab.set(qn("w:leader"), "dot")
+        tab.set(qn("w:pos"), str(int(16.0 * 567)))
+        tabs.append(tab)
+        pPr.append(tabs)
+        r_dot = pd.add_run("\t")
+        r_dot.font.name = "Times New Roman"; r_dot.font.size = Pt(13)
+    pg = doc.add_paragraph("\nĐiểm đánh giá: .............. / 10            Chữ ký Giảng viên hướng dẫn: ............................")
+    pg.alignment = WD_ALIGN_PARAGRAPH.CENTER
     pg.runs[0].bold = True; pg.runs[0].font.name = "Times New Roman"; pg.runs[0].font.size = Pt(12.5)
 
     doc.add_page_break()
@@ -381,7 +399,7 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     add_h1(doc, "DANH MỤC HÌNH ẢNH", "sec_lof")
     for cap, bm in FIGURES_LIST:
         if _allowed_in_step(bm, step):
-            add_toc_entry(doc, cap, bm, level=1)
+            add_toc_entry(doc, cap, bm, level=1, is_list=True)
 
     doc.add_page_break()
 
@@ -389,7 +407,7 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     add_h1(doc, "DANH MỤC BẢNG BIỂU", "sec_lot")
     for cap, bm in TABLES_LIST:
         if _allowed_in_step(bm, step):
-            add_toc_entry(doc, cap, bm, level=1)
+            add_toc_entry(doc, cap, bm, level=1, is_list=True)
 
     doc.add_page_break()
 
@@ -421,8 +439,9 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     add_para(doc, "Đề tài sử dụng kết hợp các phương pháp chuẩn hóa từ hệ thống giáo trình đại học và tài liệu chuyên ngành tại Việt Nam: (a) Khảo sát quy trình bán lẻ – hậu mãi ô tô điện và xăng gắn với hành lang pháp lý Việt Nam (Nghị định 51/2025/NĐ-CP, Nghị định 10/2022/NĐ-CP, Thông tư 60/2023/TT-BTC, Luật Giao dịch điện tử 2023); (b) Phân tích và mô hình hóa theo hướng cấu trúc và hướng đối tượng UML dựa trên giáo trình Phân tích và Thiết kế HTTT của Trường ĐH CNTT – ĐHQG TP.HCM, Học viện Công nghệ Bưu chính Viễn thông PTIT và tài liệu UML tiếng Việt [7, 8, 14]; (c) Thiết kế và chuẩn hóa cơ sở dữ liệu quan hệ bậc 3 dựa trên học liệu Cơ sở Dữ liệu của ĐH Công nghệ – ĐHQGHN, ĐH Bách Khoa Hà Nội và ĐH Kinh tế Quốc dân [9, 10, 11]; (d) Thiết kế bản mẫu giao diện HTML minh họa theo 10 nguyên tắc vàng UI/UX [16].", "4. Phương pháp thực hiện: ", citations=[7, 8, 9, 10, 11, 14, 16])
     add_para(doc, "Báo cáo được tổ chức chặt chẽ theo đúng khung chuẩn học thuật gồm: Lời mở đầu; Chương 1 – Cơ sở lý thuyết (trình bày hệ thống lý thuyết về HTTT, phương pháp hướng cấu trúc và hướng đối tượng); Chương 2 – Nội dung thực hiện (gồm 5 phần lớn: 2.1 Mô tả bài toán và các yêu cầu nghiệp vụ, 2.2 Phân tích thiết kế hướng cấu trúc, 2.3 Phân tích thiết kế hướng đối tượng, 2.4 Thiết kế cơ sở dữ liệu 28 bảng 3NF và 2.5 Thiết kế 11 nhóm giao diện màn hình minh họa HTML); Kết luận – Hướng phát triển và Tài liệu tham khảo có liên kết trích dẫn hai chiều.", "5. Bố cục báo cáo: ")
 
-    # --- SECTION 3: CHƯƠNG 1 TRỞ ĐI — ĐÁNH SỐ TRANG BÌNH THƯỜNG (1, 2, 3...) BẮT ĐẦU TỪ TRANG 1 ---
+    # --- SECTION 3: CHƯƠNG 1 TRỞ ĐI — CHUẨN A4, ĐÁNH SỐ TRANG BÌNH THƯỜNG (1, 2, 3...) BẮT ĐẦU TỪ TRANG 1 ---
     s2 = doc.add_section(WD_SECTION.NEW_PAGE)
+    s2.page_width = Cm(21.0); s2.page_height = Cm(29.7)
     s2.top_margin = Cm(2.0); s2.bottom_margin = Cm(2.0)
     s2.left_margin = Cm(3.0); s2.right_margin = Cm(2.0)
     s2.different_first_page_header_footer = False

@@ -257,7 +257,7 @@ def populate_estimated_pagerefs(doc):
     #   sect_idx == 0: Cover + Inner Cover (unnumbered)
     #   sect_idx == 1: Loi cam on .. Loi mo dau (lowerRoman starting at i)
     #   sect_idx == 2+: Chuong 1 .. Tai lieu tham khao (decimal starting at 1)
-    PAGE_H_PT = 720.0
+    PAGE_H_PT = 725.0
     sect_idx = 0
     cur_page = 1
     cur_y = 0.0
@@ -623,6 +623,25 @@ def style_academic_table(table, col_widths=None, header_bg="1E3A8A", compact=Fal
     pad_v = 2.0 if is_compact else 3.0
     ls_val = 1.08 if is_compact else 1.15
 
+    # Explicit clean cell padding (tblCellMar) on ALL 44 tables so text never touches borders
+    cm_v = 35 if is_compact else 50
+    cm_h = 70 if is_compact else 85
+    cell_mar = parse_xml(
+        f'<w:tblCellMar {nsdecls("w")}>'
+        f'<w:top w:w="{cm_v}" w:type="dxa"/>'
+        f'<w:bottom w:w="{cm_v}" w:type="dxa"/>'
+        f'<w:left w:w="{cm_h}" w:type="dxa"/>'
+        f'<w:right w:w="{cm_h}" w:type="dxa"/>'
+        '</w:tblCellMar>'
+    )
+    table._tbl.tblPr.append(cell_mar)
+
+    # Scale col_widths to fit comfortably inside true A4 printable width (16.0 cm = 6.299 in -> cap at 6.20 in)
+    scaled_widths = col_widths
+    if col_widths and sum(col_widths) > 6.20:
+        factor = 6.20 / sum(col_widths)
+        scaled_widths = [round(w * factor, 3) for w in col_widths]
+
     for r_idx, row in enumerate(table.rows):
         trPr = row._tr.get_or_add_trPr()
         # NEVER allow any single row to be cut in half across a page break
@@ -634,8 +653,8 @@ def style_academic_table(table, col_widths=None, header_bg="1E3A8A", compact=Fal
 
         for c_idx, cell in enumerate(row.cells):
             cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
-            if col_widths and c_idx < len(col_widths):
-                cell.width = Inches(col_widths[c_idx])
+            if scaled_widths and c_idx < len(scaled_widths):
+                cell.width = Inches(scaled_widths[c_idx])
             tcPr = cell._tc.get_or_add_tcPr()
             if r_idx == 0:
                 tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="{header_bg}"/>'))
@@ -717,7 +736,8 @@ def add_figure(doc, filename, caption, source_text, bm_name, width_inches=6.2, c
     img_path = IMG_DIR / filename
     if not img_path.exists():
         img_path = BACKUP_IMG_DIR / filename
-    p_img.add_run().add_picture(str(img_path), width=Inches(width_inches))
+    safe_w = min(width_inches, 6.15)
+    p_img.add_run().add_picture(str(img_path), width=Inches(safe_w))
 
     p_cap = doc.add_paragraph()
     p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER

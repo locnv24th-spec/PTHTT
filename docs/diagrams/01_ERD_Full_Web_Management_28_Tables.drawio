@@ -47,7 +47,7 @@
           <mxGeometry x="335" y="565" width="485" height="165" as="geometry" />
         </mxCell>
 
-        <mxCell id="note_d1" value="FILE CODE QUẢN LÝ TÀI KHOẢN &amp; RBAC:&#xa;• AuthController.cs &amp; Services/AuthService.cs (JWT + SHA256)&#xa;• EnterpriseController.cs (GetEmployees, CreateEmployee, UpdateRbac)&#xa;• Services/AutonomousOpsService.cs (CheckStaffPermissionAsync + LogAudit)&#xa;• Web UI: EnterpriseErpPortal.tsx (tab='staff' &amp; tab='admin')" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="d1">
+        <mxCell id="note_d1" value="ĐỐI CHIẾU BÁO CÁO (PHÂN HỆ 1 — 8 BẢNG):&#xa;• Cơ cấu phòng ban &amp; RBAC 2 cấp (18×6): Mục 2.1.2, 2.1.8 (Bảng 2.1, 2.7)&#xa;• Đặc tả chi tiết 8 bảng CSDL: Mục 2.4.4 (Bảng 2.14..2.20 &amp; Bảng 2.41)&#xa;• Thiết kế màn hình quản trị &amp; phân quyền: Mục 2.5.1, 2.5.10, 2.5.11" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="d1">
           <mxGeometry x="320" y="275" width="225" height="135" as="geometry" />
         </mxCell>
 
@@ -76,12 +76,12 @@
           <mxGeometry x="380" y="425" width="435" height="245" as="geometry" />
         </mxCell>
 
-        <mxCell id="note_d2" value="FILE CODE SHOWROOM &amp; KHO VIN:&#xa;• Controllers/VehiclesController.cs (Auto-FIFO VIN, TCO 5 năm, Lịch trả góp)&#xa;• Web Storefront: ShowroomPage.tsx &amp; CompareAndFinanceSection.tsx&#xa;• Mobile PWA: autoverse-mobile/src/App.tsx" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="d2">
+        <mxCell id="note_d2" value="ĐỐI CHIẾU BÁO CÁO (PHÂN HỆ 2 — 5 BẢNG):&#xa;• Nghiệp vụ danh mục xe điện/xăng &amp; kho VIN FIFO: Mục 2.1.3, 2.1.6&#xa;• Đặc tả chi tiết 5 bảng CSDL: Mục 2.4.4 (Bảng 2.21..2.25)&#xa;• Giao diện mẫu HTML Showroom &amp; Cấu hình xe: Mục 2.5.2..2.5.5" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="d2">
           <mxGeometry x="25" y="615" width="335" height="115" as="geometry" />
         </mxCell>
 
-        <!-- ==================== DOMAIN 3: AUTO-PRIORITY ENGINE, SLA QUEUE & AI MANAGEMENT (5 TABLES) ==================== -->
-        <mxCell id="d3" value="PHÂN HỆ 3: CƠ CHẾ AUTO-ƯU TIÊN TỰ ĐỘNG, HÀNG ĐỢI SLA &amp; TRỢ LÝ AI QUẢN TRỊ ĐIỀU HÀNH (5 Bảng)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#17112B;strokeColor=#A78BFA;strokeWidth=2;fontColor=#DDD6FE;fontStyle=1;startSize=34;fontSize=13;" vertex="1" parent="1">
+        <!-- ==================== DOMAIN 5: AUTO-PRIORITY ENGINE, SLA QUEUE & AI MANAGEMENT (5 TABLES) ==================== -->
+        <mxCell id="d3" value="PHÂN HỆ 5: CƠ CHẾ AUTO-ƯU TIÊN TỰ ĐỘNG, HÀNG ĐỢI SLA &amp; TRỢ LÝ AI HỖ TRỢ QUẢN TRỊ (5 Bảng)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#17112B;strokeColor=#A78BFA;strokeWidth=2;fontColor=#DDD6FE;fontStyle=1;startSize=34;fontSize=13;" vertex="1" parent="1">
           <mxGeometry x="1770" y="105" width="850" height="790" as="geometry" />
         </mxCell>
 
@@ -105,12 +105,12 @@
           <mxGeometry x="465" y="570" width="365" height="95" as="geometry" />
         </mxCell>
 
-        <mxCell id="note_d3" value="FILE CODE AUTO-ƯU TIÊN &amp; AI QUẢN TRỊ:&#xa;• Services/AutonomousOpsService.cs (Chấm điểm 0-100, Auto-Dispatch, SLA Escalation, Thực thi AI 1 chạm)&#xa;• Services/AiAdvisorService.cs (Customer RAG + ExecutiveChatAsync + Gemini API)&#xa;• Web UI: EnterpriseErpPortal.tsx (tab='auto_ops') &amp; AiCopilotWidget.tsx" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="d3">
+        <mxCell id="note_d3" value="ĐỐI CHIẾU BÁO CÁO (PHÂN HỆ 5 — 5 BẢNG):&#xa;• 6 Luật Auto-Ưu tiên SLA &amp; 4 Chỉ thị AI Quản trị: Mục 2.1.8 (Bảng 2.5, 2.6)&#xa;• Đặc tả chi tiết 5 bảng CSDL: Mục 2.4.4 (Bảng 2.36..2.40)&#xa;• Thiết kế màn hình Điều phối SLA &amp; AI: Mục 2.5.6 &amp; 2.5.8 (Hình 2.9, 2.19)" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="d3">
           <mxGeometry x="25" y="620" width="420" height="125" as="geometry" />
         </mxCell>
 
-        <!-- ==================== DOMAIN 4: CUSTOMERS, CRM PIPELINE, QR TEST DRIVE, TRADE-IN & ORDERS (6 TABLES) ==================== -->
-        <mxCell id="d4" value="PHÂN HỆ 4: KHÁCH HÀNG VIP, PHỄU CRM AUTO-PRIORITY, LÁI THỬ QR, THU CŨ ĐỔI MỚI &amp; HỢP ĐỒNG BÁN XE (6 Bảng)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#04231B;strokeColor=#10B981;strokeWidth=2;fontColor=#6EE7B7;fontStyle=1;startSize=34;fontSize=13;" vertex="1" parent="1">
+        <!-- ==================== DOMAIN 3: CUSTOMERS, CRM PIPELINE, QR TEST DRIVE, TRADE-IN & ORDERS (6 TABLES) ==================== -->
+        <mxCell id="d4" value="PHÂN HỆ 3: KHÁCH HÀNG VIP, PHỄU CRM AUTO-PRIORITY, LÁI THỬ QR, THU CŨ ĐỔI MỚI &amp; HỢP ĐỒNG BÁN XE (6 Bảng)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#04231B;strokeColor=#10B981;strokeWidth=2;fontColor=#6EE7B7;fontStyle=1;startSize=34;fontSize=13;" vertex="1" parent="1">
           <mxGeometry x="30" y="930" width="1530" height="830" as="geometry" />
         </mxCell>
 
@@ -138,12 +138,12 @@
           <mxGeometry x="590" y="385" width="255" height="200" as="geometry" />
         </mxCell>
 
-        <mxCell id="note_d4" value="FILE CODE BÁN HÀNG, CONCIERGE &amp; HỢP ĐỒNG A4:&#xa;• Controllers/SalesController.cs (ConciergeBooking không cần tạo TK trước, CreateOrder khóa VIN, QR Check-in, Trade-In)&#xa;• Hubs/AutoVerseHub.cs (SignalR Realtime Web ↔ Mobile App ↔ ERP)&#xa;• Web UI: ShowroomPage.tsx (Phiếu báo giá A4), CustomerGarageModal.tsx, EnterpriseErpPortal.tsx (Hợp đồng A4)" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="d4">
+        <mxCell id="note_d4" value="ĐỐI CHIẾU BÁO CÁO (PHÂN HỆ 3 — 6 BẢNG):&#xa;• Quy trình đặt lịch QR, định giá Trade-In &amp; khóa VIN chống đặt trùng (RowVersion): Mục 2.1.3, 2.3.2, 2.3.3&#xa;• Đặc tả chi tiết 6 bảng CSDL: Mục 2.4.4 (Bảng 2.26..2.31)&#xa;• Thiết kế màn hình CRM, Báo giá &amp; Hợp đồng A4: Mục 2.5.4, 2.5.6, 2.5.9" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="d4">
           <mxGeometry x="25" y="685" width="760" height="110" as="geometry" />
         </mxCell>
 
-        <!-- ==================== DOMAIN 5: 5S WORKSHOP, PARTS & EV SUPERCHARGERS (4 TABLES + VIEWS/SP) ==================== -->
-        <mxCell id="d5" value="PHÂN HỆ 5: XƯỞNG DỊCH VỤ 5S, PHỤ TÙNG PIN EV &amp; TRẠM SẠC SIÊU NHANH 350kW (4 Bảng + Views/SP)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#082F3E;strokeColor=#22D3EE;strokeWidth=2;fontColor=#67E8F9;fontStyle=1;startSize=34;fontSize=13;" vertex="1" parent="1">
+        <!-- ==================== DOMAIN 4: 5S WORKSHOP, PARTS & EV SUPERCHARGERS (4 TABLES + VIEWS/SP) ==================== -->
+        <mxCell id="d5" value="PHÂN HỆ 4: XƯỞNG DỊCH VỤ 5S, PHỤ TÙNG PIN EV &amp; TRẠM SẠC SIÊU NHANH 350kW (4 Bảng + Views/SP)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#082F3E;strokeColor=#22D3EE;strokeWidth=2;fontColor=#67E8F9;fontStyle=1;startSize=34;fontSize=13;" vertex="1" parent="1">
           <mxGeometry x="1590" y="930" width="1030" height="830" as="geometry" />
         </mxCell>
 
@@ -167,7 +167,7 @@
           <mxGeometry x="25" y="575" width="725" height="100" as="geometry" />
         </mxCell>
 
-        <mxCell id="note_d5" value="FILE CODE XƯỞNG 5S &amp; TRẠM SẠC:&#xa;• Controllers/ServiceCenterController.cs&#xa;• AutonomousOpsService.cs (AUTO_RESTOCK_PARTS tự động nhập +15 vật tư thiếu)&#xa;• Web ERP: EnterpriseErpPortal.tsx (tab='service') | Mobile PWA: App.tsx (tab='charging' &amp; 'garage')" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="d5">
+        <mxCell id="note_d5" value="ĐỐI CHIẾU BÁO CÁO (PHÂN HỆ 4 — 4 BẢNG + 2 VIEWS + 1 SP):&#xa;• Quy trình Xưởng dịch vụ 5S, đo Pin SoH %, cảnh báo phụ tùng &amp; Trạm sạc 350kW: Mục 2.1.3, 2.4.5&#xa;• Đặc tả chi tiết 4 bảng CSDL: Mục 2.4.4 (Bảng 2.32..2.35)&#xa;• Thiết kế màn hình Xưởng 5S &amp; Di động tra cứu trạm sạc: Mục 2.5.9, 2.5.11 (Hình 2.22)" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=10;align=left;spacingLeft=8;" vertex="1" parent="d5">
           <mxGeometry x="25" y="695" width="725" height="100" as="geometry" />
         </mxCell>
 
