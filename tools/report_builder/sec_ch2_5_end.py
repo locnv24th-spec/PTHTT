@@ -144,7 +144,8 @@ def build_ch2_5_and_conclusion(doc, part: str = "full"):
             if lang != lang_code:
                 continue
             p = doc.add_paragraph()
-            p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+            # Use LEFT alignment for bibliography entries containing long URLs so Word NEVER stretches word gaps!
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
             p.paragraph_format.left_indent = Cm(1.0)
             p.paragraph_format.first_line_indent = Cm(-1.0)
             p.paragraph_format.space_after = Pt(6)
@@ -168,7 +169,7 @@ def build_ch2_5_and_conclusion(doc, part: str = "full"):
             r_pub.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
             add_external_link(p, url, url, size=11.5)
-            p.add_run("  ")
+            p.add_run(" ")
             add_internal_link(p, f"(↩ {back_label})", back_bm, italic=True, color="047857", size=10.5, underline=False)
 
     _render_ref_group("I. Văn bản Quy phạm Pháp luật Việt Nam", "law")

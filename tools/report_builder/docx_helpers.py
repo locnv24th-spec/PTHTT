@@ -426,6 +426,8 @@ def add_internal_link(paragraph, text: str, bm_name: str, bold=False, italic=Fal
     paragraph._p.append(hl)
 
 def add_external_link(paragraph, text: str, url: str, color="0369A1", size=12):
+    """Add clickable external hyperlink; insert zero-width wrap breaks in display text ONLY
+    (leaving target URL intact) so long URLs wrap neatly without awkward spacing."""
     r_id = paragraph.part.relate_to(
         url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True
     )
@@ -448,7 +450,7 @@ def add_external_link(paragraph, text: str, url: str, color="0369A1", size=12):
     rPr.append(sz)
     run.append(rPr)
     t = OxmlElement("w:t")
-    t.text = text
+    t.text = re.sub(r"([/\-?&])", lambda m: m.group(1) + "\u200b", text)
     run.append(t)
     hl.append(run)
     paragraph._p.append(hl)
@@ -575,9 +577,24 @@ def add_h4(doc, text, bm_name=None):
         r.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
     return p
 
+def _soft_wrap_long_tokens(text: str) -> str:
+    """Insert invisible zero-width break opportunities (\u200b) inside long code/path tokens
+    (>= 18 chars) so JUSTIFY paragraphs NEVER stretch huge white gaps between Vietnamese words."""
+    def _repl(m):
+        tok = m.group(0)
+        if len(tok) < 18:
+            return tok
+        # Allow clean breaks after /, _, (, and camelCase boundaries inside long identifiers
+        tok = re.sub(r"([/_(])", lambda m: m.group(1) + "\u200b", tok)
+        tok = re.sub(r"([a-z])([A-Z])", lambda m: m.group(1) + "\u200b" + m.group(2), tok)
+        return tok
+    return re.sub(r"\S{18,}", _repl, text)
+
+
 def add_para(doc, text, bold_prefix=None, bullet=False, citations=None, first_line_indent=True):
     """Academic body paragraph (Times New Roman 13pt, pure black, 1.5 line spacing) with clickable [n] citations.
-    No bullet dots (List Bullet) at paragraph starts per user requirement; uses clean justified academic paragraphs."""
+    No bullet dots (List Bullet) at paragraph starts per user requirement; uses clean justified academic paragraphs
+    with soft-wrap on long technical identifiers to prevent abnormal word stretching."""
     p = doc.add_paragraph()
     p.paragraph_format.line_spacing = 1.5
     p.paragraph_format.space_after = Pt(6)
@@ -590,7 +607,7 @@ def add_para(doc, text, bold_prefix=None, bullet=False, citations=None, first_li
         rb.font.name = "Times New Roman"
         rb.font.size = Pt(13)
         rb.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
-    r = p.add_run(text)
+    r = p.add_run(_soft_wrap_long_tokens(text))
     r.font.name = "Times New Roman"
     r.font.size = Pt(13)
     r.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
@@ -672,6 +689,7 @@ def style_academic_table(table, col_widths=None, header_bg="1E3A8A", compact=Fal
                 if r_idx % 2 == 0:
                     tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="F8FAFC"/>'))
                 for p in cell.paragraphs:
+                    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
                     p.paragraph_format.space_before = Pt(pad_v)
                     p.paragraph_format.space_after = Pt(pad_v)
                     p.paragraph_format.line_spacing = ls_val
