@@ -11,28 +11,76 @@ from docx.enum.section import WD_SECTION
 from docx.oxml import parse_xml
 from docx.oxml.ns import nsdecls
 from docx_helpers import (
-    add_page_border_to_section, remove_page_border_from_section, configure_header_footer,
-    add_word_toc_field, add_h1, add_h2, add_h3, add_para, add_table, add_internal_link,
-    add_bookmark, add_toc_entry, IMG_DIR, BACKUP_IMG_DIR
+    add_page_border_to_section, remove_page_border_from_section, clear_header_footer,
+    configure_header_footer, add_word_toc_field, add_h1, add_h2, add_h3, add_para,
+    add_table, add_figure, add_internal_link, add_bookmark, add_toc_entry,
+    IMG_DIR, BACKUP_IMG_DIR
 )
+from sec_ch2_4_db28 import ALL_28_TABLES
 
-# 15 Verified Academic & Domain References (pure PTTKHTTT + Automotive EV/ICE standards) with 2-way links!
+# 15 Formal Academic References (strict Vietnamese university bibliography format:
+# (id, group, author_year, italic_title, publisher, url, back_bm, back_label))
 REFERENCES = [
-    (1, "Chính phủ nước CHXHCN Việt Nam (2025). Nghị định số 51/2025/NĐ-CP ngày 01/03/2025 sửa đổi, bổ sung Nghị định 10/2022/NĐ-CP gia hạn mức thu lệ phí trước bạ lần đầu 0% đối với ô tô điện chạy pin đến hết 28/02/2027.", "https://vanban.chinhphu.vn/?pageid=27160&docid=212872", "sec_2_1_1", "Mục 2.1.1 & 2.5.4"),
-    (2, "International Energy Agency — IEA (2025). Global EV Outlook 2025: Expanding sales in diverse markets (Doanh số xe điện toàn cầu vượt 17 triệu xe, chiếm >20% thị phần ô tô mới).", "https://www.iea.org/reports/global-ev-outlook-2025", "sec_lmd", "Lời mở đầu & 2.1.1"),
-    (3, "Kendall, K. E., & Kendall, J. E. (2019). Systems Analysis and Design (10th Edition). Pearson Education — Quy trình SDLC, phương pháp phân tích hướng cấu trúc BFD, DFD và từ điển dữ liệu.", "https://www.pearson.com/en-us/subject-catalog/p/systems-analysis-and-design/P200000003284", "sec_1_1_4", "Mục 1.1.4 & 1.2.2"),
-    (4, "Chen, P. P. (1976). The Entity-Relationship Model — Toward a Unified View of Data. ACM Transactions on Database Systems, 1(1), 9–36.", "https://dl.acm.org/doi/10.1145/320434.320440", "sec_1_2_3", "Mục 1.2.3 & 2.2.3"),
-    (5, "Object Management Group — OMG (2017). Unified Modeling Language (UML) Specification Version 2.5.1 (Use Case, Activity, Sequence, Class Diagrams).", "https://www.omg.org/spec/UML/2.5.1/", "sec_1_3_1", "Mục 1.3 & 2.3"),
-    (6, "Elmasri, R., & Navathe, S. B. (2016). Fundamentals of Database Systems (7th Edition). Pearson — Quy tắc chuyển đổi ER sang mô hình quan hệ và chuẩn hóa 1NF, 2NF, 3NF.", "https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000003546", "sec_2_4_2", "Mục 2.4.1 & 2.4.2"),
-    (7, "Microsoft Learn (2025). Database Normalization Description & Relational Integrity Constraints (PK, FK, CHECK, UNIQUE) trong thiết kế CSDL quan hệ.", "https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description", "sec_2_4_5", "Mục 2.4.2 & 2.4.5"),
-    (8, "Dennis, A., Wixom, B. H., & Tegarden, D. (2020). Systems Analysis and Design: An Object-Oriented Approach with UML (6th Edition). Wiley.", "https://www.wiley.com/en-us/Systems+Analysis+and+Design%3A+An+Object+Oriented+Approach+with+UML%2C+6th+Edition-p-9781119561217", "sec_2_3_3", "Mục 2.3.3 & 2.3.4"),
-    (9, "Silberschatz, A., Korth, H. F., & Sudarshan, S. (2020). Database System Concepts (7th Edition). McGraw-Hill — Kiểm soát đồng thời (Concurrency Control) và giao dịch ACID.", "https://www.db-book.com/", "sec_2_4_5", "Mục 2.1.7 & 2.4.5"),
-    (10, "Sommerville, I. (2016). Software Engineering (10th Edition). Pearson — Đặc tả yêu cầu chức năng, yêu cầu phi chức năng và thiết kế kiến trúc hệ thống.", "https://iansommerville.com/software-engineering-book/", "sec_2_1_6", "Mục 2.1.6 & 2.1.7"),
-    (11, "NIST (2024). Role-Based Access Control (RBAC) Standard — Mô hình kiểm soát truy cập theo vai trò tách biệt quyền Xem (View) và Sửa (Edit).", "https://csrc.nist.gov/projects/role-based-access-control", "sec_2_5_11", "Mục 2.1.8 & 2.5.11"),
-    (12, "Nielsen, J. (2024). 10 Usability Heuristics for User Interface Design. Nielsen Norman Group — Nguyên tắc thiết kế giao diện người dùng (UI/UX) trực quan.", "https://www.nngroup.com/articles/ten-usability-heuristics/", "sec_2_5_2", "Mục 2.5 & 2.5.2"),
-    (13, "W3C (2024). HTML Living Standard & Web Content Accessibility Guidelines (WCAG) — Chuẩn thiết kế giao diện Web và giao diện di động minh họa.", "https://www.w3.org/WAI/standards-guidelines/wcag/", "sec_2_5_11", "Mục 2.5.11"),
-    (14, "Russell, S., & Norvig, P. (2021). Artificial Intelligence: A Modern Approach (4th Edition). Pearson — Ứng dụng AI hỗ trợ tư vấn và ra quyết định quản trị.", "https://aima.cs.berkeley.edu/", "sec_2_5_6", "Mục 2.5.6 & 2.5.8"),
-    (15, "ISO/IEC 25010 (2023). Systems and software Quality Requirements and Evaluation (SQuaRE) — Bộ tiêu chuẩn chất lượng hệ thống thông tin.", "https://iso25000.com/index.php/en/iso-25000-standards/iso-25010", "sec_kl", "Mục 2.1.7 & Kết luận"),
+    (1, "vi", "Chính phủ nước CHXHCN Việt Nam (2025).",
+     "Nghị định số 51/2025/NĐ-CP ngày 01/03/2025 sửa đổi, bổ sung một số điều của Nghị định số 10/2022/NĐ-CP quy định về lệ phí trước bạ đối với ô tô điện chạy pin.",
+     "Cổng Thông tin Điện tử Chính phủ.",
+     "https://vanban.chinhphu.vn/?pageid=27160&docid=212872", "sec_2_1_1", "Mục 2.1.1 & 2.5.4"),
+    (2, "en", "International Energy Agency — IEA (2025).",
+     "Global EV Outlook 2025: Expanding sales in diverse markets.",
+     "OECD / IEA Publishing, Paris.",
+     "https://www.iea.org/reports/global-ev-outlook-2025", "sec_lmd", "Lời mở đầu & 2.1.1"),
+    (3, "en", "Kendall, K. E., & Kendall, J. E. (2019).",
+     "Systems Analysis and Design (10th Edition).",
+     "Pearson Education, New York.",
+     "https://www.pearson.com/en-us/subject-catalog/p/systems-analysis-and-design/P200000003284", "sec_1_1_4", "Mục 1.1.4 & 1.2.2"),
+    (4, "en", "Chen, P. P. (1976).",
+     "The Entity-Relationship Model — Toward a Unified View of Data.",
+     "ACM Transactions on Database Systems (TODS), 1(1), 9–36.",
+     "https://dl.acm.org/doi/10.1145/320434.320440", "sec_1_2_3", "Mục 1.2.3 & 2.2.3"),
+    (5, "en", "Object Management Group — OMG (2017).",
+     "OMG Unified Modeling Language (OMG UML), Version 2.5.1.",
+     "Object Management Group Specification.",
+     "https://www.omg.org/spec/UML/2.5.1/", "sec_1_3_1", "Mục 1.3 & 2.3"),
+    (6, "en", "Elmasri, R., & Navathe, S. B. (2016).",
+     "Fundamentals of Database Systems (7th Edition).",
+     "Pearson Education, Boston.",
+     "https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000003546", "sec_2_4_2", "Mục 2.4.1 & 2.4.2"),
+    (7, "en", "Microsoft Learn (2025).",
+     "Database Normalization Description and Relational Integrity Constraints.",
+     "Microsoft Technical Documentation.",
+     "https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description", "sec_2_4_5", "Mục 2.4.2 & 2.4.5"),
+    (8, "en", "Dennis, A., Wixom, B. H., & Tegarden, D. (2020).",
+     "Systems Analysis and Design: An Object-Oriented Approach with UML (6th Edition).",
+     "John Wiley & Sons, Hoboken.",
+     "https://www.wiley.com/en-us/Systems+Analysis+and+Design%3A+An+Object+Oriented+Approach+with+UML%2C+6th+Edition-p-9781119561217", "sec_2_3_3", "Mục 2.3.3 & 2.3.4"),
+    (9, "en", "Silberschatz, A., Korth, H. F., & Sudarshan, S. (2020).",
+     "Database System Concepts (7th Edition).",
+     "McGraw-Hill Education, New York.",
+     "https://www.db-book.com/", "sec_2_4_5", "Mục 2.1.7 & 2.4.5"),
+    (10, "en", "Sommerville, I. (2016).",
+     "Software Engineering (10th Edition).",
+     "Pearson Education, Harlow.",
+     "https://iansommerville.com/software-engineering-book/", "sec_2_1_6", "Mục 2.1.6 & 2.1.7"),
+    (11, "en", "National Institute of Standards and Technology — NIST (2024).",
+     "Role-Based Access Control (RBAC) Standard and Reference Model.",
+     "U.S. Department of Commerce, Computer Security Resource Center.",
+     "https://csrc.nist.gov/projects/role-based-access-control", "sec_2_5_11", "Mục 2.1.8 & 2.5.11"),
+    (12, "en", "Nielsen, J. (2024).",
+     "10 Usability Heuristics for User Interface Design.",
+     "Nielsen Norman Group.",
+     "https://www.nngroup.com/articles/ten-usability-heuristics/", "sec_2_5_2", "Mục 2.5 & 2.5.2"),
+    (13, "en", "World Wide Web Consortium — W3C (2024).",
+     "Web Content Accessibility Guidelines (WCAG) & HTML UI Design Standards.",
+     "W3C Recommendation.",
+     "https://www.w3.org/WAI/standards-guidelines/wcag/", "sec_2_5_11", "Mục 2.5.11"),
+    (14, "en", "Russell, S., & Norvig, P. (2021).",
+     "Artificial Intelligence: A Modern Approach (4th Edition).",
+     "Pearson Education, Hoboken.",
+     "https://aima.cs.berkeley.edu/", "sec_2_5_6", "Mục 2.5.6 & 2.5.8"),
+    (15, "en", "International Organization for Standardization — ISO (2023).",
+     "ISO/IEC 25010:2023 Systems and Software Quality Requirements and Evaluation (SQuaRE).",
+     "ISO/IEC JTC 1/SC 7 Standard, Geneva.",
+     "https://iso25000.com/index.php/en/iso-25000-standards/iso-25010", "sec_kl", "Mục 2.1.7 & Kết luận"),
 ]
 
 TOC_ITEMS = [
@@ -99,46 +147,51 @@ TOC_ITEMS = [
 ]
 
 FIGURES_LIST = [
-    ("Hình 2.1: Sơ đồ Phân cấp Chức năng (BFD) & Cơ cấu Phòng ban Showroom", "fig_bfd"),
-    ("Hình 2.2: Sơ đồ Luồng dữ liệu Mức Ngữ cảnh (DFD Context Diagram)", "fig_dfd_ctx"),
-    ("Hình 2.3: Sơ đồ Luồng dữ liệu Mức 0 (DFD Level 0 — 5 Tiến trình & 5 Kho dữ liệu)", "fig_dfd_l0"),
-    ("Hình 2.4: Sơ đồ Luồng dữ liệu Mức 1 (DFD Level 1 — Bán hàng/VIN & Auto-Priority)", "fig_dfd_l1"),
-    ("Hình 2.5: Sơ đồ Thực thể – Liên kết (ERD) Toàn bộ 28 Bảng CSDL (3NF)", "fig_erd28"),
-    ("Hình 2.6: Biểu đồ Ca sử dụng Tổng quát (Use Case Diagram)", "fig_uc_gen"),
-    ("Hình 2.7: Biểu đồ Ca sử dụng Chi tiết 3 Phân hệ (<<include>> & <<extend>>)", "fig_uc_det"),
-    ("Hình 2.8: Biểu đồ Hoạt động (Activity Diagram) — Đặt cọc VIN & Hợp đồng A4", "fig_act"),
-    ("Hình 2.9: Cơ chế Nghiệp vụ Auto-Ưu tiên (0–100đ), SLA, AI & RBAC 2 Cấp", "fig_auto_logic"),
-    ("Hình 2.10: Biểu đồ Tuần tự (Sequence Diagram) — Đặt cọc Khóa số khung VIN", "fig_seq"),
-    ("Hình 2.11: Biểu đồ Lớp Chi tiết (UML Class Diagram) của Hệ thống", "fig_class"),
-    ("Hình 2.12: Mô hình Kiến trúc Thiết kế 3 Tầng Logic của Hệ thống Quản lý Showroom", "fig_arch"),
-    ("Hình 2.13: Giao diện mẫu HTML — Trang chủ Showroom Ô tô Điện và Xăng", "fig_ui_hero"),
-    ("Hình 2.14: Giao diện mẫu HTML — Danh mục 8 Dòng xe Điện/Hybrid/Xăng", "fig_ui_col"),
-    ("Hình 2.15: Giao diện mẫu HTML — Cấu hình Xe theo Tỉnh/Thành & Báo giá A4", "fig_ui_cfg"),
-    ("Hình 2.16: Giao diện mẫu HTML — Phân tích Tổng Chi phí Sở hữu 5 Năm (TCO)", "fig_ui_tco"),
-    ("Hình 2.17: Giao diện mẫu HTML — Đặt lịch Lái thử QR & Trợ lý AI Tư vấn", "fig_ui_ai"),
-    ("Hình 2.18: Giao diện thiết kế — Trung tâm Điều hành Thống kê (Executive BI)", "fig_ui_bi"),
-    ("Hình 2.19: Giao diện thiết kế — Điều phối Auto-Ưu tiên SLA & AI Quản trị", "fig_ui_ops"),
-    ("Hình 2.20: Giao diện thiết kế — Quản lý Tài khoản Nhân sự, 6 Vai trò & SLA", "fig_ui_staff"),
-    ("Hình 2.21: Giao diện thiết kế — Ma trận Phân quyền RBAC 2 Cấp (18×6) & Audit", "fig_ui_rbac"),
-    ("Hình 2.22: Giao diện mẫu HTML Di động — Tra cứu Xe, QR Pass & Trạm sạc EV", "fig_ui_mob"),
+    ("Hình 1: Mô hình 5 Thành phần Hệ thống Thông tin và Quy trình 7 Giai đoạn SDLC", "fig_ch1_sdlc"),
+    ("Hình 2: Tổng quan Ký hiệu Chuẩn Phương pháp Phân tích Hướng cấu trúc (BFD – DFD – ERD)", "fig_ch1_struct"),
+    ("Hình 3: Tổng quan 4 Biểu đồ Trọng tâm Phương pháp Hướng đối tượng (OMG UML 2.5.1)", "fig_ch1_uml"),
+    ("Hình 4: Sơ đồ Phân cấp Chức năng (BFD) và Cơ cấu Phòng ban Showroom", "fig_bfd"),
+    ("Hình 5: Sơ đồ Luồng dữ liệu Mức Ngữ cảnh (DFD Context Diagram)", "fig_dfd_ctx"),
+    ("Hình 6: Sơ đồ Luồng dữ liệu Mức 0 (DFD Level 0 — 5 Tiến trình và 5 Kho dữ liệu)", "fig_dfd_l0"),
+    ("Hình 7: Sơ đồ Luồng dữ liệu Mức 1 (DFD Level 1 — Phân rã Bán hàng/VIN và Auto-Priority)", "fig_dfd_l1"),
+    ("Hình 8: Sơ đồ Thực thể – Liên kết (ERD) Toàn bộ 28 Bảng Cơ sở dữ liệu (Chuẩn 3NF)", "fig_erd28"),
+    ("Hình 9: Biểu đồ Ca sử dụng Tổng quát (Use Case Diagram — 8 Tác nhân và 8 Cụm UC)", "fig_uc_gen"),
+    ("Hình 10: Biểu đồ Ca sử dụng Chi tiết 3 Phân hệ (<<include>> và <<extend>>)", "fig_uc_det"),
+    ("Hình 11: Biểu đồ Hoạt động (Activity Diagram) — Đặt cọc VIN, Auto-Priority và Hợp đồng A4", "fig_act"),
+    ("Hình 12: Cơ chế Nghiệp vụ Auto-Ưu tiên (0–100đ), SLA, AI Hỗ trợ Quản trị và RBAC 2 Cấp", "fig_auto_logic"),
+    ("Hình 13: Biểu đồ Tuần tự (Sequence Diagram) — Đặt cọc Khóa số khung VIN", "fig_seq"),
+    ("Hình 14: Biểu đồ Lớp Chi tiết (UML Class Diagram) của Hệ thống Quản lý Showroom", "fig_class"),
+    ("Hình 15: Mô hình Kiến trúc Thiết kế 3 Tầng Logic của Hệ thống Quản lý Showroom", "fig_arch"),
+    ("Hình 16: Giao diện mẫu HTML — Trang chủ Showroom Ô tô Điện và Xăng", "fig_ui_hero"),
+    ("Hình 17: Giao diện mẫu HTML — Danh mục 8 Dòng xe Điện/Hybrid/Xăng và Sắp xếp Ưu tiên", "fig_ui_col"),
+    ("Hình 18: Giao diện mẫu HTML — Cấu hình Xe theo Tỉnh/Thành và Phiếu Báo giá Lăn bánh A4", "fig_ui_cfg"),
+    ("Hình 19: Giao diện mẫu HTML — Phân tích Tổng Chi phí Sở hữu 5 Năm (TCO) Xe Điện và Xe Xăng", "fig_ui_tco"),
+    ("Hình 20: Giao diện mẫu HTML — Đặt lịch Lái thử QR Pass và Trợ lý AI Tư vấn", "fig_ui_ai"),
+    ("Hình 21: Giao diện thiết kế — Trung tâm Điều hành Thống kê (Executive BI)", "fig_ui_bi"),
+    ("Hình 22: Giao diện thiết kế — Điều phối Auto-Ưu tiên SLA và AI Hỗ trợ Quản trị", "fig_ui_ops"),
+    ("Hình 23: Giao diện thiết kế — Quản lý Tài khoản Nhân sự, 6 Vai trò và Giám sát SLA", "fig_ui_staff"),
+    ("Hình 24: Giao diện thiết kế — Ma trận Phân quyền RBAC 2 Cấp (18×6) và Nhật ký Kiểm toán", "fig_ui_rbac"),
+    ("Hình 25: Giao diện mẫu HTML Di động — Tra cứu Xe, Ví QR Pass và Trạm sạc EV", "fig_ui_mob"),
 ]
 
 TABLES_LIST = [
-    ("Bảng 1.1: Danh mục Các từ viết tắt chuyên ngành sử dụng trong báo cáo", "tbl_abbr"),
-    ("Bảng 1.2: So sánh phương pháp Phân tích Hướng cấu trúc và Hướng đối tượng", "tbl_cmp_method"),
-    ("Bảng 2.1: Cơ cấu tổ chức 5 Phòng ban và 6 Chức danh vận hành tại Showroom", "tbl_org"),
-    ("Bảng 2.2: Danh mục 6 Biểu mẫu nghiệp vụ chuẩn sử dụng trong hệ thống", "tbl_forms"),
-    ("Bảng 2.3: Tổng hợp Yêu cầu Chức năng theo 5 Khối nghiệp vụ", "tbl_fr"),
-    ("Bảng 2.4: Tổng hợp Yêu cầu Phi chức năng của hệ thống", "tbl_nfr"),
-    ("Bảng 2.5: Đặc tả 6 Luật Nghiệp vụ Auto-Ưu tiên & Phân bổ SLA", "tbl_rules"),
-    ("Bảng 2.6: Danh mục 4 Chỉ thị Nghiệp vụ AI Hỗ trợ Quản trị", "tbl_ai_ops"),
-    ("Bảng 2.7: Ma trận Phân quyền 6 Vai trò Nhân sự & Admin (Xem / Sửa)", "tbl_rbac6"),
-    ("Bảng 2.8: Tổng hợp 28 Thực thể dữ liệu và phân nhóm nghiệp vụ", "tbl_ent28"),
-    ("Bảng 2.9: Danh mục các Mối liên kết (Relationships) trọng tâm giữa các thực thể", "tbl_rels"),
-    ("Bảng 2.10: Danh mục 8 Tác nhân (Actors) tương tác với hệ thống", "tbl_actors"),
-    ("Bảng 2.11: Đặc tả Chi tiết 6 Ca sử dụng (Use Cases) Trọng tâm", "tbl_uc_spec"),
-    ("Bảng 2.12: Đặc tả các Lớp thực thể & Lớp xử lý nghiệp vụ cốt lõi", "tbl_classes"),
-    ("Bảng 2.13 – Bảng 2.40: Đặc tả cấu trúc chi tiết toàn bộ 28 bảng dữ liệu", "sec_2_4_4"),
+    ("Bảng 1: Danh mục Các từ viết tắt chuyên ngành sử dụng trong báo cáo", "tbl_abbr"),
+    ("Bảng 2: So sánh phương pháp Phân tích Hướng cấu trúc và Hướng đối tượng", "tbl_cmp_method"),
+    ("Bảng 3: Cơ cấu tổ chức 5 Phòng ban và 6 Chức danh vận hành tại Showroom", "tbl_org"),
+    ("Bảng 4: Danh mục 6 Biểu mẫu nghiệp vụ chuẩn sử dụng trong hệ thống", "tbl_forms"),
+    ("Bảng 5: Tổng hợp Yêu cầu Chức năng theo 5 Khối nghiệp vụ", "tbl_fr"),
+    ("Bảng 6: Tổng hợp Yêu cầu Phi chức năng của hệ thống", "tbl_nfr"),
+    ("Bảng 7: Đặc tả 6 Luật Nghiệp vụ Auto-Ưu tiên và Phân bổ SLA", "tbl_rules"),
+    ("Bảng 8: Danh mục 4 Chỉ thị Nghiệp vụ AI Hỗ trợ Quản trị", "tbl_ai_ops"),
+    ("Bảng 9: Ma trận Phân quyền 6 Vai trò Nhân sự và Admin (Tách biệt Quyền Xem và Sửa)", "tbl_rbac6"),
+    ("Bảng 10: Tổng hợp 28 Thực thể dữ liệu và phân nhóm nghiệp vụ", "tbl_ent28"),
+    ("Bảng 11: Danh mục các Mối liên kết (Relationships) trọng tâm giữa các thực thể", "tbl_rels"),
+    ("Bảng 12: Danh mục 8 Tác nhân (Actors) tương tác với hệ thống", "tbl_actors"),
+    ("Bảng 13: Đặc tả Chi tiết 6 Ca sử dụng (Use Cases) Trọng tâm", "tbl_uc_spec"),
+    ("Bảng 14: Đặc tả các Lớp thực thể và Lớp xử lý nghiệp vụ cốt lõi", "tbl_classes"),
+] + [
+    (f"Bảng {14 + idx}: Đặc tả cấu trúc bảng {tbl_name} — {desc}", f"tbl_dd_{idx:02d}")
+    for idx, (tbl_name, desc, _cols) in enumerate(ALL_28_TABLES, start=1)
 ]
 
 
@@ -151,6 +204,7 @@ def _allowed_in_step(bm: str, step: int) -> bool:
          "sec_1_1", "sec_1_1_1", "sec_1_1_2", "sec_1_1_3", "sec_1_1_4",
          "sec_1_2", "sec_1_2_1", "sec_1_2_2", "sec_1_2_3",
          "sec_1_3", "sec_1_3_1", "sec_1_3_2", "sec_1_3_3", "sec_1_3_4",
+         "fig_ch1_sdlc", "fig_ch1_struct", "fig_ch1_uml",
          "tbl_abbr", "tbl_cmp_method"},
         # Step 2: 2.1.1 - 2.1.4
         {"ch2", "sec_2_1", "sec_2_1_1", "sec_2_1_2", "sec_2_1_3", "sec_2_1_4", "tbl_org", "tbl_forms"},
@@ -167,7 +221,7 @@ def _allowed_in_step(bm: str, step: int) -> bool:
         # Step 8: 2.4.1 - 2.4.3 (ER->Relational, 3NF, Physical)
         {"sec_2_4", "sec_2_4_1", "sec_2_4_2", "sec_2_4_3", "fig_arch"},
         # Step 9: 2.4.4 - 2.4.5 (28 Tables Data Dictionary & Constraints)
-        {"sec_2_4_4", "sec_2_4_5"},
+        {"sec_2_4_4", "sec_2_4_5"} | {f"tbl_dd_{i:02d}" for i in range(1, 29)},
         # Step 10: 2.5.1 - 2.5.6 (Customer UI)
         {"sec_2_5", "sec_2_5_1", "sec_2_5_2", "sec_2_5_3", "sec_2_5_4", "sec_2_5_5", "sec_2_5_6",
          "fig_ui_hero", "fig_ui_col", "fig_ui_cfg", "fig_ui_tco", "fig_ui_ai"},
@@ -181,14 +235,8 @@ def _allowed_in_step(bm: str, step: int) -> bool:
     return bm in allowed
 
 
-def build_front_matter_and_chapter1(doc, step: int = 12):
-    # --- SECTION 1: EXACT DLA UNIVERSITY COVER PAGE (matching media_1798171967298_f648911c.docx) ---
-    s0 = doc.sections[0]
-    s0.top_margin = Cm(2.0); s0.bottom_margin = Cm(2.0)
-    s0.left_margin = Cm(3.0); s0.right_margin = Cm(2.0)
-    s0.different_first_page_header_footer = True
-    add_page_border_to_section(s0)
-
+def _render_dla_cover_content(doc, is_inner_cover: bool = False):
+    """Render official DLA cover page (Page 1 framed, Page 2 inner cover / bìa lót unframed)."""
     p1 = doc.add_paragraph()
     p1.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p1.paragraph_format.space_before = Pt(8)
@@ -201,7 +249,6 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     r3 = p1.add_run("KHOA CÔNG NGHỆ")
     r3.bold = True; r3.font.name = "Times New Roman"; r3.font.size = Pt(14); r3.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
-    # Exact DLA Logo extracted from user's template
     logo_path = IMG_DIR / "dla_logo.png"
     if not logo_path.exists():
         logo_path = BACKUP_IMG_DIR / "dla_logo.png"
@@ -235,13 +282,15 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     )
     rd.bold = True; rd.font.name = "Times New Roman"; rd.font.size = Pt(15); rd.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
-    # Exact DLA Student/Lecturer info block (left-aligned bold, matching DLA template)
     info_lines = [
         (Cm(1.4), "Giảng viên hướng dẫn: ThS. Ngô Văn Linh"),
         (Cm(1.4), "Sinh viên thực hiện:"),
         (Cm(2.6), "Nguyễn Võ Phước Lộc - 2452010004"),
         (Cm(1.4), "Lớp: 24TH"),
     ]
+    if is_inner_cover:
+        info_lines.append((Cm(1.4), "Hệ đào tạo: Đại học chính quy — Chuyên ngành Công nghệ Thông tin"))
+
     for ind, text in info_lines:
         pi = doc.add_paragraph()
         pi.alignment = WD_ALIGN_PARAGRAPH.LEFT
@@ -254,20 +303,35 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
 
     p_bot = doc.add_paragraph()
     p_bot.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_bot.paragraph_format.space_before = Pt(64)
+    p_bot.paragraph_format.space_before = Pt(58 if is_inner_cover else 68)
     rbot = p_bot.add_run("TÂY NINH, 2026")
     rbot.bold = True; rbot.font.name = "Times New Roman"; rbot.font.size = Pt(13)
     rbot.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
-    # --- SECTION 2: MAIN DOCUMENT (NO PAGE BORDER, NO HEADER TEXT, CLEAN CENTERED PAGE NUMBER ONLY) ---
+
+def build_front_matter_and_chapter1(doc, step: int = 12):
+    # --- SECTION 1: COVER PAGE (FRAMED) + INNER COVER PAGE / BÌA LÓT (UNFRAMED), NO PAGE NUMBERS ---
+    s0 = doc.sections[0]
+    s0.top_margin = Cm(2.0); s0.bottom_margin = Cm(2.0)
+    s0.left_margin = Cm(3.0); s0.right_margin = Cm(2.0)
+    s0.different_first_page_header_footer = False
+    clear_header_footer(s0)
+    add_page_border_to_section(s0)  # w:display="firstPage" -> frame ONLY on Page 1 (Bìa chính)!
+
+    # Trang 1: Bìa chính
+    _render_dla_cover_content(doc, is_inner_cover=False)
+
+    # Trang 2: Trang bìa lót (Inner Cover Page — no border, no page number)
+    doc.add_page_break()
+    _render_dla_cover_content(doc, is_inner_cover=True)
+
+    # --- SECTION 2: FRONT MATTER (LỜI CẢM ƠN -> LỜI MỞ ĐẦU): ROMAN NUMERALS (i, ii, iii...) ---
     s1 = doc.add_section(WD_SECTION.NEW_PAGE)
     s1.top_margin = Cm(2.0); s1.bottom_margin = Cm(2.0)
     s1.left_margin = Cm(3.0); s1.right_margin = Cm(2.0)
     s1.different_first_page_header_footer = False
-    s1.header.is_linked_to_previous = False
-    s1.footer.is_linked_to_previous = False
     remove_page_border_from_section(s1)
-    configure_header_footer(s1)
+    configure_header_footer(s1, num_fmt="lowerRoman", start_at=1)
 
     # LỜI CẢM ƠN
     add_h1(doc, "LỜI CẢM ƠN", "sec_camon")
@@ -307,12 +371,15 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
 
     doc.add_page_break()
 
-    # DANH MỤC BẢNG BIỂU & TỪ VIẾT TẮT
+    # DANH MỤC BẢNG BIỂU (RIÊNG TRANG!)
     add_h1(doc, "DANH MỤC BẢNG BIỂU", "sec_lot")
     for cap, bm in TABLES_LIST:
         if _allowed_in_step(bm, step):
             add_toc_entry(doc, cap, bm, level=1)
 
+    doc.add_page_break()
+
+    # DANH MỤC TỪ VIẾT TẮT (RIÊNG TRANG!)
     add_h1(doc, "DANH MỤC TỪ VIẾT TẮT", "sec_abbr")
     add_table(doc, ["Viết tắt", "Tiếng Anh đầy đủ", "Giải nghĩa trong đồ án AutoVerse"], [
         ["HTTT / PTTK", "Information System / System Analysis & Design", "Hệ thống thông tin / Phân tích thiết kế hệ thống thông tin"],
@@ -340,7 +407,13 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     add_para(doc, "Đề tài sử dụng kết hợp các phương pháp: (a) Khảo sát và tổng hợp quy trình bán lẻ – hậu mãi ô tô điện và xăng hiện đại; (b) Phân tích và mô hình hóa chuẩn hóa theo hướng cấu trúc (Kendall & Kendall) và hướng đối tượng UML 2.5.1 (OMG); (c) Thiết kế và chuẩn hóa cơ sở dữ liệu quan hệ bậc 3 (Elmasri & Navathe); (d) Thiết kế bản mẫu giao diện HTML minh họa trực quan (mockup) cho các màn hình Web khách hàng, giao diện di động khách hàng và giao diện quản trị nội bộ theo nguyên tắc UI/UX của Nielsen.", "4. Phương pháp thực hiện: ", citations=[3, 5, 6, 12])
     add_para(doc, "Báo cáo được tổ chức chặt chẽ theo đúng khung chuẩn học thuật gồm: Lời mở đầu; Chương 1 – Cơ sở lý thuyết (trình bày hệ thống lý thuyết về HTTT, phương pháp hướng cấu trúc và hướng đối tượng); Chương 2 – Nội dung thực hiện (gồm 5 phần lớn: 2.1 Mô tả bài toán và các yêu cầu nghiệp vụ, 2.2 Phân tích thiết kế hướng cấu trúc, 2.3 Phân tích thiết kế hướng đối tượng, 2.4 Thiết kế cơ sở dữ liệu 28 bảng 3NF và 2.5 Thiết kế 11 nhóm giao diện màn hình minh họa HTML); Kết luận – Hướng phát triển và Tài liệu tham khảo có liên kết trích dẫn hai chiều.", "5. Bố cục báo cáo: ")
 
-    doc.add_page_break()
+    # --- SECTION 3: CHƯƠNG 1 TRỞ ĐI — ĐÁNH SỐ TRANG BÌNH THƯỜNG (1, 2, 3...) BẮT ĐẦU TỪ TRANG 1 ---
+    s2 = doc.add_section(WD_SECTION.NEW_PAGE)
+    s2.top_margin = Cm(2.0); s2.bottom_margin = Cm(2.0)
+    s2.left_margin = Cm(3.0); s2.right_margin = Cm(2.0)
+    s2.different_first_page_header_footer = False
+    remove_page_border_from_section(s2)
+    configure_header_footer(s2, num_fmt="decimal", start_at=1)
 
     # ================= CHƯƠNG 1. CƠ SỞ LÝ THUYẾT (ĐÚNG 100% ĐỀ CƯƠNG ẢNH!) =================
     add_h1(doc, "CHƯƠNG 1. CƠ SỞ LÝ THUYẾT", "ch1")
@@ -371,6 +444,9 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     add_para(doc, "Hiện thực hóa phần mềm theo bản đặc tả thiết kế đã duyệt, thiết kế giao diện mẫu và hoàn thiện tài liệu hướng dẫn sử dụng.", "Giai đoạn 5 — Phát triển và lập tài liệu phần mềm: ", bullet=True)
     add_para(doc, "Kiểm thử chức năng, kiểm thử ràng buộc toàn vẹn dữ liệu và kiểm thử phân quyền bảo mật trước khi bàn giao.", "Giai đoạn 6 — Kiểm thử và bảo trì hệ thống: ", bullet=True)
     add_para(doc, "Đưa hệ thống vào vận hành chính thức, đào tạo nhân sự theo từng vai trò và đánh giá hiệu quả cải tiến nghiệp vụ.", "Giai đoạn 7 — Triển khai và đánh giá hệ thống: ", bullet=True)
+    add_figure(doc, "fig_ch1_sdlc.png",
+               "Hình 1: Mô hình 5 Thành phần Hệ thống Thông tin và Quy trình 7 Giai đoạn SDLC",
+               "Tổng hợp theo phương pháp luận Kendall & Kendall", "fig_ch1_sdlc", width_inches=6.3, cite_ref=3)
 
     # 1.2 Hướng cấu trúc
     add_h2(doc, "1.2. Phân tích và thiết kế hệ thống theo hướng cấu trúc", "sec_1_2")
@@ -385,6 +461,9 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
 
     add_h3(doc, "1.2.3. Sơ đồ thực thể – liên kết (Entity Relationship Diagram – ERD)", "sec_1_2_3")
     add_para(doc, "Mô hình thực thể – liên kết (ER/ERD) do Peter Chen đề xuất năm 1976 là công cụ chuẩn mực toàn cầu để mô hình hóa dữ liệu ở mức quan niệm, độc lập với hệ quản trị cơ sở dữ liệu cụ thể. Ba khái niệm nền tảng của ERD gồm: (1) Kiểu thực thể (Entity Type) đại diện cho một lớp đối tượng nghiệp vụ cần lưu trữ thông tin (như Khách hàng, Mẫu xe, Số khung VIN, Đơn đặt hàng); (2) Thuộc tính (Attribute) mô tả đặc trưng của thực thể, trong đó thuộc tính khóa (Primary Key – PK) định danh duy nhất mỗi thể hiện; (3) Mối liên kết (Relationship) biểu diễn sự gắn kết ngữ nghĩa giữa các thực thể kèm bản số (Cardinality) theo ký hiệu chân chim (Crow's Foot): Một – Một (1:1), Một – Nhiều (1:N) và Nhiều – Nhiều (N:N).", citations=[4, 6])
+    add_figure(doc, "fig_ch1_structured_notations.png",
+               "Hình 2: Tổng quan Ký hiệu Chuẩn Phương pháp Phân tích Hướng cấu trúc (BFD – DFD – ERD)",
+               "Tổng hợp theo chuẩn Kendall & Kendall và Peter Chen", "fig_ch1_struct", width_inches=6.3, cite_ref=4)
 
     # 1.3 Hướng đối tượng
     add_h2(doc, "1.3. Phân tích và thiết kế hệ thống theo hướng đối tượng", "sec_1_3")
@@ -401,6 +480,9 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
 
     add_h3(doc, "1.3.4. Biểu đồ lớp (Class Diagram)", "sec_1_3_4")
     add_para(doc, "Biểu đồ lớp (Class Diagram) là biểu đồ cấu trúc tĩnh quan trọng nhất trong UML, biểu diễn các lớp (Class) cùng phạm vi truy cập thuộc tính (- private, + public), danh sách phương thức nghiệp vụ và các mối quan hệ giữa chúng gồm: Liên kết (Association), Tập hợp (Aggregation), Hợp thành (Composition), Kế thừa (Inheritance) và Phụ thuộc (Dependency). Trong đồ án này, biểu đồ lớp mô hình hóa 28 lớp Thực thể dữ liệu, các lớp dịch vụ nghiệp vụ (Auto-Ưu tiên SLA, AI hỗ trợ, Phân quyền RBAC) và tầng truy xuất cơ sở dữ liệu.", citations=[5])
+    add_figure(doc, "fig_ch1_uml_overview.png",
+               "Hình 3: Tổng quan 4 Biểu đồ Trọng tâm Phương pháp Hướng đối tượng (OMG UML 2.5.1)",
+               "Tổng hợp theo đặc tả chuẩn OMG UML 2.5.1", "fig_ch1_uml", width_inches=6.3, cite_ref=5)
 
     add_table(doc, ["Tiêu chí so sánh", "Hướng cấu trúc (Structured)", "Hướng đối tượng (OOAD / UML)", "Ứng dụng kết hợp trong đồ án"], [
         ["Trọng tâm mô hình", "Tách riêng Tiến trình (DFD) & Dữ liệu (ERD)", "Đóng gói Dữ liệu + Hành vi trong Đối tượng", "Dùng song song cả 2 để đạt độ phủ 100%"],

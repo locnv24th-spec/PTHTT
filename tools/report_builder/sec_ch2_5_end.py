@@ -2,7 +2,8 @@
 Chapter 2 — Section 2.5 (Thiet ke giao dien man hinh: 2.5.1 -> 2.5.11 + Code Map + QA),
 Ket luan & Huong phat trien, and Tai lieu tham khao (15 real citations with 2-way links!).
 """
-from docx.shared import Pt, RGBColor
+from docx.shared import Pt, RGBColor, Cm
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx_helpers import (
     add_h1, add_h2, add_h3, add_para, add_table, add_figure,
     add_bookmark, add_internal_link, add_external_link
@@ -84,28 +85,54 @@ def build_ch2_5_and_conclusion(doc, part: str = "full"):
     if part == "b":
         return
 
-    # ================= KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN =================
+    # ================= KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN (BỎ MỤC HẠN CHẾ THEO YÊU CẦU!) =================
     doc.add_page_break()
     add_h1(doc, "KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN", "sec_kl")
-    add_para(doc, "Đề tài \"Phân tích và thiết kế hệ thống quản lý Showroom ô tô điện và xăng\" đã hoàn thành trọn vẹn các mục tiêu đề ra của học phần Phân tích và Thiết kế Hệ thống Thông tin: (1) Khảo sát, hệ thống hóa đầy đủ quy trình nghiệp vụ, 6 biểu mẫu chuẩn, yêu cầu chức năng/phi chức năng và các quy tắc nghiệp vụ hiện đại (Auto-Ưu tiên SLA, AI hỗ trợ tư vấn & quản trị, phân quyền RBAC 2 cấp Xem/Sửa); (2) Mô hình hóa đồng bộ theo cả Hướng cấu trúc (BFD, DFD mức Ngữ cảnh/0/1, ERD 28 thực thể) và Hướng đối tượng (UML Use Case tổng quát & chi tiết, Activity, Sequence, Class Diagram); (3) Thiết kế và chuẩn hóa hoàn chỉnh cơ sở dữ liệu 28 bảng đạt chuẩn 3NF kèm đặc tả cấu trúc chi tiết từng bảng; (4) Thiết kế trực quan 11 nhóm giao diện màn hình thông qua các bản mẫu giao diện HTML minh họa cho Web khách hàng, giao diện di động khách hàng và cổng quản trị Showroom đáp ứng tiêu chuẩn chất lượng hệ thống ISO/IEC 25010 [15].", "1. Kết quả đạt được: ", citations=[15])
-    add_para(doc, "Trong phạm vi môn học Phân tích và Thiết kế Hệ thống Thông tin, báo cáo tập trung chủ yếu vào công tác khảo sát nghiệp vụ, mô hình hóa hệ thống, thiết kế cơ sở dữ liệu chuẩn 3NF và dựng bản mẫu giao diện HTML minh họa cho các màn hình trọng tâm; hệ thống chưa đi sâu vào giai đoạn lập trình tích hợp cổng thanh toán ngân hàng thực tế hay kết nối trực tiếp với thiết bị phần cứng trạm sạc vật lý tại Showroom.", "2. Hạn chế của đề tài: ")
-    add_para(doc, "Từ bản thiết kế chuẩn hóa này, ở các giai đoạn tiếp theo đề tài có thể mở rộng theo ba hướng: (i) Hiện thực hóa lập trình hoàn chỉnh hệ thống đa nền tảng (Web, Mobile App và Backend tập trung) dựa trên lược đồ 28 bảng 3NF đã thiết kế; (ii) Tích hợp cổng thanh toán trực tuyến VNPay/VietQR động để xác nhận tiền đặt cọc tự động và xuất hóa đơn điện tử; (iii) Kết nối giao thức chuẩn OCPP với phần cứng trụ sạc nhanh EV và đọc trực tiếp dữ liệu sức khỏe pin (SoH %) từ xe qua cổng chẩn đoán OBD-II/Telematics.", "3. Hướng phát triển: ")
+    add_para(doc, "Đề tài \"Phân tích và thiết kế hệ thống quản lý Showroom ô tô điện và xăng\" đã hoàn thành trọn vẹn các mục tiêu đề ra của học phần Phân tích và Thiết kế Hệ thống Thông tin: (1) Khảo sát, hệ thống hóa đầy đủ quy trình nghiệp vụ, 6 biểu mẫu chuẩn, yêu cầu chức năng/phi chức năng và các quy tắc nghiệp vụ hiện đại (Auto-Ưu tiên SLA, AI hỗ trợ tư vấn và quản trị, phân quyền RBAC 2 cấp tách biệt quyền Xem và Sửa); (2) Mô hình hóa đồng bộ theo cả Hướng cấu trúc (BFD, DFD mức Ngữ cảnh/0/1, ERD 28 thực thể kèm file thiết kế chuẩn Draw.io) và Hướng đối tượng (UML Use Case tổng quát và chi tiết, Activity, Sequence, Class Diagram); (3) Thiết kế và chuẩn hóa hoàn chỉnh cơ sở dữ liệu 28 bảng đạt chuẩn 3NF kèm đặc tả cấu trúc chi tiết từng bảng riêng biệt; (4) Thiết kế trực quan 11 nhóm giao diện màn hình thông qua các bản mẫu giao diện HTML minh họa cho Web khách hàng, giao diện di động khách hàng và cổng quản trị Showroom đáp ứng tiêu chuẩn chất lượng hệ thống ISO/IEC 25010.", "1. Kết quả đạt được: ", citations=[15])
+    add_para(doc, "Từ bản phân tích và thiết kế chuẩn hóa này, ở các giai đoạn tiếp theo đề tài có thể mở rộng theo ba hướng thực tiễn: (i) Hiện thực hóa lập trình hoàn chỉnh hệ thống đa nền tảng (Web, Ứng dụng di động và Máy chủ xử lý tập trung) dựa trên lược đồ cơ sở dữ liệu 28 bảng chuẩn 3NF đã thiết kế; (ii) Tích hợp cổng thanh toán trực tuyến VNPay/VietQR động để xác nhận tiền đặt cọc tự động và xuất hóa đơn điện tử theo quy định; (iii) Kết nối giao thức chuẩn OCPP với phần cứng trụ sạc nhanh EV tại Showroom và đọc trực tiếp dữ liệu sức khỏe pin (SoH %) từ xe qua cổng chẩn đoán OBD-II/Telematics.", "2. Hướng phát triển: ")
 
-    # ================= TÀI LIỆU THAM KHẢO (15 NGUỒN CÓ LIÊN KẾT 2 CHIỀU!) =================
+    # ================= TÀI LIỆU THAM KHẢO (CHUẨN HỌC THUẬT: TIẾNG VIỆT & TIẾNG ANH, HANGING INDENT) =================
     doc.add_page_break()
     add_h1(doc, "TÀI LIỆU THAM KHẢO", "sec_refs")
-    add_para(doc, "(Mỗi tài liệu tham khảo bên dưới đều được gắn liên kết hai chiều: bấm vào liên kết màu xanh lá '↩ Về nội dung trích dẫn' để nhảy ngược lại đúng chương/mục trong báo cáo, hoặc bấm vào đường dẫn HTTPS để mở trực tiếp tài liệu gốc trên Internet.)", first_line_indent=False)
 
-    for rid, citation, url, back_bm, back_label in REFERENCES:
-        p = doc.add_paragraph()
-        p.paragraph_format.space_after = Pt(6)
-        p.paragraph_format.line_spacing = 1.35
-        add_bookmark(p, f"ref_{rid:02d}")
-        r_num = p.add_run(f"[{rid}] ")
-        r_num.bold = True; r_num.font.name = "Times New Roman"; r_num.font.size = Pt(12)
-        r_num.font.color.rgb = RGBColor(0x0F, 0x17, 0x2A)
-        r_txt = p.add_run(f"{citation} ")
-        r_txt.font.name = "Times New Roman"; r_txt.font.size = Pt(12)
-        add_external_link(p, url, url, size=11)
-        p.add_run("   ")
-        add_internal_link(p, f"↩ Về nội dung ({back_label})", back_bm, italic=True, color="047857", size=10.5, underline=False)
+    def _render_ref_group(group_title: str, lang_code: str):
+        pg = doc.add_paragraph()
+        pg.paragraph_format.space_before = Pt(8)
+        pg.paragraph_format.space_after = Pt(6)
+        rg = pg.add_run(group_title)
+        rg.bold = True; rg.font.name = "Times New Roman"; rg.font.size = Pt(13)
+        rg.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+
+        for rid, lang, author_year, italic_title, publisher, url, back_bm, back_label in REFERENCES:
+            if lang != lang_code:
+                continue
+            p = doc.add_paragraph()
+            p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+            p.paragraph_format.left_indent = Cm(1.0)
+            p.paragraph_format.first_line_indent = Cm(-1.0)
+            p.paragraph_format.space_after = Pt(6)
+            p.paragraph_format.line_spacing = 1.35
+            add_bookmark(p, f"ref_{rid:02d}")
+
+            r_num = p.add_run(f"[{rid}] ")
+            r_num.bold = True; r_num.font.name = "Times New Roman"; r_num.font.size = Pt(12.5)
+            r_num.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+
+            r_au = p.add_run(f"{author_year} ")
+            r_au.font.name = "Times New Roman"; r_au.font.size = Pt(12.5)
+            r_au.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+
+            r_ti = p.add_run(f"{italic_title} ")
+            r_ti.italic = True; r_ti.font.name = "Times New Roman"; r_ti.font.size = Pt(12.5)
+            r_ti.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+
+            r_pub = p.add_run(f"{publisher} Truy cập từ: ")
+            r_pub.font.name = "Times New Roman"; r_pub.font.size = Pt(12.5)
+            r_pub.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+
+            add_external_link(p, url, url, size=11.5)
+            p.add_run("  ")
+            add_internal_link(p, f"(↩ {back_label})", back_bm, italic=True, color="047857", size=10.5, underline=False)
+
+    _render_ref_group("I. Văn bản pháp quy và Tài liệu Tiếng Việt", "vi")
+    _render_ref_group("II. Giáo trình, Công trình Khoa học và Tiêu chuẩn Quốc tế (Tiếng Anh)", "en")

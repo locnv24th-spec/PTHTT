@@ -234,5 +234,5 @@ def build_ch2_3(doc, part: str = "full"):
 
     add_h4(doc, "2.3.4.4. Xây dựng biểu đồ lớp (Class Diagram)", "sec_2_3_4_4")
     add_figure(doc, "fig_class_diagram.png",
-               "Hình 2.11: Biểu đồ Lớp Chi tiết (UML Class Diagram) của Hệ thống",
-               "Ánh xạ trực tiếp từ src/AutoVerse.Api/Models/Entities.cs, Services/*.cs và Data/AutoVerseDbContext.cs", "fig_class", width_inches=6.35, cite_ref=5)
+               "Hình 14: Biểu đồ Lớp Chi tiết (UML Class Diagram) của Hệ thống Quản lý Showroom",
+               "Tác giả thiết kế theo chuẩn OMG UML 2.5.1", "fig_class", width_inches=6.35, cite_ref=5)

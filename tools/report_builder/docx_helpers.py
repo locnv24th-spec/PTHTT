@@ -4,6 +4,7 @@ Thesis Standards (Times New Roman 13pt, line spacing 1.5, margins Left 3cm,
 Top/Bottom/Right 2cm, formal double-border cover page, clickable internal TOC /
 LOF / LOT bookmarks, AND 2-way clickable citation links <-> References!).
 """
+import re
 from pathlib import Path
 from docx.shared import Inches, Pt, RGBColor, Cm
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -15,10 +16,58 @@ IMG_DIR = Path(r"C:\Users\Admin\.gemini\antigravity\scratch\autoverse-enterprise
 BACKUP_IMG_DIR = Path(r"C:\Users\Admin\.gemini\antigravity\brain\3d07d984-d138-4128-ae3e-445b11e8600f\scratch\report_staging\images")
 
 _bm_counter = 100
+_fig_seq = 0
+_tbl_seq = 0
 
 def reset_bookmarks():
-    global _bm_counter
+    global _bm_counter, _fig_seq, _tbl_seq
     _bm_counter = 100
+    _fig_seq = 0
+    _tbl_seq = 0
+
+def _to_roman(n: int) -> str:
+    vals = [(1000, "m"), (900, "cm"), (500, "d"), (400, "cd"),
+            (100, "c"), (90, "xc"), (50, "l"), (40, "xl"),
+            (10, "x"), (9, "ix"), (5, "v"), (4, "iv"), (1, "i")]
+    res = []
+    for v, sym in vals:
+        while n >= v:
+            res.append(sym)
+            n -= v
+    return "".join(res)
+
+def _append_seq_field(paragraph, seq_name: str, cached_num: int, bold=True, italic=False, size=11.5, color="000000"):
+    """Insert a genuine Microsoft Word automatic SEQ field (e.g. { SEQ Hình \\* ARABIC })."""
+    def _mk_rPr():
+        rPr = OxmlElement("w:rPr")
+        rf = OxmlElement("w:rFonts")
+        rf.set(qn("w:ascii"), "Times New Roman")
+        rf.set(qn("w:hAnsi"), "Times New Roman")
+        rf.set(qn("w:cs"), "Times New Roman")
+        rPr.append(rf)
+        c = OxmlElement("w:color"); c.set(qn("w:val"), color); rPr.append(c)
+        if bold: rPr.append(OxmlElement("w:b"))
+        if italic: rPr.append(OxmlElement("w:i"))
+        sz = OxmlElement("w:sz"); sz.set(qn("w:val"), str(int(size * 2))); rPr.append(sz)
+        szCs = OxmlElement("w:szCs"); szCs.set(qn("w:val"), str(int(size * 2))); rPr.append(szCs)
+        return rPr
+
+    for kind, val in [
+        ("fld", "begin"),
+        ("ins", f" SEQ {seq_name} \\* ARABIC "),
+        ("fld", "separate"),
+        ("txt", str(cached_num)),
+        ("fld", "end"),
+    ]:
+        r = OxmlElement("w:r")
+        r.append(_mk_rPr())
+        if kind == "fld":
+            fc = OxmlElement("w:fldChar"); fc.set(qn("w:fldCharType"), val); r.append(fc)
+        elif kind == "ins":
+            ins = OxmlElement("w:instrText"); ins.set(qn("xml:space"), "preserve"); ins.text = val; r.append(ins)
+        else:
+            t = OxmlElement("w:t"); t.text = val; r.append(t)
+        paragraph._p.append(r)
 
 def enable_update_fields_on_open(doc):
     """Set modern Word format (exit Compatibility Mode). Do NOT set updateFields=true
@@ -111,8 +160,8 @@ def add_toc_entry(doc, text: str, bm_name: str, level: int = 0, page_num: str = 
     sz_pt = 12 if level == 0 else (11.5 if level == 1 else 11)
     col = "000000" if level == 0 else "1E3A8A"
 
-    # Keep title concise enough so dot leaders & page number stay cleanly aligned
-    display_text = text if len(text) <= 84 else (text[:81].rstrip() + "...")
+    # Full untruncated title (never abbreviate with ...)
+    display_text = text
 
     # Run 1 (ONLY run inside w:hyperlink — NO nested fldChar inside hyperlink!)
     r1 = OxmlElement("w:r")
@@ -169,15 +218,25 @@ def populate_estimated_pagerefs(doc):
     body = doc.element.body
 
     # A4 printable height: 29.7cm - 4.0cm = 25.7cm (~728 pt)
+    # Track 3 sections:
+    #   sect_idx == 0: Cover + Inner Cover (unnumbered)
+    #   sect_idx == 1: Loi cam on .. Loi mo dau (lowerRoman starting at i)
+    #   sect_idx == 2+: Chuong 1 .. Tai lieu tham khao (decimal starting at 1)
     PAGE_H_PT = 720.0
+    sect_idx = 0
     cur_page = 1
     cur_y = 0.0
     bm_pages = {}
 
+    def _fmt_page(s_idx: int, p_num: int) -> str:
+        if s_idx == 1:
+            return _to_roman(p_num)
+        return str(p_num)
+
     for child in body:
         tag = child.tag
         if tag == W + "p":
-            # Check section break inside pPr -> starts new page
+            # Check section break inside pPr -> starts new section & resets page numbering
             pPr = child.find(W + "pPr")
             has_sect_break = pPr is not None and pPr.find(W + "sectPr") is not None
             has_page_break = any(
@@ -189,7 +248,6 @@ def populate_estimated_pagerefs(doc):
 
             # Estimate height of this paragraph
             txt = "".join(t.text or "" for t in child.iter(W + "t"))
-            # Check embedded drawing/image extent (EMU -> pt: 1 pt = 12700 EMU)
             img_h = 0.0
             for ext in child.iter(WP + "extent"):
                 cy = ext.get("cy")
@@ -221,12 +279,13 @@ def populate_estimated_pagerefs(doc):
             for bm in child.findall(W + "bookmarkStart"):
                 name = bm.get(W + "name")
                 if name and name not in bm_pages:
-                    bm_pages[name] = cur_page
+                    bm_pages[name] = _fmt_page(sect_idx, cur_page)
 
             cur_y += h_pt
 
             if has_sect_break:
-                cur_page += 1
+                sect_idx += 1
+                cur_page = 1
                 cur_y = 0.0
 
         elif tag == W + "tbl":
@@ -343,11 +402,30 @@ def remove_page_border_from_section(section):
     for old in list(sectPr.findall(qn("w:pgBorders"))):
         sectPr.remove(old)
 
-def configure_header_footer(section):
-    """Clean academic layout: EMPTY header, and ONLY centered page number in footer."""
+def clear_header_footer(section):
+    """Completely empty header and footer (for Cover Page & Inner Cover Page)."""
+    section.header.is_linked_to_previous = False
+    section.footer.is_linked_to_previous = False
+    section.header.paragraphs[0].text = ""
+    section.footer.paragraphs[0].text = ""
+
+def configure_header_footer(section, num_fmt: str = "decimal", start_at: int = 1):
+    """Clean academic layout: EMPTY header, ONLY centered page number in footer,
+    supporting lowerRoman (i, ii, iii...) for front matter and decimal (1, 2, 3...) from Ch 1."""
+    section.header.is_linked_to_previous = False
+    section.footer.is_linked_to_previous = False
     header = section.header
     hp = header.paragraphs[0]
     hp.text = ""
+
+    # Set w:pgNumType on this section (lowerRoman or decimal, restarting at start_at)
+    sectPr = section._sectPr
+    for old in list(sectPr.findall(qn("w:pgNumType"))):
+        sectPr.remove(old)
+    pgNumType = OxmlElement("w:pgNumType")
+    pgNumType.set(qn("w:fmt"), num_fmt)
+    pgNumType.set(qn("w:start"), str(start_at))
+    sectPr.append(pgNumType)
 
     footer = section.footer
     fp = footer.paragraphs[0]
@@ -494,17 +572,25 @@ def style_academic_table(table, col_widths=None, header_bg="1E3A8A"):
                         r.font.size = Pt(10.5)
 
 def add_table(doc, headers, rows, caption, bm_name, col_widths=None):
+    """Add academic table with automatic Word SEQ numbering: Bảng { SEQ Bảng \\* ARABIC }: ..."""
+    global _tbl_seq
+    _tbl_seq += 1
+    clean_cap = re.sub(r"^Bảng\s+[\d\.]+\s*:\s*", "", caption.strip())
+
     p_cap = doc.add_paragraph()
     p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_cap.paragraph_format.space_before = Pt(8)
     p_cap.paragraph_format.space_after = Pt(4)
+    p_cap.paragraph_format.keep_with_next = True
     add_bookmark(p_cap, bm_name)
-    rc = p_cap.add_run(caption)
-    rc.bold = True
-    rc.italic = True
-    rc.font.name = "Times New Roman"
-    rc.font.size = Pt(11.5)
-    rc.font.color.rgb = RGBColor(0x0F, 0x17, 0x2A)
+
+    r_pre = p_cap.add_run("Bảng ")
+    r_pre.bold = True; r_pre.italic = True; r_pre.font.name = "Times New Roman"; r_pre.font.size = Pt(11.5)
+    r_pre.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    _append_seq_field(p_cap, "Bảng", _tbl_seq, bold=True, italic=True, size=11.5, color="000000")
+    rc = p_cap.add_run(f": {clean_cap}")
+    rc.bold = True; rc.italic = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(11.5)
+    rc.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
     tbl = doc.add_table(rows=1 + len(rows), cols=len(headers))
     for i, h in enumerate(headers):
@@ -517,10 +603,16 @@ def add_table(doc, headers, rows, caption, bm_name, col_widths=None):
     sp.paragraph_format.space_after = Pt(4)
 
 def add_figure(doc, filename, caption, source_text, bm_name, width_inches=6.2, cite_ref=None):
+    """Add academic figure with automatic Word SEQ numbering: Hình { SEQ Hình \\* ARABIC }: ..."""
+    global _fig_seq
+    _fig_seq += 1
+    clean_cap = re.sub(r"^Hình\s+[\d\.]+\s*:\s*", "", caption.strip())
+
     p_img = doc.add_paragraph()
     p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_img.paragraph_format.space_before = Pt(8)
     p_img.paragraph_format.space_after = Pt(3)
+    p_img.paragraph_format.keep_with_next = True
     add_bookmark(p_img, bm_name)
     img_path = IMG_DIR / filename
     if not img_path.exists():
@@ -530,15 +622,17 @@ def add_figure(doc, filename, caption, source_text, bm_name, width_inches=6.2, c
     p_cap = doc.add_paragraph()
     p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_cap.paragraph_format.space_after = Pt(10)
-    rc = p_cap.add_run(caption + "\n")
-    rc.bold = True
-    rc.font.name = "Times New Roman"
-    rc.font.size = Pt(11)
-    rc.font.color.rgb = RGBColor(0x0F, 0x17, 0x2A)
+
+    r_pre = p_cap.add_run("Hình ")
+    r_pre.bold = True; r_pre.font.name = "Times New Roman"; r_pre.font.size = Pt(11)
+    r_pre.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    _append_seq_field(p_cap, "Hình", _fig_seq, bold=True, italic=False, size=11, color="000000")
+    rc = p_cap.add_run(f": {clean_cap}\n")
+    rc.bold = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(11)
+    rc.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+
     rs = p_cap.add_run(f"Nguồn: {source_text}")
-    rs.italic = True
-    rs.font.name = "Times New Roman"
-    rs.font.size = Pt(10)
+    rs.italic = True; rs.font.name = "Times New Roman"; rs.font.size = Pt(10)
     rs.font.color.rgb = RGBColor(0x47, 0x55, 0x69)
     if cite_ref:
         p_cap.add_run(" ")
