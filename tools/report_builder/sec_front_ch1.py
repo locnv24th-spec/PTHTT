@@ -279,7 +279,7 @@ def _render_dla_cover_content(doc, is_inner_cover: bool = False):
     p2.paragraph_format.space_before = Pt(8)
     p2.paragraph_format.space_after = Pt(16)
     p2.paragraph_format.line_spacing = 1.45
-    ra = p2.add_run("BÁO CÁO ĐỒ ÁN MÔN HỌC\n")
+    ra = p2.add_run("BÁO CÁO HỌC PHẦN\n")
     ra.bold = True; ra.font.name = "Times New Roman"; ra.font.size = Pt(15.5); ra.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
     rb = p2.add_run("Phân Tích Thiết Kế Hệ Thống Thông Tin\n")
     rb.bold = True; rb.font.name = "Times New Roman"; rb.font.size = Pt(14); rb.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
@@ -413,7 +413,7 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
 
     # DANH MỤC TỪ VIẾT TẮT (RIÊNG TRANG!)
     add_h1(doc, "DANH MỤC TỪ VIẾT TẮT", "sec_abbr")
-    add_table(doc, ["Viết tắt", "Tiếng Anh đầy đủ", "Giải nghĩa trong đồ án AutoVerse"], [
+    add_table(doc, ["Viết tắt", "Tiếng Anh đầy đủ", "Giải nghĩa trong báo cáo học phần"], [
         ["HTTT / PTTK", "Information System / System Analysis & Design", "Hệ thống thông tin / Phân tích thiết kế hệ thống thông tin"],
         ["BFD / DFD / ERD", "Business Function / Data Flow / Entity-Relationship Diagram", "Sơ đồ phân cấp chức năng / Luồng dữ liệu / Thực thể – liên kết"],
         ["UML", "Unified Modeling Language", "Ngôn ngữ mô hình hóa thống nhất hướng đối tượng (OMG 2.5.1)"],
@@ -518,7 +518,7 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
                "Hình 1.3: Tổng quan 4 Biểu đồ Trọng tâm Phương pháp Hướng đối tượng (OMG UML 2.5.1)",
                "Tổng hợp theo Giáo trình PTTKHTTT PTIT & Tài liệu UML Viblo Việt Nam", "fig_ch1_uml", width_inches=6.3, cite_ref=14)
 
-    add_table(doc, ["Tiêu chí so sánh", "Hướng cấu trúc (Structured)", "Hướng đối tượng (OOAD / UML)", "Ứng dụng kết hợp trong đồ án"], [
+    add_table(doc, ["Tiêu chí so sánh", "Hướng cấu trúc (Structured)", "Hướng đối tượng (OOAD / UML)", "Ứng dụng kết hợp trong báo cáo"], [
         ["Trọng tâm mô hình", "Tách riêng Tiến trình (DFD) & Dữ liệu (ERD)", "Đóng gói Dữ liệu + Hành vi trong Đối tượng", "Dùng song song cả 2 để đạt độ phủ 100%"],
         ["Công cụ sơ đồ chính", "BFD, DFD (Ngữ cảnh/0/1), ERD", "Use Case, Activity, Sequence, Class", "Trình bày đầy đủ tại Mục 2.2 và Mục 2.3"],
         ["Điểm mạnh nổi bật", "Rất rõ luồng dữ liệu & thiết kế CSDL 3NF", "Mô tả trực quan tương tác & cấu trúc lớp", "CSDL 28 bảng từ ERD; luồng xử lý từ UML"],
