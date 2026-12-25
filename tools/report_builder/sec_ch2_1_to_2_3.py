@@ -1,0 +1,238 @@
+"""
+Chapter 2 — Sections 2.1 (Mo ta bai toan), 2.2 (Huong cau truc: BFD, DFD, ERD),
+and 2.3 (Huong doi tuong: Use Case, Activity, Sequence, Class Diagram).
+100% aligned with ThS. Ngo Van Linh's official syllabus screenshots.
+"""
+from docx_helpers import add_h1, add_h2, add_h3, add_h4, add_para, add_table, add_figure
+
+
+def build_ch2_1(doc, part: str = "full"):
+    doc.add_page_break()
+    add_h1(doc, "CHƯƠNG 2. NỘI DUNG THỰC HIỆN", "ch2")
+
+    add_h2(doc, "2.1. Mô tả bài toán", "sec_2_1")
+
+    add_h3(doc, "2.1.1. Giới thiệu doanh nghiệp và hệ sinh thái AutoVerse Vietnam", "sec_2_1_1")
+    add_para(doc, "Công ty Cổ phần Tập đoàn AutoVerse Vietnam là doanh nghiệp phân phối và cung cấp dịch vụ hậu mãi ô tô hạng sang đa hệ truyền động, vận hành chuỗi 3 Showroom Flagship chuẩn 5S tại TP. Hồ Chí Minh (88 Đồng Khởi, Quận 1), Hà Nội (24 Tràng Tiền, Hoàn Kiếm) và TP. Thủ Đức (368 Xa Lộ Hà Nội – EV Hub & Xưởng 5S). Khác với các đại lý truyền thống chỉ kinh doanh đơn lẻ một loại nhiên liệu, AutoVerse Vietnam phân phối đồng thời 8 dòng xe chủ lực thuộc 4 thương hiệu đối tác (Aether Motors EV, Valkyr GT EV, Aurelia Motors Hybrid/Petrol, Corsa Atelier Supercar), trải đều 3 nhóm: Xe Thuần Điện 800V (EV), Xe Xăng Lai Điện (Plug-in Hybrid PHEV) và Xe Xăng Hiệu năng cao (Twin-Turbo V6/V8).", citations=[1, 2])
+    add_para(doc, "Để tối đa hóa trải nghiệm sở hữu xe trong kỷ nguyên số hóa và hưởng trọn chính sách miễn 100% lệ phí trước bạ lần đầu cho ô tô điện chạy pin đến hết 28/02/2027 theo Nghị định 51/2025/NĐ-CP, doanh nghiệp triển khai hệ sinh thái AutoVerse Atelier & Autonomous DMS (phiên bản v3.0) kết nối hợp nhất Web Showroom Hạng Sang, Cổng Quản trị DMS/ERP 10 phân hệ, Ứng dụng Di động PWA và Bộ máy Auto-Ưu tiên tích hợp Trí tuệ nhân tạo trên duy nhất một cơ sở dữ liệu SQL Server 28 bảng chuẩn 3NF.", citations=[1])
+
+    add_h3(doc, "2.1.2. Khảo sát hiện trạng hệ thống & Cơ cấu phòng ban", "sec_2_1_2")
+    add_para(doc, "Qua khảo sát thực trạng hoạt động tại 3 chi nhánh Flagship, bộ máy vận hành của doanh nghiệp được tổ chức thành 5 phòng ban chuyên trách với 6 nhóm chức danh sử dụng hệ thống thông tin hàng ngày, trình bày chi tiết tại Bảng 2.1.")
+    add_table(doc, ["STT", "Phòng ban (Departments)", "Chức danh (Roles)", "Nhiệm vụ nghiệp vụ trọng tâm"], [
+        ["1", "Ban Giám đốc & Điều hành (DEPT-EXEC)", "CEO / Super Admin (ADMIN)\nGiám đốc Showroom (DIRECTOR)", "Hoạch định chiến lược doanh thu EV/ICE, phê duyệt chỉ thị tự động AI Quản trị, cấp phát tài khoản nhân sự và cấu hình ma trận phân quyền RBAC 18×6."],
+        ["2", "Khối Kinh doanh & Showroom (DEPT-SALE)", "Chuyên viên Tư vấn (SALES)", "Tiếp nhận hồ sơ CRM theo thứ tự Auto-Priority SLA, đón tiếp lái thử QR Pass, tư vấn cấu hình xe & trả góp, lập hợp đồng mua bán A4 và thẩm định Trade-In."],
+        ["3", "Xưởng Dịch vụ & Kỹ thuật EV (DEPT-SERV)", "Kỹ sư Xưởng 5S (SERVICE_ENG)", "Thực hiện bảo dưỡng định kỳ 5S, chẩn đoán sức khỏe Pin cao áp EV (SoH %), quản lý xuất nhập kho phụ tùng và vận hành mạng lưới trụ sạc 350kW."],
+        ["4", "Tài chính, Ngân hàng & Nhân sự (DEPT-FIN)", "Kế toán, Tài chính & HR (FINANCE_HR)", "Kiểm soát dòng tiền đặt cọc, giải ngân vay ngân hàng, xuất báo cáo CSV/A4, quản lý chấm công nhân sự và tính lương cứng cộng hoa hồng bán xe."],
+        ["5", "Marketing, AI & Trải nghiệm KH (DEPT-MKT)", "Quản trị CRM & Khuyến mãi (MARKETING)", "Thiết kế mã ưu đãi (EVGREEN50, HYBRIDVIP3, AUTOVERSE20), phân tích nhật ký hội thoại AI Concierge và chăm sóc hạng thẻ khách hàng VIP."],
+    ], "Bảng 2.1: Cơ cấu tổ chức 5 Phòng ban và 6 Chức danh vận hành tại AutoVerse Vietnam", "tbl_org", [0.45, 1.55, 1.55, 2.75])
+
+    add_h3(doc, "2.1.3. Mô tả các quy trình nghiệp vụ cốt lõi", "sec_2_1_3")
+    add_para(doc, "Khách hàng truy cập Web Showroom hoặc Mobile App PWA để khám phá 8 mẫu xe, tìm kiếm/lọc theo hệ truyền động (EV, Hybrid, Petrol), sắp xếp theo chế độ Đề xuất Tự động Thông minh (Auto-Priority), so sánh 3 mẫu xe song song, tính tổng chi phí sở hữu 5 năm (TCO) và mô phỏng bảng lịch trả góp 36–84 tháng. Tại bộ cấu hình Bespoke, khách chọn màu sơn, nội thất, gói công nghệ, chọn khu vực đăng ký biển số (TP.HCM/Hà Nội 20 triệu, Tỉnh 2 triệu) và xuất ngay Phiếu Báo Giá Lăn Bánh A4 mà không cần đăng nhập.", "Quy trình 1 — Trưng bày, Cấu hình Bespoke & Báo giá Lăn bánh: ", bullet=True)
+    add_para(doc, "Khách vãng lai hoặc thành viên VIP chọn xe và Showroom để đặt lịch lái thử riêng tư. Hệ thống tự động tạo hồ sơ khách hàng/Lead, chạy thuật toán Auto-Priority chấm điểm 0–100, chọn Chuyên viên Sales có tải công việc thấp nhất (Auto-Dispatch), sinh mã QR Pass duy nhất đồng bộ sang Mobile App và lễ tân Showroom để quét Check-in.", "Quy trình 2 — Đặt lịch Lái thử Riêng tư (QR Pass) & Auto-Dispatch: ", bullet=True)
+    add_para(doc, "Khách hàng đăng nhập AutoVerse ID chọn số khung VIN sẵn kho (được hệ thống xếp ưu tiên theo FIFO & Pin SoH 100%), áp mã ưu đãi và xác nhận đặt cọc 5%. Hệ thống lập tức khóa số VIN (Status = 'Reserved' kết hợp RowVersion chống đặt trùng), cộng +2.500 điểm thưởng nâng hạng VIP, đẩy tác vụ P1_CRITICAL (SLA 15 phút) vào PriorityWorkQueue và phát tín hiệu SignalR cập nhật tức thời toàn bộ thiết bị đang mở.", "Quy trình 3 — Đặt cọc Khóa số khung VIN Online & Lập Hợp đồng A4: ", bullet=True)
+    add_para(doc, "Khách hàng nhập thông tin xe cũ (Hãng, Dòng xe, Năm SX, ODO, Tình trạng) trong My AutoVerse Garage. Hệ thống tính giá thu cũ đề xuất tự động, đẩy vào hàng đợi thẩm định của bộ phận Kinh doanh để phê duyệt/từ chối và đối trừ trực tiếp vào hợp đồng lên đời xe mới.", "Quy trình 4 — Định giá & Phê duyệt Thu cũ Đổi mới (Trade-In): ", bullet=True)
+    add_para(doc, "Khách đặt lịch bảo dưỡng từ Web hoặc Mobile App; kỹ sư xưởng 5S tiếp nhận, đo chỉ số sức khỏe pin EV (SoH %), xuất phụ tùng trừ kho tự động. Khi tồn kho phụ tùng chạm ngưỡng an toàn (StockQuantity <= LowStockThreshold), hệ thống tự động tạo cảnh báo và đề xuất chỉ thị AI nhập bổ sung +15 đơn vị chỉ với 1 cú nhấp.", "Quy trình 5 — Bảo dưỡng Xưởng 5S, Chẩn đoán Pin EV & Điều phối Trạm sạc 350kW: ", bullet=True)
+    add_para(doc, "Cuối kỳ hoặc theo thời gian thực, hệ thống tổng hợp doanh số từng nhân viên từ các đơn hàng hợp lệ qua View vw_EmployeePayrollCommission, tự động nhân với tỷ lệ hoa hồng theo chức danh (Sales 1.2%, Giám đốc Showroom 0.5%, Kỹ sư 0.3%) cộng lương cơ bản và ghi nhận chấm công ca làm việc.", "Quy trình 6 — Chấm công, Tính Lương Hoa hồng & Quản trị Phân quyền RBAC: ", bullet=True)
+
+    add_h3(doc, "2.1.4. Các biểu mẫu sử dụng trong hệ thống", "sec_2_1_4")
+    add_para(doc, "Hệ thống số hóa toàn bộ 6 loại chứng từ – biểu mẫu nghiệp vụ cốt lõi của doanh nghiệp ô tô, bảo đảm chuẩn pháp lý và hỗ trợ in ấn trực tiếp khổ A4 hoặc xuất tệp CSV/JSON (Bảng 2.2).")
+    add_table(doc, ["STT", "Tên biểu mẫu / Chứng từ", "Kênh phát sinh", "Các trường thông tin cốt lõi", "Đầu ra"], [
+        ["BM01", "Phiếu Báo giá Lăn bánh Chính thức", "Web Showroom (Khách/VIP)", "Mẫu xe, số VIN đề xuất FIFO, tùy chọn Bespoke, khu vực biển số, thuế trước bạ 0%/10%/12%, ước tính góp hàng tháng", "Mẫu in A4 / Lưu PDF"],
+        ["BM02", "Hợp đồng Đặt cọc & Mua bán Xe Ô tô", "Cổng DMS/ERP (Tab Orders)", "Số HĐ (ORD-xxxx), Bên bán/Bên mua, số khung VIN, màu sơn, giảm giá, tổng lăn bánh, tiền cọc 5%, chữ ký 2 bên", "Mẫu in A4 pháp lý"],
+        ["BM03", "Thẻ QR Lái thử VIP (QR Digital Pass)", "Web / Mobile App PWA", "Mã lịch hẹn (TD-xxxx), Mã QR duy nhất (AV-TD-xxxx), Mẫu xe, Showroom 5S, Thời gian, Cố vấn phụ trách", "Mã QR hiển thị & quét"],
+        ["BM04", "Hồ sơ Thẩm định Thu cũ Đổi mới", "Garage VIP / CRM ERP", "Mã hồ sơ (TI-xxxx), Hãng/Dòng xe cũ, Năm SX, ODO (km), Tình trạng, Giá thu cũ đề xuất AI, Trạng thái duyệt", "Bản ghi SQL & đối trừ"],
+        ["BM05", "Phiếu Lệnh Sửa chữa & Chẩn đoán Pin 5S", "Mobile App / Xưởng 5S ERP", "Mã lệnh (SV-xxxx), Biển số/VIN, Loại dịch vụ, Chỉ số Pin SoH (%), Danh sách phụ tùng xuất kho, Tổng chi phí", "Phiếu xưởng & lịch sử"],
+        ["BM06", "Báo cáo Doanh thu & Bảng Lương Hoa hồng", "Executive BI / HR ERP", "Doanh thu EV/Hybrid/Petrol, Biên lợi nhuận gộp, Số xe bán/nhân viên, Tỷ lệ hoa hồng %, Tổng thực lĩnh", "Tệp CSV Excel & In A4"],
+    ], "Bảng 2.2: Danh mục 6 Biểu mẫu nghiệp vụ chuẩn sử dụng trong hệ thống", "tbl_forms", [0.55, 1.5, 1.15, 2.25, 0.85])
+
+    if part == "a":
+        return
+
+    add_h3(doc, "2.1.5. Đánh giá hiện trạng và đề xuất giải pháp", "sec_2_1_5")
+    add_para(doc, "Đánh giá tổng quan hiện trạng quản lý đại lý truyền thống cho thấy 3 nhóm hạn chế nghiêm trọng: (1) Thiếu hụt công cụ minh bạch dữ liệu (không có công cụ TCO 5 năm, không gắn kho số VIN thực tế với Web/App); (2) Kém hiệu lực trong điều phối (Lead VIP và đơn đặt cọc không được tự động ưu tiên theo SLA, không tách biệt quyền Xem và Sửa dẫn đến rủi ro lộ giá vốn); (3) Tốn kém nguồn lực do nhập liệu trùng lặp giữa nhiều phần mềm rời rạc.")
+    add_para(doc, "Giải pháp đề xuất là xây dựng nền tảng hợp nhất AutoVerse v3.0 theo kiến trúc 3 tầng Single Source of Truth (SQL Server 28 bảng + ASP.NET Core 8 SignalR API + React Web/Mobile PWA), bổ sung bộ máy tự động chấm điểm Auto-Priority (0–100đ), Trợ lý AI Concierge & AI Quản trị thực thi 1 chạm, và Ma trận phân quyền RBAC 2 cấp (18×6) kèm Nhật ký kiểm toán SystemAuditLogs.")
+
+    add_h3(doc, "2.1.6. Xác định yêu cầu chức năng", "sec_2_1_6")
+    add_table(doc, ["Mã nhóm", "Khối chức năng", "Danh sách chức năng chi tiết phải đáp ứng"], [
+        ["FR-01", "Showroom & Thương mại (Khách hàng)", "Hiển thị 8 dòng xe EV/Hybrid/Petrol; tìm kiếm, lọc sẵn VIN, lưu yêu thích, sắp xếp Auto-Priority; cấu hình màu/nội thất/gói Tech; tính lăn bánh TP.HCM/Hà Nội/Tỉnh; in Báo giá A4; so sánh 3 xe; biểu đồ TCO 5 năm & lịch trả góp."],
+        ["FR-02", "Giao dịch Trực tuyến & Hậu mãi Khách hàng", "Đăng ký/đăng nhập AutoVerse ID; đặt lịch lái thử riêng tư cấp QR Pass (hỗ trợ cả khách vãng lai); đặt cọc khóa số VIN chống trùng; định giá Thu cũ Trade-In; đặt lịch bảo dưỡng 5S & xem trạm sạc 350kW trên Web và Mobile PWA."],
+        ["FR-03", "Tự động hóa Auto-Priority & AI Hỗ trợ", "AI Concierge tư vấn xe theo ngân sách & kho sống (RAG + tùy chọn Gemini); tự động chấm điểm ưu tiên 0–100đ & phân tầng SLA (P1..P4); tự động phân công nhân sự (Auto-Dispatch); AI Quản trị sinh chỉ thị & thực thi 1 chạm."],
+        ["FR-04", "Điều hành Doanh nghiệp DMS/ERP", "Executive BI Dashboard & xuất CSV; quản lý kho số khung VIN; phễu CRM xếp hạng ưu tiên & quét QR Check-in; phê duyệt Trade-In; quản lý hợp đồng & in HĐ A4; xưởng 5S đo Pin SoH %, nhập kho phụ tùng & điều khiển trụ sạc."],
+        ["FR-05", "Nhân sự, Tài khoản & Phân quyền RBAC", "Chấm công vào/ra ca, bảng lương cộng hoa hồng tự động; cấp mới/đổi vai trò/khóa tài khoản nhân sự & Admin; ma trận RBAC 2 cấp 18×6 (Xem/Sửa); cấu hình tham số động; sao lưu JSON 28 bảng & xem SystemAuditLogs."],
+    ], "Bảng 2.3: Tổng hợp Yêu cầu Chức năng theo 5 Khối nghiệp vụ", "tbl_fr", [0.75, 1.55, 4.0])
+
+    add_h3(doc, "2.1.7. Xác định yêu cầu phi chức năng", "sec_2_1_7")
+    add_table(doc, ["Tiêu chí", "Yêu cầu định lượng & Tiêu chuẩn kỹ thuật"], [
+        ["Hiệu năng & Phản hồi", "Thời gian phản hồi REST API < 200ms trong mạng nội bộ; độ trễ đồng bộ sự kiện SignalR giữa Web Showroom, Mobile App và ERP < 500ms [8]."],
+        ["Bảo mật & Xác thực", "Mật khẩu băm SHA-256 kèm salt; xác thực JWT Bearer chuẩn RFC 7519 [10]; kiểm tra phân quyền CanView/CanEdit trực tiếp tại Backend (HTTP 403 khi trái phép) và ghi vết mọi hành động vào SystemAuditLogs [11]."],
+        ["Toàn vẹn & Chống trùng", "Áp dụng giao dịch SQL Server ACID và khóa lạc quan RowVersion [9] bảo đảm không bao giờ xảy ra tình trạng 2 đơn hàng giữ cùng 1 số khung VIN."],
+        ["Đa nền tảng & Khả dụng", "Hỗ trợ đồng thời máy tính (1440×900) và điện thoại (Mobile App PWA chuẩn web.dev [13]), triển khai trực tuyến HTTPS công khai qua Cloudflare Tunnel [15]."],
+    ], "Bảng 2.4: Tổng hợp Yêu cầu Phi chức năng (Hiệu năng, Bảo mật, Đồng bộ, Khả dụng)", "tbl_nfr", [1.5, 4.8])
+
+    add_h3(doc, "2.1.8. Xác định các quy tắc nghiệp vụ (Business Rules, Auto-Priority & RBAC)", "sec_2_1_8")
+    add_para(doc, "Hệ thống thực thi nghiêm ngặt 4 nhóm quy tắc nghiệp vụ: (1) Quy tắc Thuế & Tài chính: Xe EV hưởng 0% lệ phí trước bạ (NĐ 51/2025/NĐ-CP [1]), xe Hybrid/Petrol áp 10% (TP.HCM/Tỉnh) hoặc 12% (Hà Nội), biển số 20 triệu tại TP.HCM/Hà Nội và 2 triệu tại tỉnh khác, đặt cọc giữ VIN cố định 5% tổng lăn bánh; (2) Quy tắc Hạng thành viên VIP: Silver (<5.000 điểm), Gold (5.000–14.999 điểm), Platinum (≥15.000 điểm), mỗi đơn cọc cộng +2.500 điểm thông qua sp_UpgradeCustomerVipTier; (3) Quy tắc Auto-Priority & SLA (6 luật tại Bảng 2.5 và 4 chỉ thị AI tại Bảng 2.6); (4) Quy tắc Phân quyền RBAC 2 cấp (Bảng 2.7) tách biệt rõ Quyền Xem và Quyền Chỉnh sửa [11].", citations=[1, 9, 11])
+
+    add_table(doc, ["Mã Luật", "Tên Quy tắc Tự động", "Điều kiện Kích hoạt", "Điểm cộng", "SLA", "Vai trò nhận"], [
+        ["RULE-VIP-PLATINUM", "Ưu tiên Tuyệt đối Khách Platinum & Đơn > 2.5 Tỷ", "VipTier == Platinum OR Budget >= 2.5B", "+30đ", "15p", "DIRECTOR"],
+        ["RULE-VIN-DEPOSIT", "Khóa VIN & Đẩy P1 khi Khách Đặt cọc Online", "Order.Status == Deposited", "+28đ", "15p", "SALES"],
+        ["RULE-FIFO-VIN", "Đề xuất Số khung VIN Nhập kho Sớm nhất (FIFO)", "Inventory IN (Display, InStock)", "+20đ", "60p", "SALES"],
+        ["RULE-QR-TESTDRIVE", "Điều phối Xe Lái thử & Sales trước 2 giờ", "TestDrive.ScheduledAt <= +120p", "+24đ", "20p", "SALES"],
+        ["RULE-EV-BATTERY", "Ưu tiên Kỹ sư Pin khi SoH < 95% / Sạc bảo trì", "BatterySoH < 95 OR Charger=Maint", "+26đ", "30p", "SERVICE_ENG"],
+        ["RULE-AUTO-RESTOCK", "Cảnh báo & Nhập kho Tự động khi Phụ tùng thấp", "StockQuantity <= LowStockThreshold", "+22đ", "45p", "SERVICE_ENG"],
+    ], "Bảng 2.5: Đặc tả 6 Luật Tự động Chấm điểm & Phân bổ SLA (AutomationRules)", "tbl_rules", [1.15, 1.8, 1.55, 0.55, 0.45, 0.8])
+
+    add_table(doc, ["Mã Chỉ thị", "Lĩnh vực", "ActionType", "Hành động Tự động khi Lãnh đạo bấm 1 Chạm", "Tác động ước tính"], [
+        ["AI-OPS-01", "CRM_SLA", "AUTO_DISPATCH_VIP", "Đẩy hồ sơ VIP P1 lên đỉnh hàng đợi SLA 15p & gán Giám đốc Showroom", "~6.01 Tỷ VNĐ"],
+        ["AI-OPS-02", "AfterSales", "AUTO_RESTOCK_PARTS", "Tự động nhập bổ sung +15 đơn vị cho mọi phụ tùng thiếu & đóng cảnh báo", "~320 Triệu VNĐ"],
+        ["AI-OPS-03", "Inventory", "PROMOTE_AGING_VIN", "Gắn nhãn ưu tiên Flagship biên lợi nhuận cao & phát hành mã EXECUTIVEVIP80", "~950 Triệu VNĐ"],
+        ["AI-OPS-04", "StaffKPI", "REBALANCE_WORKLOAD", "Chia đều toàn bộ tác vụ SLA đang mở cho đội ngũ Sales/Director", "~450 Triệu VNĐ"],
+    ], "Bảng 2.6: Danh mục 4 Chỉ thị AI Quản trị Thực thi Tự động 1 Chạm (AiManagementInsights)", "tbl_ai_ops", [0.8, 0.85, 1.35, 2.35, 0.95])
+
+    add_table(doc, ["Chức danh (RoleCode)", "Phân hệ Xem", "Phân hệ Sửa", "Phạm vi Chỉnh sửa (CanEdit)", "Phạm vi Chỉ xem (Read-Only)"], [
+        ["CEO / Super Admin (ADMIN)", "18 / 18", "18 / 18", "Toàn bộ 18 phân hệ, quản lý Tài khoản Nhân sự, chỉnh RBAC & AI Key", "Không giới hạn"],
+        ["Giám đốc Showroom (DIRECTOR)", "18 / 18", "16 / 18", "BI, Kho VIN, CRM, Hợp đồng, Phê duyệt Thực thi AI Ops", "Tài khoản Nhân sự, Ma trận RBAC"],
+        ["Chuyên viên Sales (SALES)", "11 / 18", "5 / 18", "CRM, Lái thử QR, Hợp đồng, Thu cũ, Khách hàng VIP", "Kho VIN (ẩn Giá vốn), BI, Auto-Queue, Khuyến mãi"],
+        ["Kỹ sư Xưởng 5S (SERVICE_ENG)", "6 / 18", "3 / 18", "Lệnh Xưởng 5S & Pin SoH, Kho Phụ tùng, Trạm Sạc 350kW", "Kho VIN (ẩn Giá vốn), BI, Auto-Queue"],
+        ["Tài chính & HR (FINANCE_HR)", "7 / 18", "3 / 18", "Hợp đồng, Bảng lương Hoa hồng & Chấm công, Báo cáo CSV", "BI, Auto-Queue, Tài khoản Nhân sự, Khách VIP"],
+        ["Marketing & AI (MARKETING)", "7 / 18", "3 / 18", "Khuyến mãi/Voucher, Nhật ký AI Copilot, Phễu CRM", "BI, Auto-Queue, Danh mục Xe, Khách VIP"],
+    ], "Bảng 2.7: Ma trận Phân quyền 6 Vai trò Nhân sự & Admin (Tách biệt Quyền Xem & Sửa)", "tbl_rbac6", [1.4, 0.7, 0.7, 1.95, 1.55])
+
+
+def build_ch2_2(doc, part: str = "full"):
+    doc.add_page_break()
+    add_h2(doc, "2.2. Phân tích và thiết kế hệ thống theo hướng cấu trúc", "sec_2_2")
+
+    add_h3(doc, "2.2.1. Sơ đồ phân cấp chức năng (BFD)", "sec_2_2_1")
+    add_para(doc, "Từ yêu cầu chức năng tại Mục 2.1.6, toàn bộ hệ thống AutoVerse được phân rã thành 5 khối chức năng lớn (Showroom & Sản phẩm, Kinh doanh & CRM SLA, Hậu mãi 5S & Sạc EV, AI & Auto-Ưu tiên, Quản trị HR & RBAC) với 25 chức năng lá cụ thể như trình bày tại Hình 2.1.", citations=[3])
+    add_figure(doc, "fig_01_org_and_bfd.png",
+               "Hình 2.1: Sơ đồ Phân cấp Chức năng (BFD) & Cơ cấu Phòng ban AutoVerse Enterprise",
+               "Tác giả thiết kế theo chuẩn hướng cấu trúc Kendall & Kendall", "fig_bfd", width_inches=6.3, cite_ref=3)
+
+    add_h3(doc, "2.2.2. Sơ đồ luồng dữ liệu (DFD)", "sec_2_2_2")
+
+    add_h4(doc, "2.2.2.1. Sơ đồ luồng dữ liệu mức ngữ cảnh (Context Diagram)", "sec_2_2_2_1")
+    add_para(doc, "Sơ đồ mức ngữ cảnh (Hình 2.2) xác định ranh giới duy nhất của hệ thống AutoVerse (Tiến trình 0) và toàn bộ các dòng thông tin trao đổi hai chiều với 4 nhóm tác nhân ngoài: Khách hàng (Web/Mobile PWA), Chuyên viên Sales & Marketing, Ban Giám đốc (CEO/Director) và Kỹ sư Xưởng 5S & Tài chính – Nhân sự.")
+    add_figure(doc, "fig_dfd_context.png",
+               "Hình 2.2: Sơ đồ Luồng dữ liệu Mức Ngữ cảnh (DFD Context Diagram)",
+               "Tác giả xây dựng cho hệ sinh thái AutoVerse Atelier & Autonomous DMS v3.0", "fig_dfd_ctx", width_inches=6.25, cite_ref=3)
+
+    add_h4(doc, "2.2.2.2. Sơ đồ luồng dữ liệu mức 0 (DFD Level 0)", "sec_2_2_2_2")
+    add_para(doc, "Phân rã Tiến trình 0 thành 5 tiến trình nghiệp vụ cốt lõi (1.0 đến 5.0) tương ứng 1-1 với 5 nhánh của sơ đồ BFD, giao tiếp với 5 kho dữ liệu (D1 đến D5 đại diện cho 28 bảng SQL Server) và đồng bộ qua kênh SignalR WebSocket (Hình 2.3).")
+    add_figure(doc, "fig_dfd_level0.png",
+               "Hình 2.3: Sơ đồ Luồng dữ liệu Mức 0 (DFD Level 0 — 5 Tiến trình & 5 Kho dữ liệu)",
+               "Tác giả phân rã cân bằng luồng dữ liệu từ Hình 2.2", "fig_dfd_l0", width_inches=6.3, cite_ref=3)
+
+    add_h4(doc, "2.2.2.3. Sơ đồ luồng dữ liệu mức 1 (DFD Level 1)", "sec_2_2_2_3")
+    add_para(doc, "Để làm rõ cơ chế nghiệp vụ quan trọng nhất của hệ thống, Hình 2.4 phân rã chi tiết Tiến trình 2.0 (Bán hàng, CRM & Đặt cọc khóa VIN) và Tiến trình 3.0 (Auto-Ưu tiên SLA & AI Quản trị) thành 6 tiến trình con (2.1, 2.2, 2.3, 3.1, 3.2, 3.3), chỉ rõ luồng khóa RowVersion, chấm điểm ưu tiên 0–100đ, phân bổ nhân sự cân bằng tải và thực thi 1 chạm chỉ thị AI.")
+    add_figure(doc, "fig_dfd_level1.png",
+               "Hình 2.4: Sơ đồ Luồng dữ liệu Mức 1 (DFD Level 1 — Phân rã Bán hàng/VIN & Auto-Priority)",
+               "Tác giả phân rã từ Tiến trình 2.0 và 3.0 của DFD Mức 0", "fig_dfd_l1", width_inches=6.3, cite_ref=3)
+
+    if part == "a":
+        return
+
+    add_h3(doc, "2.2.3. Sơ đồ thực thể – liên kết (ERD Toàn bộ 28 Thực thể)", "sec_2_2_3")
+
+    add_h4(doc, "2.2.3.1. Xác định các thực thể và thuộc tính", "sec_2_2_3_1")
+    add_para(doc, "Dựa trên 6 biểu mẫu nghiệp vụ và các luồng dữ liệu tại DFD Mức 0/1, hệ thống xác định đầy đủ 28 kiểu thực thể được tổ chức thành 5 phân hệ rõ ràng theo chuẩn Peter Chen (Bảng 2.8).", citations=[4])
+    add_table(doc, ["Phân hệ", "Số bảng", "Danh sách thực thể & Thuộc tính khóa định danh (PK)"], [
+        ["1. Tổ chức, Nhân sự, RBAC & Kiểm toán", "8 bảng", "Showrooms (ShowroomId), Departments (DepartmentId), Roles (RoleId), Features (FeatureId), RolePermissions (RoleId, FeatureId), Employees (EmployeeId), Attendances (AttendanceId), SystemAuditLogs (AuditId)"],
+        ["2. Danh mục Xe, Cấu hình & Kho VIN", "5 bảng", "Brands (BrandId), VehicleCategories (CategoryId), VehicleModels (ModelId), VehicleTrimsAndColors (TrimOptionId), VehicleInventory (InventoryId / VinNumber)"],
+        ["3. Auto-Ưu tiên, AI Quản trị & Tham số", "5 bảng", "AutomationRules (RuleId), PriorityWorkQueue (WorkItemId), AiManagementInsights (InsightId), AiConversations (ConversationId), SystemSettings (SettingKey)"],
+        ["4. Khách hàng, CRM, QR, Thu cũ & Hợp đồng", "6 bảng", "Customers (CustomerId), SalesLeads (LeadId), TestDriveBookings (BookingId), TradeInRequests (TradeInId), Promotions (PromotionId), VehicleOrders (OrderId)"],
+        ["5. Xưởng 5S, Phụ tùng & Trạm Sạc 350kW", "4 bảng", "ChargingStations (StationId), PartsInventory (PartId), ServiceAppointments (ServiceId), ServiceOrderParts (ServiceId, PartId)"],
+    ], "Bảng 2.8: Tổng hợp 28 Thực thể dữ liệu và phân nhóm nghiệp vụ trong AutoVerseDB", "tbl_ent28", [1.55, 0.75, 4.0])
+
+    add_h4(doc, "2.2.3.2. Xác định các mối liên kết giữa các thực thể", "sec_2_2_3_2")
+    add_table(doc, ["Thực thể nguồn (1)", "Mối liên kết", "Thực thể đích (N)", "Bản số", "Ý nghĩa ràng buộc nghiệp vụ"], [
+        ["Showrooms / Depts / Roles", "Trực thuộc / Giữ chức", "Employees", "1 — N", "Mỗi nhân sự thuộc 1 Showroom, 1 Phòng ban và 1 Vai trò xác định"],
+        ["Roles ↔ Features", "Phân quyền 2 cấp", "RolePermissions", "N — N", "Phân rã N-N thành bảng kết hợp lưu CanView & CanEdit (18×6)"],
+        ["Brands / VehicleCategories", "Phân loại dòng xe", "VehicleModels", "1 — N", "Mỗi mẫu xe thuộc 1 Thương hiệu và 1 Phân khúc cụ thể"],
+        ["VehicleModels", "Có tùy chọn / Có VIN", "TrimsAndColors / Inventory", "1 — N", "1 mẫu xe có nhiều màu sơn/nội thất và nhiều xe vật lý theo số VIN"],
+        ["Customers", "Tạo giao dịch", "Leads / TestDrives / TradeIns / Orders", "1 — N", "1 khách hàng có thể đặt nhiều lịch lái thử, thu cũ và hợp đồng mua xe"],
+        ["VehicleInventory (VIN)", "Gắn vào hợp đồng", "VehicleOrders", "1 — N", "Mỗi hợp đồng gắn đúng 1 số khung VIN; khóa RowVersion chống đặt trùng"],
+        ["Employees", "Phụ trách / Tự gán", "Leads / Orders / PriorityWorkQueue", "1 — N", "Theo dõi tải SLA, doanh số và tính hoa hồng bán xe tự động"],
+        ["ServiceAppointments ↔ Parts", "Xuất vật tư 5S", "ServiceOrderParts", "N — N", "1 lệnh xưởng dùng nhiều phụ tùng, lưu giá tại thời điểm xuất kho"],
+    ], "Bảng 2.9: Danh mục các Mối liên kết (Relationships) trọng tâm giữa các thực thể", "tbl_rels", [1.35, 1.05, 1.35, 0.55, 2.0])
+
+    add_h4(doc, "2.2.3.3. Xây dựng sơ đồ thực thể – liên kết (ERD Toàn bộ 28 Bảng)", "sec_2_2_3_3")
+    add_para(doc, "Hình 2.5 trình bày toàn bộ cấu trúc sơ đồ thực thể – liên kết (ERD) của 28 bảng dữ liệu với độ phân giải siêu nét (5400×3480 px), hiển thị đầy đủ tên bảng [1]–[28], ký hiệu PK/FK/PF/UQ và các đường nối quan hệ (1 — N). File thiết kế gốc định dạng Draw.io XML được lưu đồng bộ tại docs/diagrams/01_ERD_Full_Web_Management_28_Tables.drawio.", citations=[4, 6])
+    add_figure(doc, "fig_03_full_erd_28_tables_structure.png",
+               "Hình 2.5: Sơ đồ Cấu trúc Thực thể – Liên kết (ERD) Toàn bộ 28 Bảng AutoVerseDB (3NF)",
+               "Khớp 100% với docs/diagrams/01_ERD_Full_Web_Management_28_Tables.drawio & database/01_schema.sql", "fig_erd28", width_inches=6.45, cite_ref=4)
+
+
+def build_ch2_3(doc, part: str = "full"):
+    doc.add_page_break()
+    add_h2(doc, "2.3. Phân tích và thiết kế hệ thống theo hướng đối tượng", "sec_2_3")
+
+    add_h3(doc, "2.3.1. Biểu đồ ca sử dụng (Use Case Diagram)", "sec_2_3_1")
+
+    add_h4(doc, "2.3.1.1. Xác định các tác nhân (Actors)", "sec_2_3_1_1")
+    add_table(doc, ["STT", "Tác nhân (Actor)", "Loại", "Vai trò & Phạm vi tương tác chính"], [
+        ["1", "Khách hàng Vãng lai", "Chính", "Xem 8 dòng xe, tìm kiếm/lọc, so sánh 3 xe, tính TCO 5 năm, in Báo giá A4, đặt lịch lái thử QR không cần đăng nhập, chat AI Concierge."],
+        ["2", "Khách hàng Thành viên VIP", "Chính", "Kế thừa Khách vãng lai + đặt cọc khóa số VIN Online, quản lý Garage cá nhân, gửi yêu cầu Trade-In, đặt lịch 5S trên Web & Mobile App."],
+        ["3", "Chuyên viên Tư vấn (Sales)", "Chính", "Xử lý Hàng đợi SLA, cập nhật CRM, quét QR Check-in, duyệt Trade-In, lập & in Hợp đồng A4; xem Kho VIN ở chế độ Read-Only (ẩn giá vốn)."],
+        ["4", "Kỹ sư Xưởng 5S & Pin EV", "Chính", "Cập nhật lệnh bảo dưỡng 5S, ghi nhận chỉ số Pin SoH %, nhập bổ sung kho phụ tùng và điều phối trạng thái trạm sạc siêu nhanh 350kW."],
+        ["5", "Tài chính & Nhân sự", "Chính", "Theo dõi công nợ/giải ngân trả góp, xuất báo cáo CSV doanh thu, chấm công vào/ra ca và tổng hợp bảng lương cộng hoa hồng bán xe."],
+        ["6", "Marketing & AI", "Chính", "Phát hành/tắt bật mã khuyến mãi, phân tích nhật ký câu hỏi AI Concierge theo Intent và kênh truy cập (Web/MobileApp)."],
+        ["7", "Giám đốc Showroom", "Chính", "Điều hành 16/18 phân hệ kinh doanh/kho/xưởng, phê duyệt và bấm thực thi 1 chạm các chỉ thị AI Quản trị (AI Executive Directives)."],
+        ["8", "CEO / Super Admin & AI Engine", "Chính / Hệ thống", "Toàn quyền 18/18 phân hệ (Xem & Sửa), quản lý tài khoản nhân sự, chỉnh Ma trận RBAC 18×6, giám sát Audit Logs; AI Engine tự động chấm điểm SLA."],
+    ], "Bảng 2.10: Danh mục 8 Tác nhân (Actors) tương tác với hệ thống AutoVerse", "tbl_actors", [0.4, 1.45, 0.75, 3.7])
+
+    add_h4(doc, "2.3.1.2. Xác định các ca sử dụng & 2.3.1.3. Biểu đồ Use Case tổng quát", "sec_2_3_1_2")
+    add_para(doc, "Biểu đồ Use Case tổng quát (Hình 2.6) gom 23 chức năng thực tế thành 8 nhóm ca sử dụng trọng tâm (UC01 → UC08) tương tác với 8 tác nhân theo chuẩn OMG UML 2.5.1.", citations=[5])
+    add_figure(doc, "fig_02_usecase_and_dfd.png",
+               "Hình 2.6: Biểu đồ Ca sử dụng Tổng quát (Use Case Diagram — 8 Tác nhân & 8 Cụm UC)",
+               "Tác giả thiết kế theo chuẩn OMG UML 2.5.1", "fig_uc_gen", width_inches=6.3, cite_ref=5)
+
+    add_h4(doc, "2.3.1.4. Biểu đồ Use Case chi tiết", "sec_2_3_1_4")
+    add_para(doc, "Hình 2.7 phân rã chi tiết 3 phân hệ lớn (A: Showroom & Khách hàng, B: Auto-Priority & AI Quản trị, C: DMS, Xưởng 5S & RBAC 18×6), chỉ rõ các quan hệ bắt buộc <<include>> và mở rộng tùy chọn <<extend>>.")
+    add_figure(doc, "fig_uc_detail.png",
+               "Hình 2.7: Biểu đồ Ca sử dụng Chi tiết 3 Phân hệ (<<include>> & <<extend>>)",
+               "Tác giả phân rã chi tiết từ Biểu đồ Use Case Tổng quát", "fig_uc_det", width_inches=6.3, cite_ref=5)
+
+    add_h4(doc, "2.3.1.5. Đặc tả các ca sử dụng trọng tâm", "sec_2_3_1_5")
+    add_table(doc, ["Mã UC", "Tên Ca sử dụng & Tác nhân", "Tiền điều kiện", "Luồng sự kiện chính & Ngoại lệ", "Hậu điều kiện"], [
+        ["UC-A3", "Cấu hình Bespoke & Báo giá A4\n(Khách vãng lai / VIP)", "Truy cập trang Showroom; danh mục 8 xe đã tải từ SQL.", "1. Chọn xe -> Cấu hình.\n2. Chọn màu sơn, nội thất, gói Tech, tỉnh/thành.\n3. Hệ thống tính thuế 0% EV / 10-12% ICE + biển số.\n4. Bấm 'Phiếu Báo Giá A4' để in/lưu PDF.", "Hiển thị mẫu Phiếu Báo Giá Lăn Bánh A4 chính xác theo tỉnh thành."],
+        ["UC-A4", "Đặt cọc Khóa số khung VIN\n(Khách VIP — Web/App)", "Đã đăng nhập JWT; số VIN có Status = Display/InStock.", "1. Chọn VIN FIFO, chọn Trả thẳng/Trả góp, áp mã ưu đãi.\n2. Gửi POST /api/sales/orders.\n3. Server khóa RowVersion -> Reserved, đẩy P1 Queue.\n*Ngoại lệ: VIN đã bị đặt -> trả HTTP 409 Conflict.", "Tạo đơn ORD-xxxx, cộng +2.500đ VIP, phát SignalR DataSynced."],
+        ["UC-A5", "Đặt lịch Lái thử Riêng QR\n(Khách vãng lai / VIP)", "Chọn được mẫu xe và Showroom 5S.", "1. Nhập Họ tên, SĐT, thời gian.\n2. Gọi POST /api/sales/concierge-booking.\n3. Server tự chấm điểm Auto-Priority & Auto-Dispatch Sales.\n4. Sinh mã QR Pass duy nhất.", "Khách nhận QR Pass + tên cố vấn; ERP nhận tác vụ SLA ngay lập tức."],
+        ["UC-B1/B5", "Chạy Auto-Priority & Thực thi AI\n(CEO / Director / AI)", "Đăng nhập quyền quản trị (BI_DASHBOARD / AUTO_PRIORITY).", "1. Bấm 'Chạy Auto-Ưu tiên' hoặc 'Thực thi AI ngay'.\n2. Quét 28 bảng, leo thang SLA quá hạn hoặc cộng +15 vật tư thiếu.\n3. Ghi nhật ký vào SystemAuditLogs.", "Cập nhật đồng loạt PriorityWorkQueue, PartsInventory & thông báo SignalR."],
+        ["UC-C3", "Quản lý Hợp đồng & In A4\n(Sales / Director / Finance)", "Đã đăng nhập có quyền CanEdit trên ORDERS_CONTRACT.", "1. Chọn đơn đặt cọc -> cập nhật trạng thái Delivered.\n2. Tự động đổi VIN -> Sold & tính hoa hồng Sales.\n3. Bấm 'In HĐ A4' xuất mẫu hợp đồng pháp lý.", "Lưu trạng thái mới, đồng bộ bảng lương Hoa hồng HR."],
+        ["UC-C6/C7", "Quản trị Tài khoản & RBAC 18×6\n(CEO / Super Admin)", "Đăng nhập vai trò ADMIN (CanEdit trên ADMIN_SYSTEM).", "1. Tạo/sửa vai trò/khóa nhân viên ở tab Staff.\n2. Nhấp ô ma trận RBAC luân chuyển NONE -> CHỈ XEM -> XEM+SỬA.\n*Ngoại lệ: Role khác gọi API -> HTTP 403 Forbidden.", "Lưu ngay vào SQL Server & ghi vết SystemAuditLogs."],
+    ], "Bảng 2.11: Đặc tả Chi tiết 6 Ca sử dụng (Use Cases) Trọng tâm của Hệ thống", "tbl_uc_spec", [0.65, 1.35, 1.15, 2.05, 1.1])
+
+    if part == "a":
+        return
+
+    add_h3(doc, "2.3.2. Biểu đồ hoạt động (Activity Diagram) & Cơ chế Auto-Priority", "sec_2_3_2")
+    add_para(doc, "Biểu đồ hoạt động theo 3 làn trách nhiệm (Swimlanes) tại Hình 2.8 mô tả luồng phối hợp chặt chẽ từ lúc Khách hàng cấu hình xe, Server kiểm tra khóa RowVersion & chấm điểm Auto-Priority (0–100đ), đến lúc Chuyên viên Sales tiếp nhận tác vụ P1 (SLA 15 phút) và xuất Hợp đồng A4. Hình 2.9 minh họa sâu hơn cơ chế công thức điểm Auto-Priority, 4 chỉ thị AI Quản trị và phân quyền RBAC 2 cấp.")
+    add_figure(doc, "fig_activity_ops.png",
+               "Hình 2.8: Biểu đồ Hoạt động (Activity Diagram) — Đặt cọc VIN, Auto-Priority & Hợp đồng A4",
+               "Tác giả thiết kế theo chuẩn UML 2.5.1 Swimlane", "fig_act", width_inches=6.3, cite_ref=5)
+    add_figure(doc, "fig_04_autopriority_ai_rbac_flow.png",
+               "Hình 2.9: Cơ chế Logic Auto-Ưu tiên (0–100đ), SLA, AI Quản trị & RBAC 2 Cấp",
+               "Khớp 100% với Trang 2 của file Draw.io 01_ERD_Full_Web_Management_28_Tables.drawio", "fig_auto_logic", width_inches=6.3, cite_ref=11)
+
+    add_h3(doc, "2.3.3. Biểu đồ tuần tự (Sequence Diagram)", "sec_2_3_3")
+    add_para(doc, "Hình 2.10 trình bày trình tự trao đổi thông điệp theo trục thời gian giữa 5 thành phần (Khách hàng Web/Mobile, SalesController, AutonomousOpsService, SQL Server 28 bảng và SignalR Hub /hubs/autoverse [8]) trong kịch bản Đặt cọc khóa số khung VIN và đồng bộ thời gian thực.", citations=[5, 8])
+    add_figure(doc, "fig_06_sequence_vin_sync.png",
+               "Hình 2.10: Biểu đồ Tuần tự (Sequence Diagram) — Đặt cọc Khóa VIN & Đồng bộ Realtime",
+               "Đồng bộ với docs/diagrams/03_UML_EndToEnd_Flow_And_Sync.drawio", "fig_seq", width_inches=6.3, cite_ref=8)
+
+    add_h3(doc, "2.3.4. Biểu đồ lớp (Class Diagram)", "sec_2_3_4")
+    add_h4(doc, "2.3.4.1–2.3.4.3. Xác định các lớp, thuộc tính, phương thức và mối quan hệ", "sec_2_3_4_1")
+    add_para(doc, "Kiến trúc hướng đối tượng của tầng Backend AutoVerse.Api (.NET 8) được tổ chức thành 3 nhóm lớp rõ ràng: (1) 28 lớp Thực thể (Entity Models trong Models/Entities.cs); (2) Các lớp Dịch vụ nghiệp vụ (AutonomousOpsService, AiAdvisorService, AuthService); (3) Lớp truy xuất dữ liệu (AutoVerseDbContext kế thừa DbContext của EF Core 8) và SignalR Hub (AutoVerseHub). Bảng 2.12 tóm lược các lớp nòng cốt và Hình 2.11 trình bày Biểu đồ Lớp hoàn chỉnh.")
+    add_table(doc, ["Tên Lớp (Class)", "Nhóm lớp", "Thuộc tính trọng tâm", "Phương thức nghiệp vụ chính"], [
+        ["VehicleModel & VehicleInventoryItem", "Entity Model", "ModelId, FuelType, BasePrice, VinNumber, CostPrice, SellingPrice, Status, BatterySoHPercent", "GetAvailableVins(), CalcTco5Years(), ReserveVin(), IsFifoPreferred()"],
+        ["VehicleOrder & Customer", "Entity Model", "OrderCode, TotalOnRoadPrice, DepositAmount, RowVersion, VipTier, LoyaltyPoints", "CalcOnRoadPrice(), CalcMonthlyLoan(), CalcCommission(), UpgradeVipTier()"],
+        ["Employee, Role & RolePermission", "Entity / RBAC", "EmployeeCode, Email, PasswordHash, RoleId, FeatureId, CanView, CanEdit", "HasPermission(code, requireEdit), CalcMonthlyPayroll(), CheckInOut()"],
+        ["AutonomousOpsService", "Domain Service", "_db (AutoVerseDbContext), AutomationRules, PriorityWorkQueue", "ComputePriorityProfile(), SelectOptimalAssigneeAsync(), RunAutonomousOptimizationAsync(), ExecuteAiDirectiveAsync(), CheckStaffPermissionAsync()"],
+        ["AiAdvisorService", "AI Service", "_db, _httpFactory, GeminiApiKey", "ChatAsync(), ExecutiveChatAsync(), TryCallGeminiAsync()"],
+        ["AutoVerseDbContext & AutoVerseHub", "Data & Realtime", "28 DbSet<T>, SignalR IHubContext", "SaveChangesAsync(), SendAsync('DataSynced', payload)"],
+    ], "Bảng 2.12: Đặc tả Lớp thực thể & Lớp dịch vụ cốt lõi trong Biểu đồ Lớp", "tbl_classes", [1.45, 0.9, 1.95, 2.0])
+
+    add_h4(doc, "2.3.4.4. Xây dựng biểu đồ lớp (Class Diagram)", "sec_2_3_4_4")
+    add_figure(doc, "fig_class_diagram.png",
+               "Hình 2.11: Biểu đồ Lớp Chi tiết (UML Class Diagram) — Kiến trúc AutoVerse.Api (.NET 8)",
+               "Ánh xạ trực tiếp từ src/AutoVerse.Api/Models/Entities.cs, Services/*.cs và Data/AutoVerseDbContext.cs", "fig_class", width_inches=6.35, cite_ref=5)
