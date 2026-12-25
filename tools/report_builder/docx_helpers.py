@@ -9,6 +9,7 @@ from pathlib import Path
 from docx.shared import Inches, Pt, RGBColor, Cm
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
+from docx.enum.section import WD_SECTION, WD_ORIENT
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn, nsdecls
 
@@ -252,11 +253,30 @@ def populate_estimated_pagerefs(doc):
     WP = "{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}"
     body = doc.element.body
 
-    # A4 printable height: 29.7cm - 4.0cm = 25.7cm (~728 pt)
-    # Track 3 sections:
-    #   sect_idx == 0: Cover + Inner Cover (unnumbered)
-    #   sect_idx == 1: Loi cam on .. Loi mo dau (lowerRoman starting at i)
-    #   sect_idx == 2+: Chuong 1 .. Tai lieu tham khao (decimal starting at 1)
+    # Track sections and honor explicit w:start on w:pgNumType (so Landscape sections inside Ch2
+    # continue decimal page numbering seamlessly instead of resetting to page 1!).
+    sect_props = []
+    for p_el in body.iter(W + "p"):
+        pPr_s = p_el.find(W + "pPr")
+        if pPr_s is not None:
+            sp = pPr_s.find(W + "sectPr")
+            if sp is not None:
+                sect_props.append(sp)
+    last_sp = body.find(W + "sectPr")
+    if last_sp is not None:
+        sect_props.append(last_sp)
+
+    def _sect_meta(s_idx: int):
+        if s_idx < len(sect_props):
+            sp = sect_props[s_idx]
+            pgN = sp.find(W + "pgNumType")
+            fmt = pgN.get(W + "fmt") if pgN is not None else "none"
+            st = pgN.get(W + "start") if pgN is not None else None
+            pgSz = sp.find(W + "pgSz")
+            is_land = (pgSz is not None and pgSz.get(W + "orient") == "landscape")
+            return fmt, (int(st) if (st and st.isdigit()) else None), is_land
+        return "decimal", None, False
+
     PAGE_H_PT = 725.0
     sect_idx = 0
     cur_page = 1
@@ -264,7 +284,8 @@ def populate_estimated_pagerefs(doc):
     bm_pages = {}
 
     def _fmt_page(s_idx: int, p_num: int) -> str:
-        if s_idx == 1:
+        fmt, _, _ = _sect_meta(s_idx)
+        if fmt == "lowerRoman":
             return _to_roman(p_num)
         return str(p_num)
 
@@ -318,20 +339,24 @@ def populate_estimated_pagerefs(doc):
                 nxt = elems[idx_el + 1]
                 if nxt.tag == W + "tbl":
                     t_rows = nxt.findall(W + "tr")
-                    if len(t_rows) <= 16:
+                    if len(t_rows) <= 26:
+                        is_uc = (len(t_rows) >= 16)
+                        lh = 11.2 if is_uc else 13.5
+                        pd = 4.2 if is_uc else 6.5
                         tbl_h = 10.0
                         for tr in t_rows:
                             ml = 1
                             for tc in tr.findall(W + "tc"):
                                 tcW = tc.find(W + "tcPr/" + W + "tcW")
                                 w_in = int(tcW.get(W + "w")) / 1440.0 if (tcW is not None and tcW.get(W + "w", "").isdigit()) else 1.5
-                                cpl = max(8, int(w_in * 14.0))
+                                cpl = max(8, int(w_in * (16.5 if is_uc else 14.0)))
                                 ct = "".join(t.text or "" for t in tc.iter(W + "t"))
                                 ml = max(ml, max(1, (len(ct) + cpl - 1) // cpl))
-                            tbl_h += ml * 13.5 + 6.5
+                            tbl_h += ml * lh + pd
                         combined_h = h_pt + tbl_h
 
-            if cur_y + combined_h > PAGE_H_PT and cur_y > 40.0:
+            cur_page_h = 482.0 if _sect_meta(sect_idx)[2] else PAGE_H_PT
+            if cur_y + combined_h > cur_page_h and cur_y > 40.0:
                 cur_page += 1
                 cur_y = 0.0
 
@@ -344,30 +369,38 @@ def populate_estimated_pagerefs(doc):
 
             if has_sect_break:
                 sect_idx += 1
-                cur_page = 1
+                _, next_start, _ = _sect_meta(sect_idx)
+                if next_start is not None:
+                    cur_page = next_start
+                else:
+                    cur_page += 1
                 cur_y = 0.0
 
         elif tag == W + "tbl":
             rows = child.findall(W + "tr")
+            is_uc = (len(rows) >= 16)
+            lh = 11.2 if is_uc else 13.5
+            pd = 4.2 if is_uc else 6.5
             row_heights = []
             for tr in rows:
                 max_lines = 1
                 for tc in tr.findall(W + "tc"):
                     tcW = tc.find(W + "tcPr/" + W + "tcW")
                     w_in = int(tcW.get(W + "w")) / 1440.0 if (tcW is not None and tcW.get(W + "w", "").isdigit()) else 1.5
-                    cpl = max(8, int(w_in * 14.0))
+                    cpl = max(8, int(w_in * (16.5 if is_uc else 14.0)))
                     cell_txt = "".join(t.text or "" for t in tc.iter(W + "t"))
                     max_lines = max(max_lines, max(1, (len(cell_txt) + cpl - 1) // cpl))
-                row_heights.append(max_lines * 13.5 + 6.5)
+                row_heights.append(max_lines * lh + pd)
 
             total_tbl_h = sum(row_heights) + 10.0
-            if len(rows) <= 16 and cur_y + total_tbl_h > PAGE_H_PT and cur_y > 40.0:
+            cur_page_h = 482.0 if _sect_meta(sect_idx)[2] else PAGE_H_PT
+            if len(rows) <= 26 and cur_y + total_tbl_h > cur_page_h and cur_y > 40.0:
                 cur_page += 1
                 cur_y = 0.0
                 cur_y += total_tbl_h
             else:
                 for rh in row_heights:
-                    if cur_y + rh > PAGE_H_PT and cur_y > 40.0:
+                    if cur_y + rh > cur_page_h and cur_y > 40.0:
                         cur_page += 1
                         cur_y = 0.0
                     cur_y += rh
@@ -483,22 +516,22 @@ def clear_header_footer(section):
     section.header.paragraphs[0].text = ""
     section.footer.paragraphs[0].text = ""
 
-def configure_header_footer(section, num_fmt: str = "decimal", start_at: int = 1):
-    """Clean academic layout: EMPTY header, ONLY centered page number in footer,
-    supporting lowerRoman (i, ii, iii...) for front matter and decimal (1, 2, 3...) from Ch 1."""
+def configure_header_footer(section, num_fmt: str = "decimal", start_at=1):
+    """Clean academic layout: EMPTY header, ONLY centered page number in footer.
+    Pass start_at=None to continue page numbering seamlessly across Portrait/Landscape breaks."""
     section.header.is_linked_to_previous = False
     section.footer.is_linked_to_previous = False
     header = section.header
     hp = header.paragraphs[0]
     hp.text = ""
 
-    # Set w:pgNumType on this section (lowerRoman or decimal, restarting at start_at)
     sectPr = section._sectPr
     for old in list(sectPr.findall(qn("w:pgNumType"))):
         sectPr.remove(old)
     pgNumType = OxmlElement("w:pgNumType")
     pgNumType.set(qn("w:fmt"), num_fmt)
-    pgNumType.set(qn("w:start"), str(start_at))
+    if start_at is not None:
+        pgNumType.set(qn("w:start"), str(start_at))
     sectPr.append(pgNumType)
 
     footer = section.footer
@@ -632,17 +665,18 @@ def style_academic_table(table, col_widths=None, header_bg="1E3A8A", compact=Fal
     )
     table._tbl.tblPr.append(borders)
     num_rows = len(table.rows)
-    # Keep ALL tables (up to 16 rows -> 44/44 tables = 100%) intact on 1 single page — ZERO tables cut across 2 pages!
-    keep_whole_table = (num_rows <= 16)
+    # Keep ALL tables (up to 26 rows -> 44/44 tables = 100%, including 24-col Data Dictionary tables!) intact on 1 single page!
+    keep_whole_table = (num_rows <= 26)
+    is_ultra_compact = (num_rows >= 17)
     is_compact = compact or (num_rows >= 11)
-    hdr_sz = 10.5 if is_compact else 11.0
-    body_sz = 9.5 if is_compact else 10.5
-    pad_v = 2.0 if is_compact else 3.0
-    ls_val = 1.08 if is_compact else 1.15
+    hdr_sz = 9.5 if is_ultra_compact else (10.5 if is_compact else 11.0)
+    body_sz = 8.8 if is_ultra_compact else (9.5 if is_compact else 10.5)
+    pad_v = 1.2 if is_ultra_compact else (2.0 if is_compact else 3.0)
+    ls_val = 1.03 if is_ultra_compact else (1.08 if is_compact else 1.15)
 
     # Explicit clean cell padding (tblCellMar) on ALL 44 tables so text never touches borders
-    cm_v = 35 if is_compact else 50
-    cm_h = 70 if is_compact else 85
+    cm_v = 20 if is_ultra_compact else (35 if is_compact else 50)
+    cm_h = 65 if is_ultra_compact else (70 if is_compact else 85)
     cell_mar = parse_xml(
         f'<w:tblCellMar {nsdecls("w")}>'
         f'<w:top w:w="{cm_v}" w:type="dxa"/>'
@@ -776,3 +810,62 @@ def add_figure(doc, filename, caption, source_text, bm_name, width_inches=6.2, c
     if cite_ref:
         p_cap.add_run(" ")
         add_internal_link(p_cap, f"[{cite_ref}]", f"ref_{cite_ref:02d}", bold=True, color="0369A1", size=10, underline=False)
+
+
+def add_landscape_figure_page(doc, filename, caption, source_text, bm_name, width_inches=9.85, cite_ref=None):
+    """Render a dedicated Landscape A4 page (29.7 x 21.0 cm) for wide high-detail schemas (Physical 28-Table ERD),
+    then seamlessly restore Portrait A4 (21.0 x 29.7 cm) while continuing decimal page numbering uninterrupted."""
+    s_land = doc.add_section(WD_SECTION.NEW_PAGE)
+    s_land.orientation = WD_ORIENT.LANDSCAPE
+    s_land.page_width = Cm(29.7)
+    s_land.page_height = Cm(21.0)
+    s_land.top_margin = Cm(1.8); s_land.bottom_margin = Cm(1.8)
+    s_land.left_margin = Cm(2.0); s_land.right_margin = Cm(2.0)
+    s_land.different_first_page_header_footer = False
+    remove_page_border_from_section(s_land)
+    configure_header_footer(s_land, num_fmt="decimal", start_at=None)
+
+    ch = _cur_chapter
+    _fig_ch_seq[ch] = _fig_ch_seq.get(ch, 0) + 1
+    seq_val = _fig_ch_seq[ch]
+    clean_cap = re.sub(r"^Hình\s+[\d\.]+\s*:\s*", "", caption.strip())
+
+    p_img = doc.add_paragraph()
+    p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_img.paragraph_format.space_before = Pt(2)
+    p_img.paragraph_format.space_after = Pt(4)
+    p_img.paragraph_format.keep_with_next = True
+    add_bookmark(p_img, bm_name)
+    img_path = IMG_DIR / filename
+    if not img_path.exists():
+        img_path = BACKUP_IMG_DIR / filename
+    p_img.add_run().add_picture(str(img_path), width=Inches(min(width_inches, 9.95)))
+
+    p_cap = doc.add_paragraph()
+    p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_cap.paragraph_format.space_after = Pt(2)
+    p_cap.paragraph_format.keep_together = True
+    r_pre = p_cap.add_run(f"Hình {ch}.")
+    r_pre.bold = True; r_pre.font.name = "Times New Roman"; r_pre.font.size = Pt(11)
+    r_pre.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    _append_seq_field(p_cap, f"HinhCh{ch}", seq_val, bold=True, italic=False, size=11, color="000000")
+    rc = p_cap.add_run(f": {clean_cap}\n")
+    rc.bold = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(11)
+    rc.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    rs = p_cap.add_run(f"Nguồn: {source_text}")
+    rs.italic = True; rs.font.name = "Times New Roman"; rs.font.size = Pt(10)
+    rs.font.color.rgb = RGBColor(0x47, 0x55, 0x69)
+    if cite_ref:
+        p_cap.add_run(" ")
+        add_internal_link(p_cap, f"[{cite_ref}]", f"ref_{cite_ref:02d}", bold=True, color="0369A1", size=10, underline=False)
+
+    # Restore Portrait A4 cleanly, continuing decimal page numbering seamlessly!
+    s_port = doc.add_section(WD_SECTION.NEW_PAGE)
+    s_port.orientation = WD_ORIENT.PORTRAIT
+    s_port.page_width = Cm(21.0)
+    s_port.page_height = Cm(29.7)
+    s_port.top_margin = Cm(2.0); s_port.bottom_margin = Cm(2.0)
+    s_port.left_margin = Cm(3.0); s_port.right_margin = Cm(2.0)
+    s_port.different_first_page_header_footer = False
+    remove_page_border_from_section(s_port)
+    configure_header_footer(s_port, num_fmt="decimal", start_at=None)

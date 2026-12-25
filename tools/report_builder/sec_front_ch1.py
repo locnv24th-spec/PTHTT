@@ -166,28 +166,29 @@ FIGURES_LIST = [
     ("Hình 2.2: Sơ đồ Luồng dữ liệu Mức Ngữ cảnh (DFD Context Diagram)", "fig_dfd_ctx"),
     ("Hình 2.3: Sơ đồ Luồng dữ liệu Mức 0 (DFD Level 0 — 5 Tiến trình và 5 Kho dữ liệu)", "fig_dfd_l0"),
     ("Hình 2.4: Sơ đồ Luồng dữ liệu Mức 1 (DFD Level 1 — Phân rã Bán hàng/VIN và Auto-Priority)", "fig_dfd_l1"),
-    ("Hình 2.5: Sơ đồ Thực thể – Liên kết (ERD) Toàn bộ 28 Bảng Cơ sở dữ liệu (Chuẩn 3NF)", "fig_erd28"),
+    ("Hình 2.5: Sơ đồ Thực thể – Liên kết (ERD Mức Quan niệm) Toàn bộ 28 Thực thể Hệ thống", "fig_erd28_concept"),
     ("Hình 2.6: Biểu đồ Ca sử dụng Tổng quát (Use Case Diagram — 8 Tác nhân và 8 Cụm UC)", "fig_uc_gen"),
     ("Hình 2.7: Biểu đồ Ca sử dụng Chi tiết 3 Phân hệ (<<include>> và <<extend>>)", "fig_uc_det"),
     ("Hình 2.8: Biểu đồ Hoạt động (Activity Diagram) — Đặt cọc VIN, Auto-Priority và Hợp đồng A4", "fig_act"),
     ("Hình 2.9: Cơ chế Nghiệp vụ Auto-Ưu tiên (0–100đ), SLA, AI Hỗ trợ Quản trị và RBAC 2 Cấp", "fig_auto_logic"),
     ("Hình 2.10: Biểu đồ Tuần tự (Sequence Diagram) — Đặt cọc Khóa số khung VIN", "fig_seq"),
     ("Hình 2.11: Biểu đồ Lớp Chi tiết (UML Class Diagram) của Hệ thống Quản lý Showroom", "fig_class"),
-    ("Hình 2.12: Mô hình Kiến trúc Thiết kế 3 Tầng Logic của Hệ thống Quản lý Showroom", "fig_arch"),
-    ("Hình 2.13: Giao diện mẫu HTML — Đăng nhập, Đăng ký Khách hàng và Xác thực Nhân sự", "fig_ui_login"),
-    ("Hình 2.14: Giao diện mẫu HTML — Trang chủ Showroom Ô tô Điện và Xăng", "fig_ui_hero"),
-    ("Hình 2.15: Giao diện mẫu HTML — Danh mục 8 Dòng xe Điện/Hybrid/Xăng và Sắp xếp Ưu tiên", "fig_ui_col"),
-    ("Hình 2.16: Giao diện mẫu HTML — Cấu hình Xe theo Tỉnh/Thành và Phiếu Báo giá Lăn bánh A4", "fig_ui_cfg"),
-    ("Hình 2.17: Giao diện mẫu HTML — Phân tích Tổng Chi phí Sở hữu 5 Năm (TCO) Xe Điện và Xe Xăng", "fig_ui_tco"),
-    ("Hình 2.18: Giao diện mẫu HTML — Đặt lịch Lái thử QR Pass và Trợ lý AI Tư vấn", "fig_ui_ai"),
-    ("Hình 2.19: Giao diện thiết kế — Trung tâm Điều hành Thống kê (Executive BI)", "fig_ui_bi"),
-    ("Hình 2.20: Giao diện thiết kế — Điều phối Auto-Ưu tiên SLA và AI Hỗ trợ Quản trị", "fig_ui_ops"),
-    ("Hình 2.21: Giao diện thiết kế — Quản lý Kho Số khung VIN (FIFO, Pin SoH %) và Kiểm soát Ẩn Giá vốn", "fig_ui_vin"),
-    ("Hình 2.22: Giao diện thiết kế — Phễu CRM Auto-Priority, Quét QR Check-in và Hợp đồng Mua bán A4", "fig_ui_crm_hd"),
-    ("Hình 2.23: Giao diện thiết kế — Xưởng Dịch vụ 5S, Cảnh báo Kho Phụ tùng và Trạm Sạc EV 350kW", "fig_ui_5s"),
-    ("Hình 2.24: Giao diện thiết kế — Quản lý Tài khoản Nhân sự, 6 Vai trò và Giám sát SLA", "fig_ui_staff"),
-    ("Hình 2.25: Giao diện thiết kế — Ma trận Phân quyền RBAC 2 Cấp (18×6) và Nhật ký Kiểm toán", "fig_ui_rbac"),
-    ("Hình 2.26: Giao diện mẫu HTML Di động — Tra cứu Xe, Ví QR Pass và Trạm sạc EV", "fig_ui_mob"),
+    ("Hình 2.12: Sơ đồ Lược đồ Cơ sở dữ liệu Quan hệ Vật lý Toàn bộ 28 Bảng (Chuẩn 3NF – Khổ ngang A4)", "fig_erd28"),
+    ("Hình 2.13: Mô hình Kiến trúc Thiết kế 3 Tầng Logic của Hệ thống Quản lý Showroom", "fig_arch"),
+    ("Hình 2.14: Giao diện mẫu HTML — Đăng nhập, Đăng ký Khách hàng và Xác thực Nhân sự", "fig_ui_login"),
+    ("Hình 2.15: Giao diện mẫu HTML — Trang chủ Showroom Ô tô Điện và Xăng", "fig_ui_hero"),
+    ("Hình 2.16: Giao diện mẫu HTML — Danh mục 8 Dòng xe Điện/Hybrid/Xăng và Sắp xếp Ưu tiên", "fig_ui_col"),
+    ("Hình 2.17: Giao diện mẫu HTML — Cấu hình Xe theo Tỉnh/Thành và Phiếu Báo giá Lăn bánh A4", "fig_ui_cfg"),
+    ("Hình 2.18: Giao diện mẫu HTML — Phân tích Tổng Chi phí Sở hữu 5 Năm (TCO) Xe Điện và Xe Xăng", "fig_ui_tco"),
+    ("Hình 2.19: Giao diện mẫu HTML — Đặt lịch Lái thử QR Pass và Trợ lý AI Tư vấn", "fig_ui_ai"),
+    ("Hình 2.20: Giao diện thiết kế — Trung tâm Điều hành Thống kê (Executive BI)", "fig_ui_bi"),
+    ("Hình 2.21: Giao diện thiết kế — Điều phối Auto-Ưu tiên SLA và AI Hỗ trợ Quản trị", "fig_ui_ops"),
+    ("Hình 2.22: Giao diện thiết kế — Quản lý Kho Số khung VIN (FIFO, Pin SoH %) và Kiểm soát Ẩn Giá vốn", "fig_ui_vin"),
+    ("Hình 2.23: Giao diện thiết kế — Phễu CRM Auto-Priority, Quét QR Check-in và Hợp đồng Mua bán A4", "fig_ui_crm_hd"),
+    ("Hình 2.24: Giao diện thiết kế — Xưởng Dịch vụ 5S, Cảnh báo Kho Phụ tùng và Trạm Sạc EV 350kW", "fig_ui_5s"),
+    ("Hình 2.25: Giao diện thiết kế — Quản lý Tài khoản Nhân sự, 6 Vai trò và Giám sát SLA", "fig_ui_staff"),
+    ("Hình 2.26: Giao diện thiết kế — Ma trận Phân quyền RBAC 2 Cấp (18×6) và Nhật ký Kiểm toán", "fig_ui_rbac"),
+    ("Hình 2.27: Giao diện mẫu HTML Di động — Tra cứu Xe, Ví QR Pass và Trạm sạc EV", "fig_ui_mob"),
 ]
 
 TABLES_LIST = [
@@ -231,14 +232,14 @@ def _allowed_in_step(bm: str, step: int) -> bool:
         {"sec_2_1_5", "sec_2_1_6", "sec_2_1_7", "sec_2_1_8", "tbl_fr", "tbl_nfr", "tbl_rules", "tbl_ai_ops", "tbl_rbac6"},
         # Step 4: 2.2.1 - 2.2.2 (BFD + DFD)
         {"sec_2_2", "sec_2_2_1", "sec_2_2_2", "fig_bfd", "fig_dfd_ctx", "fig_dfd_l0", "fig_dfd_l1"},
-        # Step 5: 2.2.3 (ERD 28 bang)
-        {"sec_2_2_3", "fig_erd28", "tbl_ent28", "tbl_rels"},
+        # Step 5: 2.2.3 (ERD 28 thuc the muc quan niem)
+        {"sec_2_2_3", "fig_erd28_concept", "tbl_ent28", "tbl_rels"},
         # Step 6: 2.3.1 (Use Case)
         {"sec_2_3", "sec_2_3_1", "fig_uc_gen", "fig_uc_det", "tbl_actors", "tbl_uc_spec_1", "tbl_uc_spec_2"},
         # Step 7: 2.3.2 - 2.3.4 (Activity, Sequence, Class)
         {"sec_2_3_2", "sec_2_3_3", "sec_2_3_4", "fig_act", "fig_auto_logic", "fig_seq", "fig_class", "tbl_classes"},
-        # Step 8: 2.4.1 - 2.4.3 (ER->Relational, 3NF, Physical)
-        {"sec_2_4", "sec_2_4_1", "sec_2_4_2", "sec_2_4_3", "fig_arch"},
+        # Step 8: 2.4.1 - 2.4.3 (ER->Relational, 3NF, Physical ERD Landscape + Arch)
+        {"sec_2_4", "sec_2_4_1", "sec_2_4_2", "sec_2_4_3", "fig_erd28", "fig_arch"},
         # Step 9: 2.4.4 - 2.4.5 (28 Tables Data Dictionary & Constraints)
         {"sec_2_4_4", "sec_2_4_5"} | {f"tbl_dd_{i:02d}" for i in range(1, 29)},
         # Step 10: 2.5.1 - 2.5.6 (Customer UI)

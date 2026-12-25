@@ -156,11 +156,11 @@ def build_ch2_2(doc, part: str = "full"):
         ["ServiceAppointments ↔ Parts", "Xuất vật tư 5S", "ServiceOrderParts", "N — N", "1 lệnh xưởng dùng nhiều phụ tùng, lưu giá tại thời điểm xuất kho"],
     ], "Bảng 2.9: Danh mục các Mối liên kết (Relationships) trọng tâm giữa các thực thể", "tbl_rels", [1.35, 1.05, 1.35, 0.55, 2.0])
 
-    add_h4(doc, "2.2.3.3. Xây dựng sơ đồ thực thể – liên kết (ERD Toàn bộ 28 Bảng)", "sec_2_2_3_3")
-    add_para(doc, "Hình 2.5 trình bày toàn bộ cấu trúc sơ đồ thực thể – liên kết (ERD) của 28 bảng dữ liệu với độ phân giải siêu nét (3528×5397 px, bố cục trọn trang A4 dọc chữ to rõ nét), phân nhóm đồng bộ theo 5 phân hệ tại Bảng 2.8, hiển thị đầy đủ tên bảng [1]–[28], ký hiệu PK/FK/PF/UQ và các đường nối quan hệ (1 — N). File thiết kế gốc định dạng Draw.io XML được lưu đồng bộ tại docs/diagrams/01_ERD_Full_Web_Management_28_Tables.drawio để giảng viên và sinh viên có thể mở kiểm tra trực tiếp từng bảng và liên kết.", citations=[9, 10])
-    add_figure(doc, "fig_03_full_erd_28_tables_structure.png",
-               "Hình 2.5: Sơ đồ Thực thể – Liên kết (ERD) Toàn bộ 28 Bảng Cơ sở dữ liệu (Chuẩn 3NF)",
-               "Khớp 100% với file gốc Draw.io 01_ERD_Full_Web_Management_28_Tables.drawio", "fig_erd28", width_inches=5.55, cite_ref=10, page_break_before=True)
+    add_h4(doc, "2.2.3.3. Xây dựng sơ đồ thực thể – liên kết (ERD Mức Quan niệm — 28 Thực thể)", "sec_2_2_3_3")
+    add_para(doc, "Hình 2.5 trình bày Sơ đồ Thực thể – Liên kết ở mức quan niệm (Conceptual ERD) bao quát toàn bộ 28 kiểu thực thể được phân nhóm đồng bộ theo 5 phân hệ tại Bảng 2.8, chỉ rõ khóa định danh, các thuộc tính nghiệp vụ cốt lõi, hai thực thể kết hợp phân rã quan hệ N–N (RolePermissions và ServiceOrderParts) cùng bản số liên kết (1–N). Sau bước chuyển đổi sang mô hình quan hệ và chứng minh chuẩn hóa 3NF tại Mục 2.4.1–2.4.2, sơ đồ này được cụ thể hóa thành Lược đồ Cơ sở dữ liệu Vật lý đầy đủ kiểu dữ liệu SQL và chuẩn Crow's Foot tại Mục 2.4.3 (Hình 2.12, trình bày khổ ngang A4) và lưu đồng bộ trong file gốc Draw.io tại docs/diagrams/01_ERD_Full_Web_Management_28_Tables.drawio.", citations=[9, 10])
+    add_figure(doc, "fig_erd_conceptual_28.png",
+               "Hình 2.5: Sơ đồ Thực thể – Liên kết (ERD Mức Quan niệm) Toàn bộ 28 Thực thể Hệ thống",
+               "Tác giả thiết kế mức quan niệm theo Học liệu Cơ sở Dữ liệu ĐH Bách Khoa Hà Nội", "fig_erd28_concept", width_inches=6.05, cite_ref=10, page_break_before=True)
 
 
 def build_ch2_3(doc, part: str = "full"):
@@ -181,11 +181,14 @@ def build_ch2_3(doc, part: str = "full"):
         ["8", "CEO / Super Admin & Bộ máy Auto-Priority", "Chính / Hệ thống", "Toàn quyền 18/18 phân hệ (Xem & Sửa), quản lý tài khoản nhân sự, chỉnh Ma trận RBAC 18×6, giám sát Audit Logs; Bộ máy tự động chấm điểm SLA."],
     ], "Bảng 2.10: Danh mục 8 Tác nhân (Actors) tương tác với hệ thống", "tbl_actors", [0.4, 1.45, 0.75, 3.7])
 
-    add_h4(doc, "2.3.1.2. Xác định các ca sử dụng & 2.3.1.3. Biểu đồ Use Case tổng quát", "sec_2_3_1_2")
-    add_para(doc, "Biểu đồ Use Case tổng quát (Hình 2.6) gom toàn bộ các chức năng nghiệp vụ của Showroom ô tô điện và xăng thành 8 nhóm ca sử dụng trọng tâm (UC01 → UC08) tương tác với 8 tác nhân theo chuẩn UML [8, 14].", citations=[8, 14])
+    add_h4(doc, "2.3.1.2. Xác định các ca sử dụng", "sec_2_3_1_2")
+    add_para(doc, "Từ yêu cầu chức năng tại Mục 2.1.6 và danh sách 8 tác nhân tại Bảng 2.10, hệ thống xác định 8 cụm ca sử dụng tổng quát (UC01 → UC08) và phân rã thành 12 ca sử dụng trọng tâm thuộc 3 phân hệ: Phân hệ A — Showroom & Giao dịch Khách hàng (UC-A1: Tra cứu 8 xe & TCO 5 năm; UC-A2: So sánh 3 xe & Trả góp; UC-A3: Cấu hình & Báo giá A4; UC-A4: Đặt cọc khóa VIN; UC-A5: Đặt lịch lái thử QR Pass; UC-A6: Thu cũ Trade-In & Đặt lịch Xưởng 5S), Phân hệ B — Auto-Priority & AI Hỗ trợ (UC-B1: Chấm điểm SLA & Auto-Dispatch; UC-B2: Phê duyệt & Thực thi Chỉ thị AI), và Phân hệ C — Quản trị Kho VIN, Hợp đồng, Xưởng 5S & RBAC (UC-C1: Quản lý Kho VIN ẩn giá vốn; UC-C2: Hợp đồng A4 & Hoa hồng; UC-C3: Xưởng 5S, Pin SoH & Trạm sạc; UC-C4: Quản trị Nhân sự & Ma trận RBAC 18×6).", citations=[8, 14])
+
+    add_h4(doc, "2.3.1.3. Biểu đồ Use Case tổng quát", "sec_2_3_1_3")
+    add_para(doc, "Biểu đồ Use Case tổng quát (Hình 2.6) trình bày trực quan ranh giới Hệ thống Quản lý Showroom Ô tô Điện và Xăng cùng sự tương tác giữa 8 tác nhân (biểu tượng hình người) với 8 cụm ca sử dụng tổng quát (biểu tượng hình bầu dục) theo đúng chuẩn OMG UML [8, 14].", citations=[8, 14])
     add_figure(doc, "fig_02_usecase_and_dfd.png",
                "Hình 2.6: Biểu đồ Ca sử dụng Tổng quát (Use Case Diagram — 8 Tác nhân và 8 Cụm UC)",
-               "Tác giả thiết kế theo Giáo trình PTIT & Tài liệu UML Viblo Việt Nam", "fig_uc_gen", width_inches=6.3, cite_ref=14)
+               "Tác giả thiết kế theo Giáo trình PTIT & Tài liệu UML Viblo Việt Nam", "fig_uc_gen", width_inches=6.15, cite_ref=14)
 
     add_h4(doc, "2.3.1.4. Biểu đồ Use Case chi tiết", "sec_2_3_1_4")
     add_para(doc, "Hình 2.7 phân rã chi tiết 3 phân hệ lớn (A: Showroom & Khách hàng, B: Auto-Priority & AI Hỗ trợ Quản trị, C: DMS, Xưởng 5S & RBAC 18×6), chỉ rõ các quan hệ bắt buộc <<include>> và mở rộng tùy chọn <<extend>>.")
@@ -231,18 +234,27 @@ def build_ch2_3(doc, part: str = "full"):
                "Tác giả thiết kế theo Giáo trình PTTKHTTT PTIT & Tài liệu UML", "fig_seq", width_inches=6.3, cite_ref=14)
 
     add_h3(doc, "2.3.4. Biểu đồ lớp (Class Diagram)", "sec_2_3_4")
-    add_h4(doc, "2.3.4.1–2.3.4.3. Xác định các lớp, thuộc tính, phương thức và mối quan hệ", "sec_2_3_4_1")
-    add_para(doc, "Mô hình hướng đối tượng của hệ thống được tổ chức thành 3 nhóm lớp rõ ràng theo kiến trúc phân tầng [8, 14]: (1) Nhóm lớp Thực thể (Entity Classes) tương ứng 28 thực thể dữ liệu; (2) Nhóm lớp Dịch vụ Nghiệp vụ (Business Services: xử lý Auto-Ưu tiên SLA, AI tư vấn/quản trị, xác thực & phân quyền); (3) Nhóm lớp Truy xuất Dữ liệu (Data Access) quản lý kết nối tới cơ sở dữ liệu 28 bảng. Bảng 2.13 tóm lược các lớp nòng cốt và Hình 2.11 trình bày Biểu đồ Lớp hoàn chỉnh.", citations=[8, 14])
-    add_table(doc, ["Tên Lớp (Class)", "Nhóm lớp", "Thuộc tính trọng tâm", "Phương thức nghiệp vụ chính"], [
-        ["VehicleModel & VehicleInventoryItem", "Lớp Thực thể", "ModelId, FuelType, BasePrice, VinNumber, CostPrice, SellingPrice, Status, BatterySoHPercent", "GetAvailableVins(), CalcTco5Years(), ReserveVin(), IsFifoPreferred()"],
-        ["VehicleOrder & Customer", "Lớp Thực thể", "OrderCode, TotalOnRoadPrice, DepositAmount, RowVersion, VipTier, LoyaltyPoints", "CalcOnRoadPrice(), CalcMonthlyLoan(), CalcCommission(), UpgradeVipTier()"],
-        ["Employee, Role & RolePermission", "Lớp Bảo mật RBAC", "EmployeeCode, Email, PasswordHash, RoleId, FeatureId, CanView, CanEdit", "HasPermission(code, requireEdit), CalcMonthlyPayroll(), CheckInOut()"],
-        ["AutonomousOpsService", "Lớp Nghiệp vụ", "AutomationRules, PriorityWorkQueue, AiManagementInsights", "ComputePriorityProfile(), SelectOptimalAssignee(), RunOptimization(), ExecuteAiDirective(), CheckStaffPermission()"],
-        ["AiAdvisorService", "Lớp AI Hỗ trợ", "KnowledgeBase, AiConversations, SystemSettings", "AdviseCustomer(), AdviseExecutive(), SummarizeMetrics()"],
-        ["ShowroomDataContext", "Lớp Dữ liệu", "28 tập thực thể quan hệ (AutoVerseDB)", "SaveChanges(), BeginTransaction(), NotifyStateChanged()"],
-    ], "Bảng 2.13: Đặc tả các Lớp thực thể và Lớp xử lý nghiệp vụ cốt lõi", "tbl_classes", [1.45, 0.95, 1.9, 2.0])
+    add_h4(doc, "2.3.4.1. Xác định các lớp", "sec_2_3_4_1")
+    add_para(doc, "Dựa trên danh sách 28 thực thể tại Mục 2.2.3 và 12 ca sử dụng trọng tâm tại Mục 2.3.1, mô hình hướng đối tượng của hệ thống được tổ chức thành 3 nhóm lớp tách biệt theo nguyên tắc kiến trúc phân tầng và chuẩn hóa 3NF [8, 14]: (1) Nhóm Lớp Thực thể (Entity Classes) đại diện cho dữ liệu nghiệp vụ lõi, trong đó tách riêng lớp Role & Permission độc lập với lớp Employee để khử phụ thuộc bắc cầu về lương cơ bản và % hoa hồng (VehicleModel, VehicleInventory, VehicleOrder, Customer, Role & Permission, Employee, ServiceAppointment...); (2) Nhóm Lớp Dịch vụ Nghiệp vụ (Business Service Classes: AutonomousOpsService xử lý Auto-Priority SLA/RBAC và AiAdvisorService xử lý AI tư vấn/quản trị); (3) Nhóm Lớp Truy xuất Dữ liệu (Data Access Layer: ShowroomDataContext quản lý 28 tập thực thể, giao dịch ACID, 2 Views và 1 Stored Procedure).", citations=[8, 14])
+
+    add_h4(doc, "2.3.4.2. Xác định thuộc tính và phương thức của các lớp", "sec_2_3_4_2")
+    add_para(doc, "Bảng 2.13 đặc tả chi tiết nhóm thuộc tính riêng tư (- private) và các phương thức xử lý công khai (+ public) của các lớp cốt lõi trong hệ thống.")
+    add_table(doc, ["Tên Lớp (Class)", "Nhóm lớp", "Thuộc tính trọng tâm (- private)", "Phương thức nghiệp vụ chính (+ public)"], [
+        ["VehicleModel", "Lớp Thực thể", "ModelId, ModelCode, Name, FuelType, BasePrice, BatteryKwh, RangeKm", "GetAvailableVins(), CalcTco5Years(km), GetFifoPreferredVin()"],
+        ["VehicleInventory", "Lớp Thực thể", "InventoryId, VinNumber (UQ), CostPrice, SellingPrice, BatterySoHPercent, Status, ArrivedDate", "ReserveVin(), MarkSold(), IsLowBatterySoH()"],
+        ["VehicleOrder & Customer", "Lớp Thực thể", "OrderCode, TotalOnRoadPrice, DepositAmount, RowVersion, CustomerCode, VipTier, LoyaltyPoints", "CalcOnRoadPrice(), CalcMonthlyLoan(), ValidateConcurrency(), UpgradeVipTier()"],
+        ["Role & Permission", "Lớp Thực thể 3NF", "RoleId, Code, BaseMonthlySalary, CommissionRatePercent, Permissions (CanView/CanEdit)", "CanView(featureCode), CanEdit(featureCode)"],
+        ["Employee", "Lớp Thực thể 3NF", "EmployeeId, EmployeeCode, Email, ShowroomId, DepartmentId, RoleId (FK), IsActive", "CalcMonthlyPayroll(), CheckInOut(), GetActiveSlaLoad()"],
+        ["AutonomousOpsService", "Lớp Dịch vụ", "db (ShowroomDataContext), Rules (AutomationRules), Queue (PriorityWorkQueue)", "ComputePriorityScore(), SelectLeastLoadedStaff(), ExecuteAiDirective(), VerifyPermission()"],
+        ["AiAdvisorService", "Lớp Dịch vụ AI", "db (ShowroomDataContext), Settings (SystemSettings), Chats (AiConversations)", "AdviseCustomer(), GenerateOpsInsights(), LogConversation()"],
+        ["ServiceAppointment & DataContext", "Thực thể / Dữ liệu", "ServiceId, PlateOrVin, BatteryHealthSoH, Parts; 28 tập thực thể chuẩn 3NF", "AddPartSnapshot(), Complete5SOrder(), SaveChangesTransaction(), ExecUpgradeCustomerVipTier()"],
+    ], "Bảng 2.13: Đặc tả các Lớp thực thể và Lớp xử lý nghiệp vụ cốt lõi", "tbl_classes", [1.35, 0.92, 1.98, 1.95])
+
+    add_h4(doc, "2.3.4.3. Xác định mối quan hệ giữa các lớp", "sec_2_3_4_3")
+    add_para(doc, "Các lớp cốt lõi liên kết với nhau theo 3 loại quan hệ chuẩn OMG UML [14]: (1) Quan hệ Kết hợp (Association kèm bản số): VehicleModel (1) — (0..*) VehicleInventory (1 dòng xe có nhiều chiếc theo số VIN), VehicleInventory (1) — (0..1) VehicleOrder (mỗi số khung VIN gắn tối đa 1 hợp đồng hợp lệ chống đặt trùng), Customer (1) — (0..*) VehicleOrder và Customer (1) — (0..*) ServiceAppointment, Role (1) — (0..*) Employee và Employee (1) — (0..*) VehicleOrder; (2) Quan hệ Hợp thành (Composition): Role chứa tập hợp quyền RolePermissions và ServiceAppointment chứa chi tiết vật tư ServiceOrderParts; (3) Quan hệ Phụ thuộc (Dependency — mũi tên nét đứt): các lớp Dịch vụ nghiệp vụ (AutonomousOpsService, AiAdvisorService) và Thực thể phụ thuộc vào lớp ShowroomDataContext để thực thi giao dịch ACID xuống 28 bảng CSDL.", citations=[14])
 
     add_h4(doc, "2.3.4.4. Xây dựng biểu đồ lớp (Class Diagram)", "sec_2_3_4_4")
+    add_para(doc, "Hình 2.11 tổng hợp toàn bộ cấu trúc tĩnh của các lớp, thuộc tính, phương thức và mối quan hệ có gắn bản số (1, 0..1, 0..*) của Hệ thống Quản lý Showroom Ô tô Điện và Xăng.")
     add_figure(doc, "fig_class_diagram.png",
                "Hình 2.11: Biểu đồ Lớp Chi tiết (UML Class Diagram) của Hệ thống Quản lý Showroom",
-               "Tác giả thiết kế theo Giáo trình PTTKHTTT PTIT & Tài liệu UML", "fig_class", width_inches=6.35, cite_ref=14)
+               "Tác giả thiết kế theo Giáo trình PTTKHTTT PTIT & Tài liệu UML", "fig_class", width_inches=6.15, cite_ref=14)
