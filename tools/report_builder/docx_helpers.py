@@ -97,6 +97,8 @@ def enable_update_fields_on_open(doc):
     cs.set(qn("w:uri"), "http://schemas.microsoft.com/office/word")
     cs.set(qn("w:val"), "15")
     compat.append(cs)
+    if compat.find(qn("w:doNotExpandShiftReturn")) is None:
+        compat.append(OxmlElement("w:doNotExpandShiftReturn"))
 
 def add_bookmark(paragraph, bm_name: str):
     """Insert valid OOXML bookmarkStart strictly AFTER w:pPr so Word/WPS jumps reliably."""
@@ -611,17 +613,18 @@ def add_h4(doc, text, bm_name=None):
     return p
 
 def _soft_wrap_long_tokens(text: str) -> str:
-    """Insert invisible zero-width break opportunities (\u200b) inside long code/path tokens
-    (>= 18 chars) so JUSTIFY paragraphs NEVER stretch huge white gaps between Vietnamese words."""
+    """Insert invisible zero-width break opportunities (\u200b) inside long technical, legal,
+    or compound tokens (>= 10 chars) so JUSTIFY paragraphs NEVER stretch huge white gaps
+    between Vietnamese words, and narrow table cells wrap cleanly (never leaving a dangling '(')."""
     def _repl(m):
         tok = m.group(0)
-        if len(tok) < 18:
+        if len(tok) < 10:
             return tok
-        # Allow clean breaks after /, _, (, and camelCase boundaries inside long identifiers
-        tok = re.sub(r"([/_(])", lambda m: m.group(1) + "\u200b", tok)
-        tok = re.sub(r"([a-z])([A-Z])", lambda m: m.group(1) + "\u200b" + m.group(2), tok)
+        # Break cleanly after /, _, - and at camelCase / PascalCase boundaries (NEVER right after '('!)
+        tok = re.sub(r"([/_\-])", lambda mm: mm.group(1) + "\u200b", tok)
+        tok = re.sub(r"([a-z0-9])([A-Z])", lambda mm: mm.group(1) + "\u200b" + mm.group(2), tok)
         return tok
-    return re.sub(r"\S{18,}", _repl, text)
+    return re.sub(r"\S{10,}", _repl, text)
 
 
 def add_para(doc, text, bold_prefix=None, bullet=False, citations=None, first_line_indent=True):
@@ -635,7 +638,7 @@ def add_para(doc, text, bold_prefix=None, bullet=False, citations=None, first_li
     if first_line_indent:
         p.paragraph_format.first_line_indent = Cm(1.0)
     if bold_prefix:
-        rb = p.add_run(bold_prefix)
+        rb = p.add_run(_soft_wrap_long_tokens(bold_prefix))
         rb.bold = True
         rb.font.name = "Times New Roman"
         rb.font.size = Pt(13)
@@ -651,7 +654,7 @@ def add_para(doc, text, bold_prefix=None, bullet=False, citations=None, first_li
             add_internal_link(p, f"[{cid}]", f"ref_{cid:02d}", bold=True, color="0369A1", size=11.5, underline=False)
     return p
 
-def style_academic_table(table, col_widths=None, header_bg="1E3A8A", compact=False):
+def style_academic_table(table, col_widths=None, header_bg="1E3A8A", compact=False, ultra_compact=False):
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     borders = parse_xml(
         f'<w:tblBorders {nsdecls("w")}>'
@@ -667,16 +670,16 @@ def style_academic_table(table, col_widths=None, header_bg="1E3A8A", compact=Fal
     num_rows = len(table.rows)
     # Keep ALL tables (up to 26 rows -> 44/44 tables = 100%, including 24-col Data Dictionary tables!) intact on 1 single page!
     keep_whole_table = (num_rows <= 26)
-    is_ultra_compact = (num_rows >= 17)
+    is_ultra_compact = ultra_compact or (num_rows >= 17)
     is_compact = compact or (num_rows >= 11)
-    hdr_sz = 9.5 if is_ultra_compact else (10.5 if is_compact else 11.0)
-    body_sz = 8.8 if is_ultra_compact else (9.5 if is_compact else 10.5)
-    pad_v = 1.2 if is_ultra_compact else (2.0 if is_compact else 3.0)
-    ls_val = 1.03 if is_ultra_compact else (1.08 if is_compact else 1.15)
+    hdr_sz = 9.2 if is_ultra_compact else (10.5 if is_compact else 11.0)
+    body_sz = 8.2 if ultra_compact else (8.5 if is_ultra_compact else (9.5 if is_compact else 10.5))
+    pad_v = 0.8 if ultra_compact else (1.0 if is_ultra_compact else (2.0 if is_compact else 3.0))
+    ls_val = 1.01 if ultra_compact else (1.02 if is_ultra_compact else (1.08 if is_compact else 1.15))
 
     # Explicit clean cell padding (tblCellMar) on ALL 44 tables so text never touches borders
-    cm_v = 20 if is_ultra_compact else (35 if is_compact else 50)
-    cm_h = 65 if is_ultra_compact else (70 if is_compact else 85)
+    cm_v = 14 if is_ultra_compact else (35 if is_compact else 50)
+    cm_h = 55 if ultra_compact else (62 if is_ultra_compact else (70 if is_compact else 85))
     cell_mar = parse_xml(
         f'<w:tblCellMar {nsdecls("w")}>'
         f'<w:top w:w="{cm_v}" w:type="dxa"/>'
@@ -734,7 +737,7 @@ def style_academic_table(table, col_widths=None, header_bg="1E3A8A", compact=Fal
                         r.font.name = "Times New Roman"
                         r.font.size = Pt(body_sz)
 
-def add_table(doc, headers, rows, caption, bm_name, col_widths=None, compact=False, page_break_before=False):
+def add_table(doc, headers, rows, caption, bm_name, col_widths=None, compact=False, page_break_before=False, ultra_compact=False):
     """Add academic table with per-chapter automatic Word SEQ numbering:
     Bảng {ch}.{ SEQ BangCh{ch} \\* ARABIC }: ..."""
     ch = _cur_chapter
@@ -764,8 +767,8 @@ def add_table(doc, headers, rows, caption, bm_name, col_widths=None, compact=Fal
         tbl.rows[0].cells[i].text = h
     for r_i, row_data in enumerate(rows, start=1):
         for c_i, val in enumerate(row_data):
-            tbl.rows[r_i].cells[c_i].text = str(val)
-    style_academic_table(tbl, col_widths=col_widths, compact=compact)
+            tbl.rows[r_i].cells[c_i].text = _soft_wrap_long_tokens(str(val))
+    style_academic_table(tbl, col_widths=col_widths, compact=compact, ultra_compact=ultra_compact)
     sp = doc.add_paragraph()
     sp.paragraph_format.space_after = Pt(4)
 
