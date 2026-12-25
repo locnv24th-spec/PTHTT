@@ -16,14 +16,22 @@ IMG_DIR = Path(r"C:\Users\Admin\.gemini\antigravity\scratch\autoverse-enterprise
 BACKUP_IMG_DIR = Path(r"C:\Users\Admin\.gemini\antigravity\brain\3d07d984-d138-4128-ae3e-445b11e8600f\scratch\report_staging\images")
 
 _bm_counter = 100
-_fig_seq = 0
-_tbl_seq = 0
+_cur_chapter = 1
+_fig_ch_seq = {1: 0, 2: 0}
+_tbl_ch_seq = {1: 0, 2: 0}
 
 def reset_bookmarks():
-    global _bm_counter, _fig_seq, _tbl_seq
+    global _bm_counter, _cur_chapter, _fig_ch_seq, _tbl_ch_seq
     _bm_counter = 100
-    _fig_seq = 0
-    _tbl_seq = 0
+    _cur_chapter = 1
+    _fig_ch_seq = {1: 0, 2: 0}
+    _tbl_ch_seq = {1: 0, 2: 0}
+
+def set_chapter(ch: int):
+    global _cur_chapter
+    _cur_chapter = ch
+    _fig_ch_seq.setdefault(ch, 0)
+    _tbl_ch_seq.setdefault(ch, 0)
 
 def _to_roman(n: int) -> str:
     vals = [(1000, "m"), (900, "cm"), (500, "d"), (400, "cd"),
@@ -108,22 +116,32 @@ def add_bookmark(paragraph, bm_name: str):
     p.insert(insert_idx, s)
     p.append(e)
 
-def add_toc_entry(doc, text: str, bm_name: str, level: int = 0, page_num: str = ""):
-    """Academic TOC/LOF/LOT entry with clickable title + clean dot leader + PAGEREF page number."""
+def add_toc_entry(doc, text: str, bm_name: str, level: int = 0, page_num: str = "", is_list: bool = False):
+    """Publication-grade TOC/LOF/LOT entry with wide right gutter (1.30cm) so wrapped lines
+    NEVER collide with page numbers or drop lone dot-leaders onto extra lines."""
     p = doc.add_paragraph()
-    p.paragraph_format.left_indent = Cm(0.55 * level)
-    p.paragraph_format.right_indent = Cm(0.2)
-    p.paragraph_format.space_before = Pt(2.5 if level == 0 else 1)
-    p.paragraph_format.space_after = Pt(1.5)
-    p.paragraph_format.line_spacing = 1.2
+    if is_list:
+        # Hanging indent for Danh muc Hinh anh / Danh muc Bang bieu so 2nd line aligns cleanly
+        p.paragraph_format.left_indent = Cm(1.95)
+        p.paragraph_format.first_line_indent = Cm(-1.95)
+        p.paragraph_format.right_indent = Cm(1.30)
+        p.paragraph_format.space_before = Pt(2.0)
+        p.paragraph_format.space_after = Pt(3.5)
+        p.paragraph_format.line_spacing = 1.25
+    else:
+        p.paragraph_format.left_indent = Cm(0.0 if level == 0 else (0.55 if level == 1 else 1.15))
+        p.paragraph_format.right_indent = Cm(1.30)
+        p.paragraph_format.space_before = Pt(7.0 if level == 0 else (4.0 if level == 1 else 1.5))
+        p.paragraph_format.space_after = Pt(3.0 if level == 0 else (2.5 if level == 1 else 2.0))
+        p.paragraph_format.line_spacing = 1.28
 
-    # Right-aligned tab stop at 15.8 cm (A4 21cm - 3cm left - 2cm right = 16.0cm printable width)
+    # Right-aligned tab stop at 15.9 cm (printable A4 width = 16.0 cm; wrapped text stops at 14.7 cm)
     pPr = p._p.get_or_add_pPr()
     tabs = OxmlElement("w:tabs")
     tab = OxmlElement("w:tab")
     tab.set(qn("w:val"), "right")
     tab.set(qn("w:leader"), "dot")
-    tab.set(qn("w:pos"), str(int(15.8 * 567)))
+    tab.set(qn("w:pos"), str(int(15.9 * 567)))
     tabs.append(tab)
     pPr.append(tabs)
 
@@ -156,21 +174,38 @@ def add_toc_entry(doc, text: str, bm_name: str, level: int = 0, page_num: str = 
         rPr.append(szCs)
         return rPr
 
-    is_bold = (level == 0)
-    sz_pt = 12 if level == 0 else (11.5 if level == 1 else 11)
-    col = "000000" if level == 0 else "1E3A8A"
+    is_bold = (level == 0) if not is_list else False
+    sz_pt = 11.5 if is_list else (12.5 if level == 0 else (12.0 if level == 1 else 11.5))
+    col = "1E293B" if is_list else ("000000" if level == 0 else ("1E3A8A" if level == 1 else "1E293B"))
+    if not is_list and level == 1:
+        is_bold = True
 
-    # Full untruncated title (never abbreviate with ...)
-    display_text = text
+    # Run(s) inside w:hyperlink (NO nested fldChar inside hyperlink!)
+    if is_list and ":" in text:
+        prefix, rest = text.split(":", 1)
+        r_pre = OxmlElement("w:r")
+        r_pre.append(_make_rPr(is_bold=True, sz_pt=sz_pt, col="1E3A8A", underline=False))
+        t_pre = OxmlElement("w:t")
+        t_pre.set(qn("xml:space"), "preserve")
+        t_pre.text = prefix + ":"
+        r_pre.append(t_pre)
+        hl.append(r_pre)
 
-    # Run 1 (ONLY run inside w:hyperlink — NO nested fldChar inside hyperlink!)
-    r1 = OxmlElement("w:r")
-    r1.append(_make_rPr(is_bold=is_bold, sz_pt=sz_pt, col=col, underline=False))
-    t1 = OxmlElement("w:t")
-    t1.set(qn("xml:space"), "preserve")
-    t1.text = display_text
-    r1.append(t1)
-    hl.append(r1)
+        r1 = OxmlElement("w:r")
+        r1.append(_make_rPr(is_bold=False, sz_pt=sz_pt, col=col, underline=False))
+        t1 = OxmlElement("w:t")
+        t1.set(qn("xml:space"), "preserve")
+        t1.text = rest
+        r1.append(t1)
+        hl.append(r1)
+    else:
+        r1 = OxmlElement("w:r")
+        r1.append(_make_rPr(is_bold=is_bold, sz_pt=sz_pt, col=col, underline=False))
+        t1 = OxmlElement("w:t")
+        t1.set(qn("xml:space"), "preserve")
+        t1.text = text
+        r1.append(t1)
+        hl.append(r1)
     p._p.append(hl)
 
     # Sibling Run 2: tab (dot leader) OUTSIDE hyperlink
@@ -233,20 +268,24 @@ def populate_estimated_pagerefs(doc):
             return _to_roman(p_num)
         return str(p_num)
 
-    for child in body:
+    # Walk elements with lookahead so whole keep-together tables + their captions
+    # accurately move to the next page when remaining height is insufficient!
+    elems = list(body)
+    idx_el = 0
+    while idx_el < len(elems):
+        child = elems[idx_el]
         tag = child.tag
         if tag == W + "p":
-            # Check section break inside pPr -> starts new section & resets page numbering
             pPr = child.find(W + "pPr")
             has_sect_break = pPr is not None and pPr.find(W + "sectPr") is not None
-            has_page_break = any(
-                br.get(W + "type") == "page" for br in child.iter(W + "br")
+            has_page_break = (
+                any(br.get(W + "type") == "page" for br in child.iter(W + "br"))
+                or (pPr is not None and pPr.find(W + "pageBreakBefore") is not None)
             )
-            if has_page_break:
+            if has_page_break and cur_y > 10.0:
                 cur_page += 1
                 cur_y = 0.0
 
-            # Estimate height of this paragraph
             txt = "".join(t.text or "" for t in child.iter(W + "t"))
             img_h = 0.0
             for ext in child.iter(WP + "extent"):
@@ -269,10 +308,30 @@ def populate_estimated_pagerefs(doc):
                     lines = max(1, (len(txt) + 74) // 75)
                     h_pt = lines * 18.5 + 13.0
                 else:
-                    lines = max(1, (len(txt) + 84) // 85)
-                    h_pt = lines * 19.5 + 6.0
+                    lines = max(1, (len(txt) + 80) // 81)
+                    h_pt = lines * 20.5 + 7.5
 
-            if cur_y + h_pt > PAGE_H_PT and cur_y > 40.0:
+            # Lookahead: if this paragraph has keepNext and is immediately followed by a
+            # whole-page table (all 44 tables keep intact on 1 page!), check combined height!
+            combined_h = h_pt
+            if pPr is not None and pPr.find(W + "keepNext") is not None and idx_el + 1 < len(elems):
+                nxt = elems[idx_el + 1]
+                if nxt.tag == W + "tbl":
+                    t_rows = nxt.findall(W + "tr")
+                    if len(t_rows) <= 16:
+                        tbl_h = 10.0
+                        for tr in t_rows:
+                            ml = 1
+                            for tc in tr.findall(W + "tc"):
+                                tcW = tc.find(W + "tcPr/" + W + "tcW")
+                                w_in = int(tcW.get(W + "w")) / 1440.0 if (tcW is not None and tcW.get(W + "w", "").isdigit()) else 1.5
+                                cpl = max(8, int(w_in * 14.0))
+                                ct = "".join(t.text or "" for t in tc.iter(W + "t"))
+                                ml = max(ml, max(1, (len(ct) + cpl - 1) // cpl))
+                            tbl_h += ml * 13.5 + 6.5
+                        combined_h = h_pt + tbl_h
+
+            if cur_y + combined_h > PAGE_H_PT and cur_y > 40.0:
                 cur_page += 1
                 cur_y = 0.0
 
@@ -290,17 +349,30 @@ def populate_estimated_pagerefs(doc):
 
         elif tag == W + "tbl":
             rows = child.findall(W + "tr")
+            row_heights = []
             for tr in rows:
                 max_lines = 1
                 for tc in tr.findall(W + "tc"):
+                    tcW = tc.find(W + "tcPr/" + W + "tcW")
+                    w_in = int(tcW.get(W + "w")) / 1440.0 if (tcW is not None and tcW.get(W + "w", "").isdigit()) else 1.5
+                    cpl = max(8, int(w_in * 14.0))
                     cell_txt = "".join(t.text or "" for t in tc.iter(W + "t"))
-                    max_lines = max(max_lines, max(1, (len(cell_txt) + 34) // 35))
-                row_h = max_lines * 14.5 + 8.0
-                if cur_y + row_h > PAGE_H_PT and cur_y > 40.0:
-                    cur_page += 1
-                    cur_y = 0.0
-                cur_y += row_h
-            cur_y += 10.0
+                    max_lines = max(max_lines, max(1, (len(cell_txt) + cpl - 1) // cpl))
+                row_heights.append(max_lines * 13.5 + 6.5)
+
+            total_tbl_h = sum(row_heights) + 10.0
+            if len(rows) <= 16 and cur_y + total_tbl_h > PAGE_H_PT and cur_y > 40.0:
+                cur_page += 1
+                cur_y = 0.0
+                cur_y += total_tbl_h
+            else:
+                for rh in row_heights:
+                    if cur_y + rh > PAGE_H_PT and cur_y > 40.0:
+                        cur_page += 1
+                        cur_y = 0.0
+                    cur_y += rh
+                cur_y += 10.0
+        idx_el += 1
 
     # Patch every PAGEREF cached display value with the computed page number
     patched = 0
@@ -442,13 +514,8 @@ def configure_header_footer(section, num_fmt: str = "decimal", start_at: int = 1
     rf._r.append(f1); rf._r.append(ins); rf._r.append(fs); rf._r.append(f2)
 
 def add_word_toc_field(doc):
-    p = doc.add_paragraph()
-    p.paragraph_format.space_after = Pt(6)
-    r = p.add_run("(Mẹo sử dụng: Giữ phím Ctrl + Click chuột trái vào bất kỳ dòng nào trong Mục lục để nhảy trực tiếp tới nội dung.)")
-    r.italic = True
-    r.font.name = "Times New Roman"
-    r.font.size = Pt(10.5)
-    r.font.color.rgb = RGBColor(0x47, 0x55, 0x69)
+    # Clean formal thesis TOC without informal hint banners
+    pass
 
 def add_h1(doc, text, bm_name):
     p = doc.add_heading(text, level=1)
@@ -456,6 +523,7 @@ def add_h1(doc, text, bm_name):
     p.paragraph_format.space_before = Pt(14)
     p.paragraph_format.space_after = Pt(10)
     p.paragraph_format.line_spacing = 1.35
+    p.paragraph_format.keep_with_next = True
     add_bookmark(p, bm_name)
     for r in p.runs:
         r.font.name = "Times New Roman"
@@ -469,6 +537,7 @@ def add_h2(doc, text, bm_name):
     p.paragraph_format.space_before = Pt(12)
     p.paragraph_format.space_after = Pt(6)
     p.paragraph_format.line_spacing = 1.35
+    p.paragraph_format.keep_with_next = True
     add_bookmark(p, bm_name)
     for r in p.runs:
         r.font.name = "Times New Roman"
@@ -482,6 +551,7 @@ def add_h3(doc, text, bm_name):
     p.paragraph_format.space_before = Pt(9)
     p.paragraph_format.space_after = Pt(4)
     p.paragraph_format.line_spacing = 1.3
+    p.paragraph_format.keep_with_next = True
     add_bookmark(p, bm_name)
     for r in p.runs:
         r.font.name = "Times New Roman"
@@ -492,8 +562,9 @@ def add_h3(doc, text, bm_name):
 
 def add_h4(doc, text, bm_name=None):
     p = doc.add_heading(text, level=4)
-    p.paragraph_format.space_before = Pt(7)
+    p.paragraph_format.space_before = Pt(8)
     p.paragraph_format.space_after = Pt(3)
+    p.paragraph_format.keep_with_next = True
     if bm_name:
         add_bookmark(p, bm_name)
     for r in p.runs:
@@ -505,14 +576,14 @@ def add_h4(doc, text, bm_name=None):
     return p
 
 def add_para(doc, text, bold_prefix=None, bullet=False, citations=None, first_line_indent=True):
-    """Academic body paragraph (Times New Roman 13pt, pure black, 1.5 line spacing) with clickable [n] citations."""
-    p = doc.add_paragraph(style="List Bullet" if bullet else None)
+    """Academic body paragraph (Times New Roman 13pt, pure black, 1.5 line spacing) with clickable [n] citations.
+    No bullet dots (List Bullet) at paragraph starts per user requirement; uses clean justified academic paragraphs."""
+    p = doc.add_paragraph()
     p.paragraph_format.line_spacing = 1.5
     p.paragraph_format.space_after = Pt(6)
-    if not bullet:
-        p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-        if first_line_indent:
-            p.paragraph_format.first_line_indent = Cm(1.0)
+    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    if first_line_indent:
+        p.paragraph_format.first_line_indent = Cm(1.0)
     if bold_prefix:
         rb = p.add_run(bold_prefix)
         rb.bold = True
@@ -530,7 +601,7 @@ def add_para(doc, text, bold_prefix=None, bullet=False, citations=None, first_li
             add_internal_link(p, f"[{cid}]", f"ref_{cid:02d}", bold=True, color="0369A1", size=11.5, underline=False)
     return p
 
-def style_academic_table(table, col_widths=None, header_bg="1E3A8A"):
+def style_academic_table(table, col_widths=None, header_bg="1E3A8A", compact=False):
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     borders = parse_xml(
         f'<w:tblBorders {nsdecls("w")}>'
@@ -543,7 +614,24 @@ def style_academic_table(table, col_widths=None, header_bg="1E3A8A"):
         '</w:tblBorders>'
     )
     table._tbl.tblPr.append(borders)
+    num_rows = len(table.rows)
+    # Keep ALL tables (up to 16 rows -> 44/44 tables = 100%) intact on 1 single page — ZERO tables cut across 2 pages!
+    keep_whole_table = (num_rows <= 16)
+    is_compact = compact or (num_rows >= 11)
+    hdr_sz = 10.5 if is_compact else 11.0
+    body_sz = 9.5 if is_compact else 10.5
+    pad_v = 2.0 if is_compact else 3.0
+    ls_val = 1.08 if is_compact else 1.15
+
     for r_idx, row in enumerate(table.rows):
+        trPr = row._tr.get_or_add_trPr()
+        # NEVER allow any single row to be cut in half across a page break
+        if trPr.find(qn("w:cantSplit")) is None:
+            trPr.append(OxmlElement("w:cantSplit"))
+        # Repeat table header row automatically as fallback safety
+        if r_idx == 0 and trPr.find(qn("w:tblHeader")) is None:
+            trPr.append(OxmlElement("w:tblHeader"))
+
         for c_idx, cell in enumerate(row.cells):
             cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
             if col_widths and c_idx < len(col_widths):
@@ -552,29 +640,35 @@ def style_academic_table(table, col_widths=None, header_bg="1E3A8A"):
             if r_idx == 0:
                 tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="{header_bg}"/>'))
                 for p in cell.paragraphs:
-                    p.paragraph_format.space_before = Pt(4)
-                    p.paragraph_format.space_after = Pt(4)
-                    p.paragraph_format.line_spacing = 1.15
+                    p.paragraph_format.space_before = Pt(pad_v + 1.0)
+                    p.paragraph_format.space_after = Pt(pad_v + 1.0)
+                    p.paragraph_format.line_spacing = ls_val
+                    p.paragraph_format.keep_with_next = True
                     for r in p.runs:
                         r.bold = True
                         r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
                         r.font.name = "Times New Roman"
-                        r.font.size = Pt(11)
+                        r.font.size = Pt(hdr_sz)
             else:
                 if r_idx % 2 == 0:
                     tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="F8FAFC"/>'))
                 for p in cell.paragraphs:
-                    p.paragraph_format.space_before = Pt(3)
-                    p.paragraph_format.space_after = Pt(3)
-                    p.paragraph_format.line_spacing = 1.15
+                    p.paragraph_format.space_before = Pt(pad_v)
+                    p.paragraph_format.space_after = Pt(pad_v)
+                    p.paragraph_format.line_spacing = ls_val
+                    # Push the entire table onto the next page if it doesn't fit in remaining space!
+                    if keep_whole_table and r_idx < num_rows - 1:
+                        p.paragraph_format.keep_with_next = True
                     for r in p.runs:
                         r.font.name = "Times New Roman"
-                        r.font.size = Pt(10.5)
+                        r.font.size = Pt(body_sz)
 
-def add_table(doc, headers, rows, caption, bm_name, col_widths=None):
-    """Add academic table with automatic Word SEQ numbering: Bảng { SEQ Bảng \\* ARABIC }: ..."""
-    global _tbl_seq
-    _tbl_seq += 1
+def add_table(doc, headers, rows, caption, bm_name, col_widths=None, compact=False, page_break_before=False):
+    """Add academic table with per-chapter automatic Word SEQ numbering:
+    Bảng {ch}.{ SEQ BangCh{ch} \\* ARABIC }: ..."""
+    ch = _cur_chapter
+    _tbl_ch_seq[ch] = _tbl_ch_seq.get(ch, 0) + 1
+    seq_val = _tbl_ch_seq[ch]
     clean_cap = re.sub(r"^Bảng\s+[\d\.]+\s*:\s*", "", caption.strip())
 
     p_cap = doc.add_paragraph()
@@ -582,12 +676,14 @@ def add_table(doc, headers, rows, caption, bm_name, col_widths=None):
     p_cap.paragraph_format.space_before = Pt(8)
     p_cap.paragraph_format.space_after = Pt(4)
     p_cap.paragraph_format.keep_with_next = True
+    if page_break_before:
+        p_cap.paragraph_format.page_break_before = True
     add_bookmark(p_cap, bm_name)
 
-    r_pre = p_cap.add_run("Bảng ")
+    r_pre = p_cap.add_run(f"Bảng {ch}.")
     r_pre.bold = True; r_pre.italic = True; r_pre.font.name = "Times New Roman"; r_pre.font.size = Pt(11.5)
     r_pre.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
-    _append_seq_field(p_cap, "Bảng", _tbl_seq, bold=True, italic=True, size=11.5, color="000000")
+    _append_seq_field(p_cap, f"BangCh{ch}", seq_val, bold=True, italic=True, size=11.5, color="000000")
     rc = p_cap.add_run(f": {clean_cap}")
     rc.bold = True; rc.italic = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(11.5)
     rc.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
@@ -598,21 +694,25 @@ def add_table(doc, headers, rows, caption, bm_name, col_widths=None):
     for r_i, row_data in enumerate(rows, start=1):
         for c_i, val in enumerate(row_data):
             tbl.rows[r_i].cells[c_i].text = str(val)
-    style_academic_table(tbl, col_widths=col_widths)
+    style_academic_table(tbl, col_widths=col_widths, compact=compact)
     sp = doc.add_paragraph()
     sp.paragraph_format.space_after = Pt(4)
 
-def add_figure(doc, filename, caption, source_text, bm_name, width_inches=6.2, cite_ref=None):
-    """Add academic figure with automatic Word SEQ numbering: Hình { SEQ Hình \\* ARABIC }: ..."""
-    global _fig_seq
-    _fig_seq += 1
+def add_figure(doc, filename, caption, source_text, bm_name, width_inches=6.2, cite_ref=None, page_break_before=False):
+    """Add academic figure with per-chapter automatic Word SEQ numbering:
+    Hình {ch}.{ SEQ HinhCh{ch} \\* ARABIC }: ..."""
+    ch = _cur_chapter
+    _fig_ch_seq[ch] = _fig_ch_seq.get(ch, 0) + 1
+    seq_val = _fig_ch_seq[ch]
     clean_cap = re.sub(r"^Hình\s+[\d\.]+\s*:\s*", "", caption.strip())
 
     p_img = doc.add_paragraph()
     p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_img.paragraph_format.space_before = Pt(8)
+    p_img.paragraph_format.space_before = Pt(6 if page_break_before else 8)
     p_img.paragraph_format.space_after = Pt(3)
     p_img.paragraph_format.keep_with_next = True
+    if page_break_before:
+        p_img.paragraph_format.page_break_before = True
     add_bookmark(p_img, bm_name)
     img_path = IMG_DIR / filename
     if not img_path.exists():
@@ -621,12 +721,13 @@ def add_figure(doc, filename, caption, source_text, bm_name, width_inches=6.2, c
 
     p_cap = doc.add_paragraph()
     p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_cap.paragraph_format.space_after = Pt(10)
+    p_cap.paragraph_format.space_after = Pt(8 if page_break_before else 10)
+    p_cap.paragraph_format.keep_together = True
 
-    r_pre = p_cap.add_run("Hình ")
+    r_pre = p_cap.add_run(f"Hình {ch}.")
     r_pre.bold = True; r_pre.font.name = "Times New Roman"; r_pre.font.size = Pt(11)
     r_pre.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
-    _append_seq_field(p_cap, "Hình", _fig_seq, bold=True, italic=False, size=11, color="000000")
+    _append_seq_field(p_cap, f"HinhCh{ch}", seq_val, bold=True, italic=False, size=11, color="000000")
     rc = p_cap.add_run(f": {clean_cap}\n")
     rc.bold = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(11)
     rc.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
