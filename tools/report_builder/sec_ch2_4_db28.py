@@ -98,7 +98,7 @@ ALL_28_TABLES = [
         ("6", "Status", "VARCHAR(25)", "CHECK(Display|InStock|TestDrive|Reserved|Sold)", "Trạng thái luân chuyển xe trong kho"),
         ("7", "OdometerKm / BatterySoHPercent / ArrivedDate", "INT / DECIMAL / DATE", "NOT NULL / NULL", "Số km đã chạy, sức khỏe pin EV (%) và ngày nhập kho xếp FIFO"),
     ]),
-    ("Customers", "Hồ sơ Khách hàng Thành viên & Hạng thẻ VIP (Đồng bộ Web + App)", [
+    ("Customers", "Hồ sơ Khách hàng Thành viên và Hạng thẻ VIP", [
         ("1", "CustomerId", "INT IDENTITY(1,1)", "PRIMARY KEY", "Mã định danh khách hàng"),
         ("2", "CustomerCode / Email", "VARCHAR(20/120)", "NOT NULL, UNIQUE", "Mã khách hàng (KH0001..) và email đăng nhập AutoVerse ID"),
         ("3", "FullName / Phone / City", "NVARCHAR / VARCHAR", "NOT NULL", "Họ tên, số điện thoại và tỉnh/thành sinh sống"),
@@ -223,41 +223,41 @@ def build_ch2_4(doc, part: str = "full"):
     add_h2(doc, "2.4. Thiết kế cơ sở dữ liệu (28 Bảng chuẩn 3NF)", "sec_2_4")
 
     add_h3(doc, "2.4.1. Chuyển đổi mô hình thực thể – liên kết sang mô hình dữ liệu quan hệ", "sec_2_4_1")
-    add_para(doc, "Áp dụng bộ quy tắc chuyển đổi chuẩn của Elmasri & Navathe [6]: (1) Mỗi kiểu thực thể mạnh chuyển thành 1 quan hệ có cùng khóa chính; (2) Với mỗi mối liên kết 1–N, bổ sung khóa chính của phía (1) làm khóa ngoại (FK) sang phía (N) (ví dụ BrandId, CategoryId vào VehicleModels; CustomerId, InventoryId, SalesEmployeeId, PromotionId vào VehicleOrders); (3) Với mỗi mối liên kết N–N (Roles ↔ Features và ServiceAppointments ↔ PartsInventory), tách thành bảng quan hệ trung gian với khóa chính tổ hợp (RolePermissions và ServiceOrderParts). Kết quả thu được chính xác 28 lược đồ quan hệ chuẩn 3NF tương ứng 28 bảng trong database/01_schema.sql.", citations=[6])
+    add_para(doc, "Áp dụng bộ quy tắc chuyển đổi chuẩn từ học liệu Cơ sở Dữ liệu của Trường CNTT&TT (ĐH Bách Khoa Hà Nội) và Trường ĐH Công nghệ (ĐHQG Hà Nội) [9, 10]: (1) Mỗi kiểu thực thể mạnh trong ERD chuyển thành một lược đồ quan hệ giữ nguyên khóa chính (PK); (2) Với mỗi mối liên kết 1–N, bổ sung khóa chính của phía (1) làm khóa ngoại (FK) sang phía (N) (ví dụ BrandId, CategoryId đưa vào VehicleModels; CustomerId, InventoryId, SalesEmployeeId, PromotionId đưa vào VehicleOrders; ShowroomId, DepartmentId, RoleId đưa vào Employees); (3) Với mỗi mối liên kết N–N (Roles ↔ Features và ServiceAppointments ↔ PartsInventory), tách thành bảng quan hệ trung gian với khóa chính tổ hợp (RolePermissions và ServiceOrderParts). Kết quả thu được chính xác 28 lược đồ quan hệ chuẩn 3NF.", citations=[9, 10])
 
     add_h3(doc, "2.4.2. Chuẩn hóa cơ sở dữ liệu (1NF → 2NF → 3NF)", "sec_2_4_2")
-    add_para(doc, "Để bảo đảm loại bỏ hoàn toàn dư thừa dữ liệu và dị thường thêm/sửa/xóa, toàn bộ 28 bảng của AutoVerseDB đã được kiểm chứng qua ba bước chuẩn hóa chuẩn mực:", citations=[6, 7])
-    add_para(doc, "Mọi thuộc tính trong 28 bảng đều mang giá trị nguyên tố (atomic), không chứa thuộc tính lặp. Các nhóm tùy chọn màu sơn/nội thất của một mẫu xe được tách khỏi bảng VehicleModels sang bảng VehicleTrimsAndColors; danh sách phụ tùng dùng trong một lệnh bảo dưỡng được tách sang ServiceOrderParts.", "Đạt Dạng chuẩn 1 (1NF): ", bullet=True)
-    add_para(doc, "Không tồn tại phụ thuộc hàm bộ phận vào một phần của khóa chính tổ hợp. Tại hai bảng có khóa chính tổ hợp là RolePermissions(RoleId, FeatureId) -> {CanView, CanEdit} và ServiceOrderParts(ServiceId, PartId) -> {Quantity, UnitPriceSnapshot, LineTotal}, mọi thuộc tính không khóa đều phụ thuộc hàm đầy đủ vào toàn bộ cặp khóa chính.", "Đạt Dạng chuẩn 2 (2NF): ", bullet=True)
-    add_para(doc, "Loại bỏ hoàn toàn phụ thuộc hàm bắc cầu (Transitive Dependency). Ví dụ: thay vì lưu BrandName, Country trực tiếp trong VehicleInventory (InventoryId -> ModelId -> BrandId -> BrandName), hệ thống tách chuẩn hóa thành 4 bảng Brands, VehicleCategories, VehicleModels và VehicleInventory; tương tự tách BaseMonthlySalary và CommissionRatePercent từ Employees sang Roles để khi điều chỉnh chính sách lương theo chức danh chỉ cần cập nhật tại duy nhất 1 dòng trong bảng Roles.", "Đạt Dạng chuẩn 3 (3NF): ", bullet=True)
+    add_para(doc, "Để loại bỏ hoàn toàn dư thừa dữ liệu và các dị thường thêm/sửa/xóa, toàn bộ 28 bảng dữ liệu của hệ thống đã được chứng minh chuẩn hóa qua ba dạng chuẩn tuần tự dựa trên lý thuyết phụ thuộc hàm (FD) theo học liệu của ĐH Công nghệ – ĐHQGHN và Khoa CNTT – ĐH Kinh tế Quốc dân [9, 11]:", citations=[9, 11])
+    add_para(doc, "Mọi thuộc tính trong 28 bảng đều mang giá trị đơn nguyên (atomic), không chứa tập hợp hay thuộc tính lặp. Cụ thể: các tùy chọn màu sơn, nội thất và gói công nghệ của một mẫu xe không lưu dồn thành chuỗi ngăn cách dấu phẩy trong bảng VehicleModels mà được tách thành bảng VehicleTrimsAndColors(TrimOptionId, ModelId, OptionType, OptionName, ColorHex, PriceDelta); danh sách nhiều phụ tùng sử dụng trong một lệnh xưởng 5S được tách thành bảng ServiceOrderParts.", "1. Chứng minh đạt Dạng chuẩn 1 (1NF): ", bullet=True)
+    add_para(doc, "Mọi thuộc tính không khóa đều phụ thuộc hàm đầy đủ vào toàn bộ khóa chính (không tồn tại phụ thuộc bộ phận). Xét hai bảng có khóa chính tổ hợp: (a) RolePermissions(RoleId, FeatureId, CanView, CanEdit) có phụ thuộc hàm {RoleId, FeatureId} → {CanView, CanEdit}, cả CanView lẫn CanEdit đều không xác định được nếu chỉ biết riêng RoleId hoặc FeatureId; (b) ServiceOrderParts(ServiceId, PartId, Quantity, UnitPriceSnapshot, LineTotal) có phụ thuộc hàm {ServiceId, PartId} → {Quantity, UnitPriceSnapshot, LineTotal}, đảm bảo lưu chính xác giá vật tư tại thời điểm xuất xưởng.", "2. Chứng minh đạt Dạng chuẩn 2 (2NF): ", bullet=True)
+    add_para(doc, "Không tồn tại phụ thuộc hàm bắc cầu (Transitive Dependency) giữa các thuộc tính không khóa. Chứng minh trên 3 chuỗi phụ thuộc hàm điển hình: (a) Nếu gộp hãng xe vào kho VIN sẽ phát sinh bắc cầu InventoryId → ModelId → BrandId → {BrandName, Country}; hệ thống tách chuẩn hóa thành 4 bảng độc lập Brands, VehicleCategories, VehicleModels và VehicleInventory; (b) Nếu lưu lương cơ bản và % hoa hồng trực tiếp trong Employees sẽ phát sinh bắc cầu EmployeeId → RoleId → {BaseMonthlySalary, CommissionRatePercent}; hệ thống đưa hai thuộc tính chính sách này về bảng Roles để cập nhật 1 chỗ áp dụng cho toàn bộ nhân sự cùng chức danh; (c) Tương tự tách thông tin chi nhánh 5S về bảng Showrooms và quy tắc chấm điểm SLA về bảng AutomationRules độc lập với PriorityWorkQueue.", "3. Chứng minh đạt Dạng chuẩn 3 (3NF): ", bullet=True)
 
     add_h3(doc, "2.4.3. Sơ đồ cơ sở dữ liệu vật lý & Kiến trúc 3 tầng logic", "sec_2_4_3")
-    add_para(doc, "Cơ sở dữ liệu vật lý AutoVerseDB (28 bảng chuẩn 3NF) được thiết kế trên hệ quản trị cơ sở dữ liệu quan hệ Microsoft SQL Server, đặt tại tầng Dữ liệu trong mô hình kiến trúc thiết kế 3 tầng logic (Tầng Giao diện người dùng – Tầng Xử lý nghiệp vụ – Tầng Cơ sở dữ liệu) nhằm đảm bảo tính độc lập dữ liệu và khả năng mở rộng lâu dài cho Showroom (Hình 2.12).")
+    add_para(doc, "Cơ sở dữ liệu vật lý AutoVerseDB (28 bảng chuẩn 3NF) được thiết kế trên hệ quản trị cơ sở dữ liệu quan hệ Microsoft SQL Server, đặt tại tầng Dữ liệu trong mô hình kiến trúc thiết kế 3 tầng logic (Tầng Giao diện người dùng – Tầng Xử lý nghiệp vụ – Tầng Cơ sở dữ liệu) nhằm đảm bảo tính độc lập dữ liệu, bảo mật phân quyền và khả năng mở rộng lâu dài cho Showroom (Hình 2.12).", citations=[8, 17])
     add_figure(doc, "fig_05_system_architecture_codemap.png",
                "Hình 2.12: Mô hình Kiến trúc Thiết kế 3 Tầng Logic của Hệ thống Quản lý Showroom",
-               "Tác giả thiết kế mô hình kiến trúc tổng thể 3 tầng", "fig_arch", width_inches=6.3, cite_ref=10)
+               "Tác giả thiết kế mô hình kiến trúc tổng thể 3 tầng", "fig_arch", width_inches=6.3, cite_ref=17)
 
     if part == "a":
         return
 
     add_h3(doc, "2.4.4. Đặc tả cấu trúc chi tiết toàn bộ 28 bảng dữ liệu (Data Dictionary)", "sec_2_4_4")
-    add_para(doc, "Dưới đây là đặc tả cấu trúc chi tiết từng bảng một cho toàn bộ 28 bảng trong cơ sở dữ liệu AutoVerseDB (Bảng 2.13 đến Bảng 2.40), khớp chính xác từng tên cột, kiểu dữ liệu và ràng buộc với mã nguồn database/01_schema.sql.")
+    add_para(doc, "Dưới đây là đặc tả cấu trúc chi tiết từng bảng một cho toàn bộ 28 bảng trong cơ sở dữ liệu AutoVerseDB (Bảng 2.14 đến Bảng 2.41), trình bày đầy đủ tên thuộc tính, kiểu dữ liệu, ràng buộc khóa chính/khóa ngoại/miền giá trị và ý nghĩa nghiệp vụ.")
 
     for idx, (tbl_name, desc, cols) in enumerate(ALL_28_TABLES, start=1):
-        tbl_num = 12 + idx  # Bang 2.13 .. Bang 2.40
+        tbl_num = 13 + idx  # Bang 2.14 .. Bang 2.41
         add_h4(doc, f"2.4.4.{idx}. Bảng {tbl_name} — {desc}")
         add_table(
             doc,
             ["STT", "Tên thuộc tính", "Kiểu dữ liệu", "Ràng buộc", "Ý nghĩa / Ghi chú"],
             cols,
-            f"Bảng 2.{tbl_num}: Đặc tả cấu trúc bảng {tbl_name}",
+            f"Bảng 2.{tbl_num}: Đặc tả cấu trúc bảng {tbl_name} — {desc}",
             f"tbl_dd_{idx:02d}",
             [0.42, 1.55, 1.15, 1.38, 1.80]
         )
 
     add_h3(doc, "2.4.5. Các ràng buộc toàn vẹn dữ liệu, Views & Stored Procedure", "sec_2_4_5")
-    add_para(doc, "Toàn vẹn dữ liệu của 28 bảng được bảo vệ chặt chẽ bằng các ràng buộc mức cơ sở dữ liệu quan hệ [7, 9]:", citations=[7, 9])
-    add_para(doc, "28 khóa chính IDENTITY/Composite và hơn 30 khóa ngoại FOREIGN KEY bảo đảm không phát sinh bản ghi mồ côi; áp dụng ON DELETE CASCADE hợp lý trên RolePermissions, VehicleTrimsAndColors và ServiceOrderParts.", "Toàn vẹn thực thể & tham chiếu (PK/FK): ", bullet=True)
-    add_para(doc, "Các ràng buộc UNIQUE trên Email, EmployeeCode, CustomerCode, VinNumber, QrCodeToken, OrderCode và cặp (EmployeeId, WorkDate); các ràng buộc CHECK kiểm soát miền giá trị chặt chẽ (FuelType, Status, PriorityScore 0..100, BasePrice > 0, StockQuantity >= 0).", "Toàn vẹn miền giá trị & duy nhất (CHECK/UNIQUE): ", bullet=True)
-    add_para(doc, "Cột RowVersion (ROWVERSION) trên bảng VehicleOrders hỗ trợ cơ chế khóa lạc quan [9], chống xung đột đặt cọc đồng thời trên cùng 1 số khung VIN.", "Kiểm soát tranh chấp đồng thời (Optimistic Concurrency): ", bullet=True)
-    add_para(doc, "Thiết kế 2 khung nhìn tổng hợp (vw_SalesByFuelType, vw_EmployeePayrollCommission) phục vụ báo cáo doanh thu & bảng lương hoa hồng, cùng 1 thủ tục lưu trữ (sp_UpgradeCustomerVipTier) tự động nâng hạng thẻ khách hàng theo điểm tích lũy.", "Views thống kê & Stored Procedure: ", bullet=True)
+    add_para(doc, "Toàn vẹn dữ liệu của 28 bảng được bảo vệ chặt chẽ ở tầng cơ sở dữ liệu quan hệ theo nguyên tắc thiết kế CSDL của ĐH Bách Khoa Hà Nội và ĐH Kinh tế Quốc dân [10, 11] thông qua 4 nhóm cơ chế chính:", citations=[10, 11])
+    add_para(doc, "Toàn bộ 28 khóa chính (IDENTITY/Composite) và hơn 30 khóa ngoại FOREIGN KEY bảo đảm không phát sinh bản ghi mồ côi khi xóa hoặc cập nhật; áp dụng cơ chế ON DELETE CASCADE có kiểm soát trên RolePermissions, VehicleTrimsAndColors và ServiceOrderParts, đồng thời cấm xóa (RESTRICT/NO ACTION) đối với các bảng phát sinh chứng từ tài chính như VehicleOrders và VehicleInventory.", "Toàn vẹn thực thể & tham chiếu (PK/FK): ", bullet=True)
+    add_para(doc, "Các ràng buộc UNIQUE ngăn trùng lặp Email, EmployeeCode, CustomerCode, VinNumber, QrCodeToken, OrderCode và cặp (EmployeeId, WorkDate); các ràng buộc CHECK kiểm soát nghiêm ngặt miền giá trị hợp lệ (FuelType chỉ nhận EV/Hybrid/Petrol, PriorityScore nằm trong [0..100], BasePrice > 0, StockQuantity >= 0, BatterySoHPercent nằm trong [0..100]).", "Toàn vẹn miền giá trị & duy nhất (CHECK/UNIQUE): ", bullet=True)
+    add_para(doc, "Cột RowVersion (ROWVERSION) trên bảng VehicleOrders kết hợp giao dịch ACID hỗ trợ cơ chế khóa lạc quan, ngăn chặn triệt để tình huống 2 khách hàng đặt cọc đồng thời cùng 1 số khung VIN.", "Kiểm soát tranh chấp đồng thời (Optimistic Concurrency): ", bullet=True)
+    add_para(doc, "Thiết kế 2 khung nhìn tổng hợp (vw_SalesByFuelType tổng hợp doanh thu và biên lợi nhuận theo nhóm xe Điện/Hybrid/Xăng; vw_EmployeePayrollCommission tự động cộng lương cơ bản và hoa hồng theo chức danh) cùng 1 thủ tục lưu trữ (sp_UpgradeCustomerVipTier) tự động nâng hạng thẻ Silver → Gold → Platinum ngay khi khách tích lũy đủ điểm.", "Views thống kê & Stored Procedure: ", bullet=True)

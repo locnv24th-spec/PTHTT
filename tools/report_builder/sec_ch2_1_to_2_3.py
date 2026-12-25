@@ -3,18 +3,19 @@ Chapter 2 — Sections 2.1 (Mo ta bai toan), 2.2 (Huong cau truc: BFD, DFD, ERD)
 and 2.3 (Huong doi tuong: Use Case, Activity, Sequence, Class Diagram).
 100% aligned with ThS. Ngo Van Linh's official syllabus screenshots.
 """
-from docx_helpers import add_h1, add_h2, add_h3, add_h4, add_para, add_table, add_figure
+from docx_helpers import add_h1, add_h2, add_h3, add_h4, add_para, add_table, add_figure, set_chapter
 
 
 def build_ch2_1(doc, part: str = "full"):
+    set_chapter(2)
     doc.add_page_break()
     add_h1(doc, "CHƯƠNG 2. NỘI DUNG THỰC HIỆN", "ch2")
 
     add_h2(doc, "2.1. Mô tả bài toán", "sec_2_1")
 
     add_h3(doc, "2.1.1. Giới thiệu bài toán quản lý Showroom ô tô điện và xăng", "sec_2_1_1")
-    add_para(doc, "Hệ thống quản lý Showroom ô tô điện và xăng được phân tích và thiết kế dựa trên mô hình nghiệp vụ của chuỗi Showroom AutoVerse Vietnam với 3 chi nhánh 5S (TP. Hồ Chí Minh, Hà Nội và TP. Thủ Đức). Khác với các đại lý truyền thống chỉ kinh doanh đơn lẻ một loại nhiên liệu, Showroom kinh doanh và bảo dưỡng đồng thời 8 dòng xe thuộc 3 nhóm truyền động: Xe thuần điện (EV), Xe xăng lai điện (Plug-in Hybrid PHEV) và Xe động cơ xăng (ICE).", citations=[1, 2])
-    add_para(doc, "Nhằm đáp ứng chính sách miễn 100% lệ phí trước bạ lần đầu cho ô tô điện chạy pin đến hết 28/02/2027 theo Nghị định 51/2025/NĐ-CP và giải quyết bài toán vận hành đa chi nhánh, bài toán yêu cầu thiết kế một hệ thống thông tin quản lý Showroom thống nhất trên cùng một cơ sở dữ liệu 28 bảng chuẩn 3NF, bao quát trọn vẹn các yêu cầu nghiệp vụ: trưng bày & cấu hình xe, tính tổng chi phí sở hữu 5 năm (TCO), đặt cọc khóa số khung VIN, lái thử QR Pass, xưởng dịch vụ 5S/trạm sạc EV, cơ chế Auto-Ưu tiên SLA, AI hỗ trợ tư vấn/quản trị và ma trận phân quyền RBAC 2 cấp.", citations=[1])
+    add_para(doc, "Hệ thống quản lý Showroom ô tô điện và xăng được phân tích và thiết kế dựa trên mô hình nghiệp vụ của chuỗi Showroom AutoVerse Vietnam với 3 chi nhánh 5S (TP. Hồ Chí Minh, Hà Nội và TP. Thủ Đức). Trước tốc độ tăng trưởng vượt bậc của thị trường ô tô Việt Nam — lập kỷ lục hơn 604.000 xe năm 2025 với tỷ trọng xe điện hóa (EV và Hybrid) đạt khoảng 30% doanh số toàn ngành [12, 13] — Showroom kinh doanh và bảo dưỡng đồng thời 8 dòng xe thuộc 3 nhóm truyền động: Xe thuần điện (EV), Xe xăng lai điện (Plug-in Hybrid PHEV) và Xe động cơ xăng (ICE).", citations=[12, 13])
+    add_para(doc, "Nhằm áp dụng chính xác chính sách miễn 100% lệ phí trước bạ lần đầu cho ô tô điện chạy pin đến hết 28/02/2027 theo Nghị định 51/2025/NĐ-CP [1], mức thu trước bạ 10%–12% đối với xe xăng theo Nghị định 10/2022/NĐ-CP [2] và mức lệ phí cấp biển số Khu vực I (20 triệu đồng tại Hà Nội, TP.HCM) theo Thông tư 60/2023/TT-BTC [3], bài toán yêu cầu thiết kế một hệ thống thông tin quản lý Showroom thống nhất trên cùng một cơ sở dữ liệu 28 bảng chuẩn 3NF, bao quát trọn vẹn các nghiệp vụ trưng bày, tính TCO 5 năm, đặt cọc khóa VIN, lái thử QR Pass, xưởng 5S/trạm sạc EV, Auto-Ưu tiên SLA, AI hỗ trợ và phân quyền RBAC 2 cấp.", citations=[1, 2, 3])
 
     add_h3(doc, "2.1.2. Khảo sát hiện trạng hệ thống & Cơ cấu phòng ban", "sec_2_1_2")
     add_para(doc, "Qua khảo sát thực trạng hoạt động tại 3 chi nhánh Flagship, bộ máy vận hành của doanh nghiệp được tổ chức thành 5 phòng ban chuyên trách với 6 nhóm chức danh sử dụng hệ thống thông tin hàng ngày, trình bày chi tiết tại Bảng 2.1.")
@@ -24,7 +25,7 @@ def build_ch2_1(doc, part: str = "full"):
         ["3", "Xưởng Dịch vụ & Kỹ thuật EV (DEPT-SERV)", "Kỹ sư Xưởng 5S (SERVICE_ENG)", "Thực hiện bảo dưỡng định kỳ 5S, chẩn đoán sức khỏe Pin cao áp EV (SoH %), quản lý xuất nhập kho phụ tùng và vận hành mạng lưới trụ sạc 350kW."],
         ["4", "Tài chính, Ngân hàng & Nhân sự (DEPT-FIN)", "Kế toán, Tài chính & HR (FINANCE_HR)", "Kiểm soát dòng tiền đặt cọc, giải ngân vay ngân hàng, xuất báo cáo CSV/A4, quản lý chấm công nhân sự và tính lương cứng cộng hoa hồng bán xe."],
         ["5", "Marketing, AI & Trải nghiệm KH (DEPT-MKT)", "Quản trị CRM & Khuyến mãi (MARKETING)", "Thiết kế mã ưu đãi (EVGREEN50, HYBRIDVIP3, AUTOVERSE20), phân tích nhật ký hội thoại AI Concierge và chăm sóc hạng thẻ khách hàng VIP."],
-    ], "Bảng 2.1: Cơ cấu tổ chức 5 Phòng ban và 6 Chức danh vận hành tại AutoVerse Vietnam", "tbl_org", [0.45, 1.55, 1.55, 2.75])
+    ], "Bảng 2.1: Cơ cấu tổ chức 5 Phòng ban và 6 Chức danh vận hành tại Showroom", "tbl_org", [0.45, 1.55, 1.55, 2.75])
 
     add_h3(doc, "2.1.3. Mô tả các quy trình nghiệp vụ cốt lõi", "sec_2_1_3")
     add_para(doc, "Khách hàng truy cập giao diện Web Showroom hoặc giao diện di động để khám phá 8 mẫu xe, tìm kiếm/lọc theo hệ truyền động (EV, Hybrid, Xăng), sắp xếp theo chế độ Đề xuất Tự động Thông minh (Auto-Priority), so sánh 3 mẫu xe song song, tính tổng chi phí sở hữu 5 năm (TCO) và mô phỏng bảng lịch trả góp 36–84 tháng. Tại màn hình cấu hình xe, khách chọn màu sơn, nội thất, gói trang bị, chọn khu vực đăng ký biển số (TP.HCM/Hà Nội 20 triệu, Tỉnh 2 triệu) và xuất ngay Phiếu Báo Giá Lăn Bánh A4.", "Quy trình 1 — Trưng bày, Cấu hình Xe & Báo giá Lăn bánh: ", bullet=True)
@@ -35,7 +36,7 @@ def build_ch2_1(doc, part: str = "full"):
     add_para(doc, "Cuối kỳ hoặc theo thời gian thực, hệ thống tổng hợp doanh số từng nhân viên từ các đơn hàng hợp lệ qua View vw_EmployeePayrollCommission, tự động nhân với tỷ lệ hoa hồng theo chức danh (Sales 1.2%, Giám đốc Showroom 0.5%, Kỹ sư 0.3%) cộng lương cơ bản và ghi nhận chấm công ca làm việc.", "Quy trình 6 — Chấm công, Tính Lương Hoa hồng & Quản trị Phân quyền RBAC: ", bullet=True)
 
     add_h3(doc, "2.1.4. Các biểu mẫu sử dụng trong hệ thống", "sec_2_1_4")
-    add_para(doc, "Hệ thống số hóa toàn bộ 6 loại chứng từ – biểu mẫu nghiệp vụ cốt lõi của doanh nghiệp ô tô, bảo đảm chuẩn pháp lý và hỗ trợ in ấn trực tiếp khổ A4 hoặc xuất tệp CSV/JSON (Bảng 2.2).")
+    add_para(doc, "Hệ thống số hóa toàn bộ 6 loại chứng từ – biểu mẫu nghiệp vụ cốt lõi của doanh nghiệp ô tô, bảo đảm giá trị thông điệp dữ liệu theo Luật Giao dịch điện tử số 20/2023/QH15 [4] và hỗ trợ in ấn trực tiếp khổ A4 (Bảng 2.2). Cụ thể: (1) Phiếu Báo giá Lăn bánh (BM01) tự động áp dụng mức trước bạ 0% cho xe điện [1] và 10%–12% cho xe xăng/Hybrid [2] theo tỉnh thành; (2) Hợp đồng Đặt cọc & Mua bán Xe (BM02) khóa cứng số khung VIN vật lý và tách rõ khoản đặt cọc 5%; (3) Thẻ QR Lái thử (BM03) rút ngắn thời gian check-in tại quầy lễ tân xuống dưới 5 giây; (4) Hồ sơ Thu cũ Đổi mới (BM04) ghi nhận tình trạng ODO và định giá minh bạch; (5) Phiếu Lệnh Xưởng 5S (BM05) lưu vết song song lịch sử bảo dưỡng động cơ xăng và chỉ số sức khỏe Pin cao áp EV (SoH %); (6) Báo cáo Doanh thu & Bảng Lương Hoa hồng (BM06) tổng hợp tự động theo kỳ để giảm sai sót tính toán thủ công của phòng Tài chính – Nhân sự.", citations=[1, 2, 4])
     add_table(doc, ["STT", "Tên biểu mẫu / Chứng từ", "Kênh phát sinh", "Các trường thông tin cốt lõi", "Đầu ra"], [
         ["BM01", "Phiếu Báo giá Lăn bánh Chính thức", "Web Showroom (Khách/VIP)", "Mẫu xe, số VIN đề xuất FIFO, tùy chọn Bespoke, khu vực biển số, thuế trước bạ 0%/10%/12%, ước tính góp hàng tháng", "Mẫu in A4 / Lưu PDF"],
         ["BM02", "Hợp đồng Đặt cọc & Mua bán Xe Ô tô", "Cổng DMS/ERP (Tab Orders)", "Số HĐ (ORD-xxxx), Bên bán/Bên mua, số khung VIN, màu sơn, giảm giá, tổng lăn bánh, tiền cọc 5%, chữ ký 2 bên", "Mẫu in A4 pháp lý"],
@@ -63,14 +64,14 @@ def build_ch2_1(doc, part: str = "full"):
 
     add_h3(doc, "2.1.7. Xác định yêu cầu phi chức năng", "sec_2_1_7")
     add_table(doc, ["Tiêu chí", "Yêu cầu định lượng & Tiêu chuẩn thiết kế"], [
-        ["Hiệu năng & Phản hồi", "Thời gian phản hồi tra cứu danh mục xe, tính giá lăn bánh và lọc kho số khung VIN nhanh chóng (< 1 giây), hỗ trợ nhiều nhân viên truy cập đồng thời tại 3 chi nhánh [10]."],
-        ["Bảo mật & Phân quyền", "Mật khẩu người dùng được mã hóa một chiều; kiểm soát truy cập theo vai trò chuẩn NIST RBAC [11] tách biệt rõ Quyền Xem (CanView) và Quyền Sửa (CanEdit), ẩn giá vốn nhập xe với Sales và ghi vết toàn bộ thao tác vào SystemAuditLogs."],
-        ["Toàn vẹn & Chống trùng", "Đảm bảo tính chất giao dịch ACID và cơ chế kiểm soát đồng thời [9] sao cho không bao giờ xảy ra tình trạng 2 đơn đặt cọc cùng giữ chung 1 số khung VIN."],
-        ["Khả dụng & Giao diện", "Thiết kế giao diện trực quan theo nguyên tắc UI/UX chuẩn [12, 13], hiển thị rõ ràng trên cả màn hình máy tính Showroom lẫn thiết bị di động (được minh họa qua bộ giao diện mẫu HTML ở Chương 2.5), đáp ứng chuẩn chất lượng ISO/IEC 25010 [15]."],
+        ["Hiệu năng & Phản hồi", "Thời gian phản hồi tra cứu danh mục xe, tính giá lăn bánh và lọc kho số khung VIN nhanh chóng (< 1 giây), đáp ứng đặc tính hiệu năng của tiêu chuẩn chất lượng phần mềm ISO/IEC 25010 [17]."],
+        ["Bảo mật & Dữ liệu cá nhân", "Tuân thủ nguyên tắc bảo đảm an toàn thông tin của Luật Giao dịch điện tử 20/2023/QH15 [4] và Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân [5]; phân quyền theo vai trò RBAC [15] tách rõ Quyền Xem (CanView) và Quyền Sửa (CanEdit), ẩn giá vốn nhập xe với Sales và ghi vết toàn bộ thao tác vào SystemAuditLogs."],
+        ["Toàn vẹn & Chống trùng", "Áp dụng ràng buộc toàn vẹn quan hệ [10] và cơ chế khóa đồng thời sao cho không bao giờ xảy ra tình trạng 2 đơn đặt cọc cùng giữ chung 1 số khung VIN."],
+        ["Khả dụng & Giao diện", "Thiết kế giao diện trực quan theo 10 quy tắc vàng UI/UX [16], hiển thị rõ ràng trên cả màn hình máy tính Showroom lẫn thiết bị di động (minh họa qua bộ giao diện mẫu HTML ở Chương 2.5), đạt chuẩn chất lượng ISO/IEC 25010 [17]."],
     ], "Bảng 2.4: Tổng hợp Yêu cầu Phi chức năng của hệ thống", "tbl_nfr", [1.5, 4.8])
 
     add_h3(doc, "2.1.8. Xác định các quy tắc nghiệp vụ (Business Rules, Auto-Priority & RBAC)", "sec_2_1_8")
-    add_para(doc, "Hệ thống thực thi nghiêm ngặt 4 nhóm quy tắc nghiệp vụ: (1) Quy tắc Thuế & Tài chính: Xe EV hưởng 0% lệ phí trước bạ (NĐ 51/2025/NĐ-CP [1]), xe Hybrid/Petrol áp 10% (TP.HCM/Tỉnh) hoặc 12% (Hà Nội), biển số 20 triệu tại TP.HCM/Hà Nội và 2 triệu tại tỉnh khác, đặt cọc giữ VIN cố định 5% tổng lăn bánh; (2) Quy tắc Hạng thành viên VIP: Silver (<5.000 điểm), Gold (5.000–14.999 điểm), Platinum (≥15.000 điểm), mỗi đơn cọc cộng +2.500 điểm thông qua sp_UpgradeCustomerVipTier; (3) Quy tắc Auto-Priority & SLA (6 luật tại Bảng 2.5 và 4 chỉ thị AI tại Bảng 2.6); (4) Quy tắc Phân quyền RBAC 2 cấp (Bảng 2.7) tách biệt rõ Quyền Xem và Quyền Chỉnh sửa [11].", citations=[1, 9, 11])
+    add_para(doc, "Hệ thống thực thi nghiêm ngặt 4 nhóm quy tắc nghiệp vụ gắn với quy định pháp luật hiện hành của Việt Nam: (1) Quy tắc Thuế & Tài chính: Ô tô điện chạy pin hưởng 0% lệ phí trước bạ lần đầu đến hết 28/02/2027 (Nghị định 51/2025/NĐ-CP [1]), xe Hybrid/Xăng áp 10% (TP.HCM/Tỉnh) hoặc 12% (Hà Nội) theo Nghị định 10/2022/NĐ-CP [2], lệ phí cấp biển số Khu vực I (Hà Nội và TP.HCM) là 20 triệu đồng theo Thông tư 60/2023/TT-BTC [3], đặt cọc giữ VIN cố định 5% tổng lăn bánh; (2) Quy tắc Hạng thành viên VIP: Silver (<5.000 điểm), Gold (5.000–14.999 điểm), Platinum (≥15.000 điểm), mỗi đơn cọc cộng +2.500 điểm thông qua sp_UpgradeCustomerVipTier; (3) Quy tắc Auto-Priority & SLA (6 luật tại Bảng 2.5 và 4 chỉ thị AI tại Bảng 2.6 phù hợp định hướng ứng dụng AI theo Quyết định 127/QĐ-TTg [6]); (4) Quy tắc Phân quyền RBAC 2 cấp (Bảng 2.7) tách biệt rõ Quyền Xem và Quyền Chỉnh sửa [15].", citations=[1, 2, 3, 6, 15])
 
     add_table(doc, ["Mã Luật", "Tên Quy tắc Tự động", "Điều kiện Kích hoạt", "Điểm cộng", "SLA", "Vai trò nhận"], [
         ["RULE-VIP-PLATINUM", "Ưu tiên Tuyệt đối Khách Platinum & Đơn > 2.5 Tỷ", "VipTier == Platinum OR Budget >= 2.5B", "+30đ", "15p", "DIRECTOR"],
@@ -79,14 +80,14 @@ def build_ch2_1(doc, part: str = "full"):
         ["RULE-QR-TESTDRIVE", "Điều phối Xe Lái thử & Sales trước 2 giờ", "TestDrive.ScheduledAt <= +120p", "+24đ", "20p", "SALES"],
         ["RULE-EV-BATTERY", "Ưu tiên Kỹ sư Pin khi SoH < 95% / Sạc bảo trì", "BatterySoH < 95 OR Charger=Maint", "+26đ", "30p", "SERVICE_ENG"],
         ["RULE-AUTO-RESTOCK", "Cảnh báo & Nhập kho Tự động khi Phụ tùng thấp", "StockQuantity <= LowStockThreshold", "+22đ", "45p", "SERVICE_ENG"],
-    ], "Bảng 2.5: Đặc tả 6 Luật Tự động Chấm điểm & Phân bổ SLA (AutomationRules)", "tbl_rules", [1.15, 1.8, 1.55, 0.55, 0.45, 0.8])
+    ], "Bảng 2.5: Đặc tả 6 Luật Nghiệp vụ Auto-Ưu tiên và Phân bổ SLA", "tbl_rules", [1.15, 1.8, 1.55, 0.55, 0.45, 0.8])
 
     add_table(doc, ["Mã Chỉ thị", "Lĩnh vực", "ActionType", "Hành động Tự động khi Lãnh đạo bấm 1 Chạm", "Tác động ước tính"], [
         ["AI-OPS-01", "CRM_SLA", "AUTO_DISPATCH_VIP", "Đẩy hồ sơ VIP P1 lên đỉnh hàng đợi SLA 15p & gán Giám đốc Showroom", "~6.01 Tỷ VNĐ"],
         ["AI-OPS-02", "AfterSales", "AUTO_RESTOCK_PARTS", "Tự động nhập bổ sung +15 đơn vị cho mọi phụ tùng thiếu & đóng cảnh báo", "~320 Triệu VNĐ"],
         ["AI-OPS-03", "Inventory", "PROMOTE_AGING_VIN", "Gắn nhãn ưu tiên Flagship biên lợi nhuận cao & phát hành mã EXECUTIVEVIP80", "~950 Triệu VNĐ"],
         ["AI-OPS-04", "StaffKPI", "REBALANCE_WORKLOAD", "Chia đều toàn bộ tác vụ SLA đang mở cho đội ngũ Sales/Director", "~450 Triệu VNĐ"],
-    ], "Bảng 2.6: Danh mục 4 Chỉ thị AI Quản trị Thực thi Tự động 1 Chạm (AiManagementInsights)", "tbl_ai_ops", [0.8, 0.85, 1.35, 2.35, 0.95])
+    ], "Bảng 2.6: Danh mục 4 Chỉ thị Nghiệp vụ AI Hỗ trợ Quản trị", "tbl_ai_ops", [0.8, 0.85, 1.35, 2.35, 0.95])
 
     add_table(doc, ["Chức danh (RoleCode)", "Phân hệ Xem", "Phân hệ Sửa", "Phạm vi Chỉnh sửa (CanEdit)", "Phạm vi Chỉ xem (Read-Only)"], [
         ["CEO / Super Admin (ADMIN)", "18 / 18", "18 / 18", "Toàn bộ 18 phân hệ, quản lý Tài khoản Nhân sự, chỉnh RBAC & AI Key", "Không giới hạn"],
@@ -95,7 +96,7 @@ def build_ch2_1(doc, part: str = "full"):
         ["Kỹ sư Xưởng 5S (SERVICE_ENG)", "6 / 18", "3 / 18", "Lệnh Xưởng 5S & Pin SoH, Kho Phụ tùng, Trạm Sạc 350kW", "Kho VIN (ẩn Giá vốn), BI, Auto-Queue"],
         ["Tài chính & HR (FINANCE_HR)", "7 / 18", "3 / 18", "Hợp đồng, Bảng lương Hoa hồng & Chấm công, Báo cáo CSV", "BI, Auto-Queue, Tài khoản Nhân sự, Khách VIP"],
         ["Marketing & AI (MARKETING)", "7 / 18", "3 / 18", "Khuyến mãi/Voucher, Nhật ký AI Copilot, Phễu CRM", "BI, Auto-Queue, Danh mục Xe, Khách VIP"],
-    ], "Bảng 2.7: Ma trận Phân quyền 6 Vai trò Nhân sự & Admin (Tách biệt Quyền Xem & Sửa)", "tbl_rbac6", [1.4, 0.7, 0.7, 1.95, 1.55])
+    ], "Bảng 2.7: Ma trận Phân quyền 6 Vai trò Nhân sự và Admin (Tách biệt Quyền Xem và Sửa)", "tbl_rbac6", [1.4, 0.7, 0.7, 1.95, 1.55])
 
 
 def build_ch2_2(doc, part: str = "full"):
@@ -103,10 +104,10 @@ def build_ch2_2(doc, part: str = "full"):
     add_h2(doc, "2.2. Phân tích và thiết kế hệ thống theo hướng cấu trúc", "sec_2_2")
 
     add_h3(doc, "2.2.1. Sơ đồ phân cấp chức năng (BFD)", "sec_2_2_1")
-    add_para(doc, "Từ yêu cầu chức năng tại Mục 2.1.6, toàn bộ hệ thống AutoVerse được phân rã thành 5 khối chức năng lớn (Showroom & Sản phẩm, Kinh doanh & CRM SLA, Hậu mãi 5S & Sạc EV, AI & Auto-Ưu tiên, Quản trị HR & RBAC) với 25 chức năng lá cụ thể như trình bày tại Hình 2.1.", citations=[3])
+    add_para(doc, "Từ yêu cầu chức năng tại Mục 2.1.6, toàn bộ Hệ thống Quản lý Showroom Ô tô Điện và Xăng được phân rã thành 5 khối chức năng lớn (Showroom & Sản phẩm, Kinh doanh & CRM SLA, Hậu mãi 5S & Sạc EV, AI & Auto-Ưu tiên, Quản trị HR & RBAC) với 25 chức năng lá cụ thể như trình bày tại Hình 2.1.", citations=[7, 8])
     add_figure(doc, "fig_01_org_and_bfd.png",
-               "Hình 2.1: Sơ đồ Phân cấp Chức năng (BFD) & Cơ cấu Phòng ban AutoVerse Enterprise",
-               "Tác giả thiết kế theo chuẩn hướng cấu trúc Kendall & Kendall", "fig_bfd", width_inches=6.3, cite_ref=3)
+               "Hình 2.1: Sơ đồ Phân cấp Chức năng (BFD) và Cơ cấu Phòng ban Showroom",
+               "Tác giả thiết kế theo Giáo trình PTTKHTTT — PTIT", "fig_bfd", width_inches=6.3, cite_ref=8)
 
     add_h3(doc, "2.2.2. Sơ đồ luồng dữ liệu (DFD)", "sec_2_2_2")
 
@@ -114,19 +115,19 @@ def build_ch2_2(doc, part: str = "full"):
     add_para(doc, "Sơ đồ mức ngữ cảnh (Hình 2.2) xác định ranh giới duy nhất của Hệ thống Quản lý Showroom Ô tô Điện và Xăng (Tiến trình 0) và toàn bộ các dòng thông tin trao đổi hai chiều với 4 nhóm tác nhân ngoài: Khách hàng, Chuyên viên Sales & Marketing, Ban Giám đốc (CEO/Giám đốc Showroom) và Kỹ sư Xưởng 5S & Tài chính – Nhân sự.")
     add_figure(doc, "fig_dfd_context.png",
                "Hình 2.2: Sơ đồ Luồng dữ liệu Mức Ngữ cảnh (DFD Context Diagram)",
-               "Tác giả thiết kế cho Hệ thống Quản lý Showroom Ô tô Điện và Xăng", "fig_dfd_ctx", width_inches=6.25, cite_ref=3)
+               "Tác giả thiết kế cho Hệ thống Quản lý Showroom Ô tô Điện và Xăng", "fig_dfd_ctx", width_inches=6.25, cite_ref=8)
 
     add_h4(doc, "2.2.2.2. Sơ đồ luồng dữ liệu mức 0 (DFD Level 0)", "sec_2_2_2_2")
     add_para(doc, "Phân rã Tiến trình 0 thành 5 tiến trình nghiệp vụ cốt lõi (1.0 đến 5.0) tương ứng 1-1 với 5 nhánh của sơ đồ BFD, trao đổi dữ liệu hai chiều với 5 kho dữ liệu (D1 đến D5 đại diện cho 28 bảng CSDL) bảo đảm cân bằng luồng dữ liệu so với mức ngữ cảnh (Hình 2.3).")
     add_figure(doc, "fig_dfd_level0.png",
-               "Hình 2.3: Sơ đồ Luồng dữ liệu Mức 0 (DFD Level 0 — 5 Tiến trình & 5 Kho dữ liệu)",
-               "Tác giả phân rã cân bằng luồng dữ liệu từ Hình 2.2", "fig_dfd_l0", width_inches=6.3, cite_ref=3)
+               "Hình 2.3: Sơ đồ Luồng dữ liệu Mức 0 (DFD Level 0 — 5 Tiến trình và 5 Kho dữ liệu)",
+               "Tác giả phân rã cân bằng luồng dữ liệu từ Hình 2.2", "fig_dfd_l0", width_inches=6.3, cite_ref=8)
 
     add_h4(doc, "2.2.2.3. Sơ đồ luồng dữ liệu mức 1 (DFD Level 1)", "sec_2_2_2_3")
-    add_para(doc, "Để làm rõ cơ chế nghiệp vụ quan trọng nhất của hệ thống, Hình 2.4 phân rã chi tiết Tiến trình 2.0 (Bán hàng, CRM & Đặt cọc khóa VIN) và Tiến trình 3.0 (Auto-Ưu tiên SLA & AI Quản trị) thành 6 tiến trình con (2.1, 2.2, 2.3, 3.1, 3.2, 3.3), chỉ rõ luồng khóa RowVersion, chấm điểm ưu tiên 0–100đ, phân bổ nhân sự cân bằng tải và thực thi 1 chạm chỉ thị AI.")
+    add_para(doc, "Để làm rõ cơ chế nghiệp vụ quan trọng nhất của hệ thống, Hình 2.4 phân rã chi tiết Tiến trình 2.0 (Bán hàng, CRM & Đặt cọc khóa VIN) và Tiến trình 3.0 (Auto-Ưu tiên SLA & AI Quản trị) thành 6 tiến trình con (2.1, 2.2, 2.3, 3.1, 3.2, 3.3), chỉ rõ luồng khóa RowVersion, chấm điểm ưu tiên 0–100đ, phân bổ nhân sự cân bằng tải và thực thi chỉ thị AI.")
     add_figure(doc, "fig_dfd_level1.png",
-               "Hình 2.4: Sơ đồ Luồng dữ liệu Mức 1 (DFD Level 1 — Phân rã Bán hàng/VIN & Auto-Priority)",
-               "Tác giả phân rã từ Tiến trình 2.0 và 3.0 của DFD Mức 0", "fig_dfd_l1", width_inches=6.3, cite_ref=3)
+               "Hình 2.4: Sơ đồ Luồng dữ liệu Mức 1 (DFD Level 1 — Phân rã Bán hàng/VIN và Auto-Priority)",
+               "Tác giả phân rã từ Tiến trình 2.0 và 3.0 của DFD Mức 0", "fig_dfd_l1", width_inches=6.3, cite_ref=8)
 
     if part == "a":
         return
@@ -134,14 +135,14 @@ def build_ch2_2(doc, part: str = "full"):
     add_h3(doc, "2.2.3. Sơ đồ thực thể – liên kết (ERD Toàn bộ 28 Thực thể)", "sec_2_2_3")
 
     add_h4(doc, "2.2.3.1. Xác định các thực thể và thuộc tính", "sec_2_2_3_1")
-    add_para(doc, "Dựa trên 6 biểu mẫu nghiệp vụ và các luồng dữ liệu tại DFD Mức 0/1, hệ thống xác định đầy đủ 28 kiểu thực thể được tổ chức thành 5 phân hệ rõ ràng theo chuẩn Peter Chen (Bảng 2.8).", citations=[4])
+    add_para(doc, "Dựa trên 6 biểu mẫu nghiệp vụ và các luồng dữ liệu tại DFD Mức 0/1, hệ thống xác định đầy đủ 28 kiểu thực thể được tổ chức thành 5 phân hệ rõ ràng theo chuẩn thiết kế CSDL (Bảng 2.8).", citations=[9, 10])
     add_table(doc, ["Phân hệ", "Số bảng", "Danh sách thực thể & Thuộc tính khóa định danh (PK)"], [
         ["1. Tổ chức, Nhân sự, RBAC & Kiểm toán", "8 bảng", "Showrooms (ShowroomId), Departments (DepartmentId), Roles (RoleId), Features (FeatureId), RolePermissions (RoleId, FeatureId), Employees (EmployeeId), Attendances (AttendanceId), SystemAuditLogs (AuditId)"],
         ["2. Danh mục Xe, Cấu hình & Kho VIN", "5 bảng", "Brands (BrandId), VehicleCategories (CategoryId), VehicleModels (ModelId), VehicleTrimsAndColors (TrimOptionId), VehicleInventory (InventoryId / VinNumber)"],
-        ["3. Auto-Ưu tiên, AI Quản trị & Tham số", "5 bảng", "AutomationRules (RuleId), PriorityWorkQueue (WorkItemId), AiManagementInsights (InsightId), AiConversations (ConversationId), SystemSettings (SettingKey)"],
-        ["4. Khách hàng, CRM, QR, Thu cũ & Hợp đồng", "6 bảng", "Customers (CustomerId), SalesLeads (LeadId), TestDriveBookings (BookingId), TradeInRequests (TradeInId), Promotions (PromotionId), VehicleOrders (OrderId)"],
-        ["5. Xưởng 5S, Phụ tùng & Trạm Sạc 350kW", "4 bảng", "ChargingStations (StationId), PartsInventory (PartId), ServiceAppointments (ServiceId), ServiceOrderParts (ServiceId, PartId)"],
-    ], "Bảng 2.8: Tổng hợp 28 Thực thể dữ liệu và phân nhóm nghiệp vụ trong AutoVerseDB", "tbl_ent28", [1.55, 0.75, 4.0])
+        ["3. Khách hàng, CRM, QR, Thu cũ & Hợp đồng", "6 bảng", "Customers (CustomerId), SalesLeads (LeadId), TestDriveBookings (BookingId), TradeInRequests (TradeInId), Promotions (PromotionId), VehicleOrders (OrderId)"],
+        ["4. Xưởng 5S, Phụ tùng & Trạm Sạc 350kW", "4 bảng", "ChargingStations (StationId), PartsInventory (PartId), ServiceAppointments (ServiceId), ServiceOrderParts (ServiceId, PartId)"],
+        ["5. Auto-Ưu tiên, AI Hỗ trợ & Tham số", "5 bảng", "AutomationRules (RuleId), PriorityWorkQueue (WorkItemId), AiManagementInsights (InsightId), AiConversations (ConversationId), SystemSettings (SettingKey)"],
+    ], "Bảng 2.8: Tổng hợp 28 Thực thể dữ liệu và phân nhóm nghiệp vụ", "tbl_ent28", [1.55, 0.75, 4.0])
 
     add_h4(doc, "2.2.3.2. Xác định các mối liên kết giữa các thực thể", "sec_2_2_3_2")
     add_table(doc, ["Thực thể nguồn (1)", "Mối liên kết", "Thực thể đích (N)", "Bản số", "Ý nghĩa ràng buộc nghiệp vụ"], [
@@ -156,10 +157,10 @@ def build_ch2_2(doc, part: str = "full"):
     ], "Bảng 2.9: Danh mục các Mối liên kết (Relationships) trọng tâm giữa các thực thể", "tbl_rels", [1.35, 1.05, 1.35, 0.55, 2.0])
 
     add_h4(doc, "2.2.3.3. Xây dựng sơ đồ thực thể – liên kết (ERD Toàn bộ 28 Bảng)", "sec_2_2_3_3")
-    add_para(doc, "Hình 2.5 trình bày toàn bộ cấu trúc sơ đồ thực thể – liên kết (ERD) của 28 bảng dữ liệu với độ phân giải siêu nét (5400×3480 px), hiển thị đầy đủ tên bảng [1]–[28], ký hiệu PK/FK/PF/UQ và các đường nối quan hệ (1 — N). File thiết kế gốc định dạng Draw.io XML được lưu đồng bộ tại docs/diagrams/01_ERD_Full_Web_Management_28_Tables.drawio.", citations=[4, 6])
+    add_para(doc, "Hình 2.5 trình bày toàn bộ cấu trúc sơ đồ thực thể – liên kết (ERD) của 28 bảng dữ liệu với độ phân giải siêu nét (3528×5397 px, bố cục trọn trang A4 dọc chữ to rõ nét), phân nhóm đồng bộ theo 5 phân hệ tại Bảng 2.8, hiển thị đầy đủ tên bảng [1]–[28], ký hiệu PK/FK/PF/UQ và các đường nối quan hệ (1 — N). File thiết kế gốc định dạng Draw.io XML được lưu đồng bộ tại docs/diagrams/01_ERD_Full_Web_Management_28_Tables.drawio để giảng viên và sinh viên có thể mở kiểm tra trực tiếp từng bảng và liên kết.", citations=[9, 10])
     add_figure(doc, "fig_03_full_erd_28_tables_structure.png",
-               "Hình 2.5: Sơ đồ Cấu trúc Thực thể – Liên kết (ERD) Toàn bộ 28 Bảng AutoVerseDB (3NF)",
-               "Khớp 100% với docs/diagrams/01_ERD_Full_Web_Management_28_Tables.drawio & database/01_schema.sql", "fig_erd28", width_inches=6.45, cite_ref=4)
+               "Hình 2.5: Sơ đồ Thực thể – Liên kết (ERD) Toàn bộ 28 Bảng Cơ sở dữ liệu (Chuẩn 3NF)",
+               "Khớp 100% với file gốc Draw.io 01_ERD_Full_Web_Management_28_Tables.drawio", "fig_erd28", width_inches=5.55, cite_ref=10, page_break_before=True)
 
 
 def build_ch2_3(doc, part: str = "full"):
@@ -170,59 +171,68 @@ def build_ch2_3(doc, part: str = "full"):
 
     add_h4(doc, "2.3.1.1. Xác định các tác nhân (Actors)", "sec_2_3_1_1")
     add_table(doc, ["STT", "Tác nhân (Actor)", "Loại", "Vai trò & Phạm vi tương tác chính"], [
-        ["1", "Khách hàng Vãng lai", "Chính", "Xem 8 dòng xe, tìm kiếm/lọc, so sánh 3 xe, tính TCO 5 năm, in Báo giá A4, đặt lịch lái thử QR không cần đăng nhập, chat AI Concierge."],
-        ["2", "Khách hàng Thành viên VIP", "Chính", "Kế thừa Khách vãng lai + đặt cọc khóa số VIN Online, quản lý Garage cá nhân, gửi yêu cầu Trade-In, đặt lịch 5S trên Web & Mobile App."],
-        ["3", "Chuyên viên Tư vấn (Sales)", "Chính", "Xử lý Hàng đợi SLA, cập nhật CRM, quét QR Check-in, duyệt Trade-In, lập & in Hợp đồng A4; xem Kho VIN ở chế độ Read-Only (ẩn giá vốn)."],
-        ["4", "Kỹ sư Xưởng 5S & Pin EV", "Chính", "Cập nhật lệnh bảo dưỡng 5S, ghi nhận chỉ số Pin SoH %, nhập bổ sung kho phụ tùng và điều phối trạng thái trạm sạc siêu nhanh 350kW."],
-        ["5", "Tài chính & Nhân sự", "Chính", "Theo dõi công nợ/giải ngân trả góp, xuất báo cáo CSV doanh thu, chấm công vào/ra ca và tổng hợp bảng lương cộng hoa hồng bán xe."],
-        ["6", "Marketing & AI", "Chính", "Phát hành/tắt bật mã khuyến mãi, phân tích nhật ký câu hỏi AI Concierge theo Intent và kênh truy cập (Web/MobileApp)."],
-        ["7", "Giám đốc Showroom", "Chính", "Điều hành 16/18 phân hệ kinh doanh/kho/xưởng, phê duyệt và bấm thực thi 1 chạm các chỉ thị AI Quản trị (AI Executive Directives)."],
-        ["8", "CEO / Super Admin & AI Engine", "Chính / Hệ thống", "Toàn quyền 18/18 phân hệ (Xem & Sửa), quản lý tài khoản nhân sự, chỉnh Ma trận RBAC 18×6, giám sát Audit Logs; AI Engine tự động chấm điểm SLA."],
-    ], "Bảng 2.10: Danh mục 8 Tác nhân (Actors) tương tác với hệ thống AutoVerse", "tbl_actors", [0.4, 1.45, 0.75, 3.7])
+        ["1", "Khách hàng Vãng lai", "Chính", "Xem 8 dòng xe, tìm kiếm/lọc, so sánh 3 xe, tính TCO 5 năm, in Báo giá A4, đặt lịch lái thử QR không cần đăng nhập, hỏi đáp AI tư vấn."],
+        ["2", "Khách hàng Thành viên VIP", "Chính", "Kế thừa Khách vãng lai + đặt cọc khóa số VIN, quản lý hồ sơ xe cá nhân, gửi yêu cầu Trade-In, đặt lịch bảo dưỡng 5S và tra cứu trạm sạc EV."],
+        ["3", "Chuyên viên Tư vấn (Sales)", "Chính", "Xử lý Hàng đợi SLA, cập nhật CRM, quét QR Check-in, duyệt Trade-In, lập & in Hợp đồng A4; xem Kho VIN ở chế độ Chỉ xem (ẩn giá vốn)."],
+        ["4", "Kỹ sư Xưởng 5S & Pin EV", "Chính", "Cập nhật lệnh bảo dưỡng 5S, ghi nhận chỉ số Pin SoH %, nhập bổ sung kho phụ tùng và điều phối trạng thái trạm sạc nhanh EV 350kW."],
+        ["5", "Tài chính & Nhân sự", "Chính", "Theo dõi công nợ/giải ngân trả góp, xuất báo cáo doanh thu, chấm công vào/ra ca và tổng hợp bảng lương cộng hoa hồng bán xe."],
+        ["6", "Marketing & AI", "Chính", "Phát hành/tắt bật mã khuyến mãi, phân tích nhật ký câu hỏi AI tư vấn theo nhóm nhu cầu và theo dõi tỷ lệ chuyển đổi khách hàng."],
+        ["7", "Giám đốc Showroom", "Chính", "Điều hành 16/18 phân hệ kinh doanh/kho/xưởng, phê duyệt và kích hoạt các chỉ thị AI hỗ trợ quản trị (AI Executive Directives)."],
+        ["8", "CEO / Super Admin & Bộ máy Auto-Priority", "Chính / Hệ thống", "Toàn quyền 18/18 phân hệ (Xem & Sửa), quản lý tài khoản nhân sự, chỉnh Ma trận RBAC 18×6, giám sát Audit Logs; Bộ máy tự động chấm điểm SLA."],
+    ], "Bảng 2.10: Danh mục 8 Tác nhân (Actors) tương tác với hệ thống", "tbl_actors", [0.4, 1.45, 0.75, 3.7])
 
     add_h4(doc, "2.3.1.2. Xác định các ca sử dụng & 2.3.1.3. Biểu đồ Use Case tổng quát", "sec_2_3_1_2")
-    add_para(doc, "Biểu đồ Use Case tổng quát (Hình 2.6) gom 23 chức năng thực tế thành 8 nhóm ca sử dụng trọng tâm (UC01 → UC08) tương tác với 8 tác nhân theo chuẩn OMG UML 2.5.1.", citations=[5])
+    add_para(doc, "Biểu đồ Use Case tổng quát (Hình 2.6) gom toàn bộ các chức năng nghiệp vụ của Showroom ô tô điện và xăng thành 8 nhóm ca sử dụng trọng tâm (UC01 → UC08) tương tác với 8 tác nhân theo chuẩn UML [8, 14].", citations=[8, 14])
     add_figure(doc, "fig_02_usecase_and_dfd.png",
-               "Hình 2.6: Biểu đồ Ca sử dụng Tổng quát (Use Case Diagram — 8 Tác nhân & 8 Cụm UC)",
-               "Tác giả thiết kế theo chuẩn OMG UML 2.5.1", "fig_uc_gen", width_inches=6.3, cite_ref=5)
+               "Hình 2.6: Biểu đồ Ca sử dụng Tổng quát (Use Case Diagram — 8 Tác nhân và 8 Cụm UC)",
+               "Tác giả thiết kế theo Giáo trình PTIT & Tài liệu UML Viblo Việt Nam", "fig_uc_gen", width_inches=6.3, cite_ref=14)
 
     add_h4(doc, "2.3.1.4. Biểu đồ Use Case chi tiết", "sec_2_3_1_4")
-    add_para(doc, "Hình 2.7 phân rã chi tiết 3 phân hệ lớn (A: Showroom & Khách hàng, B: Auto-Priority & AI Quản trị, C: DMS, Xưởng 5S & RBAC 18×6), chỉ rõ các quan hệ bắt buộc <<include>> và mở rộng tùy chọn <<extend>>.")
+    add_para(doc, "Hình 2.7 phân rã chi tiết 3 phân hệ lớn (A: Showroom & Khách hàng, B: Auto-Priority & AI Hỗ trợ Quản trị, C: DMS, Xưởng 5S & RBAC 18×6), chỉ rõ các quan hệ bắt buộc <<include>> và mở rộng tùy chọn <<extend>>.")
     add_figure(doc, "fig_uc_detail.png",
-               "Hình 2.7: Biểu đồ Ca sử dụng Chi tiết 3 Phân hệ (<<include>> & <<extend>>)",
-               "Tác giả phân rã chi tiết từ Biểu đồ Use Case Tổng quát", "fig_uc_det", width_inches=6.3, cite_ref=5)
+               "Hình 2.7: Biểu đồ Ca sử dụng Chi tiết 3 Phân hệ (<<include>> và <<extend>>)",
+               "Tác giả phân rã chi tiết từ Biểu đồ Use Case Tổng quát", "fig_uc_det", width_inches=6.3, cite_ref=14)
 
-    add_h4(doc, "2.3.1.5. Đặc tả các ca sử dụng trọng tâm", "sec_2_3_1_5")
+    add_h4(doc, "2.3.1.5. Đặc tả chi tiết 12 ca sử dụng trọng tâm", "sec_2_3_1_5")
+    add_para(doc, "Nhằm đặc tả đầy đủ luồng nghiệp vụ cho cả 3 phân hệ và đảm bảo mỗi bảng hiển thị trọn vẹn trên một trang giấy, 12 ca sử dụng cốt lõi được chia thành hai bảng tương ứng: Bảng 2.11 đặc tả 6 ca sử dụng Khối Khách hàng và Bán hàng (UC-A1 – UC-A6) và Bảng 2.12 đặc tả 6 ca sử dụng Khối Vận hành, AI Quản trị và Phân quyền (UC-B1 – UC-C4).")
     add_table(doc, ["Mã UC", "Tên Ca sử dụng & Tác nhân", "Tiền điều kiện", "Luồng sự kiện chính & Ngoại lệ", "Hậu điều kiện"], [
-        ["UC-A3", "Cấu hình Xe & Báo giá A4\n(Khách vãng lai / VIP)", "Danh mục 8 dòng xe điện và xăng đã được hiển thị.", "1. Khách chọn mẫu xe cần cấu hình.\n2. Chọn màu sơn, nội thất, gói tùy chọn, tỉnh/thành.\n3. Hệ thống tính lệ phí trước bạ (0% EV / 10–12% xăng) + biển số.\n4. Xuất Phiếu Báo Giá Lăn Bánh A4.", "Hiển thị mẫu Phiếu Báo Giá Lăn Bánh A4 chính xác theo khu vực."],
-        ["UC-A4", "Đặt cọc Khóa số khung VIN\n(Khách hàng thành viên VIP)", "Khách đã đăng nhập; số VIN đang ở trạng thái sẵn kho.", "1. Chọn số VIN đề xuất FIFO, chọn phương thức thanh toán, nhập mã ưu đãi.\n2. Xác nhận đặt cọc 5%.\n3. Hệ thống khóa số VIN (Reserved), cộng điểm VIP & đẩy tác vụ P1.\n*Ngoại lệ: VIN đã bị khách khác đặt -> báo lỗi và gợi ý VIN kế tiếp.", "Lưu đơn đặt cọc ORD-xxxx, khóa số VIN và tạo tác vụ SLA 15 phút."],
+        ["UC-A1", "Tra cứu 8 Dòng xe & Tính TCO 5 năm\n(Khách vãng lai / VIP)", "Danh mục 8 dòng xe EV/Hybrid/Xăng đã sẵn sàng.", "1. Khách chọn bộ lọc nhiên liệu (EV/Hybrid/Xăng) hoặc bật sắp xếp Auto-Priority.\n2. Nhập quãng đường di chuyển/năm để so sánh TCO 5 năm.\n3. Hệ thống tính tổng chi phí mua xe, trước bạ 0%/10%, nhiên liệu & bảo dưỡng.", "Hiển thị danh sách xe phù hợp kèm biểu đồ TCO 5 năm trực quan."],
+        ["UC-A2", "So sánh 3 Xe & Mô phỏng Trả góp\n(Khách vãng lai / VIP)", "Chọn ít nhất 2 và tối đa 3 mẫu xe để so sánh.", "1. Khách chọn 3 mẫu xe đặt cạnh nhau trên 10 tiêu chí kỹ thuật.\n2. Chọn tỷ lệ trả trước (20%–50%) và kỳ hạn vay (36–84 tháng).\n3. Hệ thống xuất bảng gốc/lãi hàng tháng theo lãi suất tham chiếu.", "Khách nắm rõ chênh lệch thông số và số tiền trả góp hàng tháng."],
+        ["UC-A3", "Cấu hình Xe & Xuất Báo giá A4\n(Khách vãng lai / VIP)", "Đã chọn 1 mẫu xe cần cấu hình chi tiết.", "1. Chọn màu sơn ngoại thất, nội thất, gói trang bị và tỉnh/thành đăng ký.\n2. Chọn số khung VIN đề xuất theo FIFO & Pin SoH 100%.\n3. Hệ thống tính lệ phí trước bạ (0% EV / 10–12% xăng) + biển số và xuất Báo giá A4.", "Hiển thị mẫu Phiếu Báo Giá Lăn Bánh A4 chính xác theo khu vực."],
+        ["UC-A4", "Đặt cọc Khóa số khung VIN\n(Khách hàng thành viên VIP)", "Khách đã đăng nhập; số VIN đang ở trạng thái sẵn kho.", "1. Chọn số VIN sẵn kho, chọn Trả thẳng/Trả góp, nhập mã ưu đãi.\n2. Xác nhận đặt cọc 5% tổng giá lăn bánh.\n3. Hệ thống khóa số VIN (Reserved), cộng +2.500 điểm VIP & đẩy tác vụ P1.\n*Ngoại lệ: VIN vừa bị đặt trùng -> thông báo và gợi ý VIN kế tiếp.", "Lưu đơn đặt cọc ORD-xxxx, khóa VIN và tạo tác vụ SLA 15 phút."],
         ["UC-A5", "Đặt lịch Lái thử QR Pass\n(Khách vãng lai / VIP)", "Đã chọn được mẫu xe và chi nhánh Showroom 5S.", "1. Nhập Họ tên, SĐT, thời gian mong muốn.\n2. Hệ thống tự chấm điểm Auto-Priority (0–100đ) & chọn Sales ít việc nhất.\n3. Sinh mã QR Pass duy nhất cho lịch hẹn.", "Khách nhận mã QR Pass + tên cố vấn; hệ thống quản trị nhận tác vụ SLA."],
-        ["UC-B1/B5", "Chạy Auto-Priority & Duyệt AI\n(CEO / Giám đốc Showroom)", "Đăng nhập với quyền quản trị nghiệp vụ Auto-Priority.", "1. Kích hoạt quét ưu tiên tự động hoặc phê duyệt chỉ thị AI.\n2. Hệ thống rà soát đơn quá hạn SLA, phụ tùng dưới ngưỡng tồn.\n3. Cập nhật hàng đợi/kho phụ tùng và ghi vết SystemAuditLogs.", "Hàng đợi SLA được sắp xếp lại, vật tư thiếu được lập phiếu bổ sung."],
-        ["UC-C3", "Quản lý Hợp đồng & In A4\n(Sales / Giám đốc / Tài chính)", "Đã đăng nhập với quyền Chỉnh sửa (CanEdit) trên Hợp đồng.", "1. Chọn đơn đặt cọc -> cập nhật trạng thái bàn giao (Delivered).\n2. Chuyển trạng thái VIN sang Sold & ghi nhận hoa hồng Sales.\n3. Xuất mẫu Hợp đồng Mua bán Xe khổ A4.", "Lưu trạng thái hợp đồng mới và đồng bộ sang bảng lương hoa hồng."],
-        ["UC-C6/C7", "Quản trị Tài khoản & RBAC 18×6\n(CEO / Super Admin)", "Đăng nhập vai trò Quản trị tối cao (ADMIN).", "1. Tạo/sửa vai trò/khóa tài khoản nhân viên.\n2. Cấu hình ô ma trận RBAC theo 3 mức: Không quyền / Chỉ xem / Xem+Sửa.\n*Ngoại lệ: Vai trò khác truy cập -> hệ thống từ chối quyền.", "Cập nhật bảng RolePermissions và ghi vết kiểm toán SystemAuditLogs."],
-    ], "Bảng 2.11: Đặc tả Chi tiết 6 Ca sử dụng (Use Cases) Trọng tâm", "tbl_uc_spec", [0.65, 1.35, 1.15, 2.05, 1.1])
+        ["UC-A6", "Thu cũ Trade-In & Đặt lịch Xưởng 5S\n(Khách hàng thành viên VIP)", "Khách đã đăng nhập tài khoản thành viên.", "1. Nhập thông tin xe cũ (Hãng, Năm SX, ODO, Tình trạng) để nhận giá thu cũ đề xuất.\n2. Hoặc chọn biển số/VIN và hạng mục bảo dưỡng 5S/kiểm tra pin EV.\n3. Hệ thống tạo hồ sơ đẩy về bộ phận Kinh doanh hoặc Xưởng 5S.", "Lưu hồ sơ TradeInRequests / ServiceAppointments chờ thẩm định."],
+    ], "Bảng 2.11: Đặc tả Chi tiết 6 Ca sử dụng Khối Khách hàng và Bán hàng (UC-A1 – UC-A6)", "tbl_uc_spec_1", [0.60, 1.38, 1.10, 2.12, 1.10], compact=True, page_break_before=True)
+    add_table(doc, ["Mã UC", "Tên Ca sử dụng & Tác nhân", "Tiền điều kiện", "Luồng sự kiện chính & Ngoại lệ", "Hậu điều kiện"], [
+        ["UC-B1", "Chạy Auto-Ưu tiên SLA & Auto-Dispatch\n(CEO / Giám đốc / Bộ máy)", "Tồn tại các đơn hàng/lịch hẹn/lệnh xưởng đang mở.", "1. Quét toàn bộ giao dịch đang chờ qua 6 luật AutomationRules.\n2. Tính điểm 0–100, nâng tầng SLA (P1..P4) cho đơn sắp quá hạn.\n3. Cân bằng tải phân bổ công việc cho nhân sự đang ít việc nhất.", "Hàng đợi PriorityWorkQueue được sắp xếp chuẩn xác và ghi Audit Log."],
+        ["UC-B2", "Phê duyệt & Thực thi Chỉ thị AI\n(CEO / Giám đốc Showroom)", "Hệ thống AI đã sinh đề xuất trong AiManagementInsights.", "1. Lãnh đạo xem 4 thẻ chỉ thị AI (khách VIP P1, vật tư thiếu, tồn kho, tải Sales).\n2. Bấm phê duyệt thực thi chỉ thị phù hợp.\n3. Hệ thống tự động cập nhật tồn kho vật tư/phân công SLA và ghi Audit Log.", "Đóng cảnh báo chỉ thị AI và lưu vết trách nhiệm người phê duyệt."],
+        ["UC-C1", "Quản lý Kho số khung VIN\n(Giám đốc / Admin; Sales chỉ xem)", "Đăng nhập vai trò có quyền CanView/CanEdit trên Kho VIN.", "1. Xem danh sách 16 số khung VIN kèm trạng thái và chỉ số Pin SoH %.\n2. Admin/Giám đốc được thêm/sửa trạng thái VIN và xem giá vốn.\n*Ngoại lệ: Vai trò Sales truy cập -> chỉ được xem, ẩn hoàn toàn cột Giá vốn.", "Dữ liệu tồn kho VIN được cập nhật chính xác và bảo mật giá vốn."],
+        ["UC-C2", "Quản lý Hợp đồng & In Hợp đồng A4\n(Sales / Giám đốc / Tài chính)", "Đăng nhập có quyền Chỉnh sửa (CanEdit) trên Hợp đồng.", "1. Chọn đơn đặt cọc -> cập nhật trạng thái bàn giao (Delivered).\n2. Tự động đổi trạng thái số khung VIN sang Sold & ghi nhận hoa hồng Sales.\n3. Xuất mẫu Hợp đồng Mua bán Xe khổ A4 có đủ điều khoản pháp lý.", "Cập nhật trạng thái hợp đồng và đồng bộ sang bảng lương hoa hồng."],
+        ["UC-C3", "Điều hành Xưởng 5S, Pin EV & Trạm sạc\n(Kỹ sư Xưởng 5S)", "Đăng nhập vai trò SERVICE_ENG (CanEdit Xưởng/Sạc).", "1. Tiếp nhận lệnh bảo dưỡng, cập nhật chỉ số Pin SoH % và xuất phụ tùng.\n2. Khi phụ tùng chạm ngưỡng thấp -> tự động sinh cảnh báo nhập kho.\n3. Cập nhật trạng thái trụ sạc nhanh EV (Sẵn sàng / Đang sạc / Bảo trì).", "Hoàn tất lệnh bảo dưỡng, trừ kho phụ tùng và cập nhật tình trạng trụ sạc."],
+        ["UC-C4", "Quản trị Tài khoản Nhân sự & RBAC 18×6\n(CEO / Super Admin)", "Đăng nhập vai trò Quản trị tối cao (ADMIN).", "1. Tạo mới/đổi chức danh/khóa tài khoản nhân sự và xem bảng lương hoa hồng.\n2. Cấu hình ô Ma trận RBAC 18×6 theo 3 mức: Không quyền / Chỉ xem / Xem+Sửa.\n*Ngoại lệ: Vai trò khác truy cập -> hệ thống từ chối và ghi cảnh báo.", "Lưu bảng Employees, RolePermissions và ghi vết SystemAuditLogs."],
+    ], "Bảng 2.12: Đặc tả Chi tiết 6 Ca sử dụng Khối Vận hành, AI Quản trị và Phân quyền (UC-B1 – UC-C4)", "tbl_uc_spec_2", [0.60, 1.38, 1.10, 2.12, 1.10], compact=True, page_break_before=True)
 
     if part == "a":
         return
 
     add_h3(doc, "2.3.2. Biểu đồ hoạt động (Activity Diagram) & Cơ chế Auto-Priority", "sec_2_3_2")
-    add_para(doc, "Biểu đồ hoạt động theo 3 làn trách nhiệm (Swimlanes) tại Hình 2.8 mô tả luồng phối hợp chặt chẽ từ lúc Khách hàng cấu hình xe, Server kiểm tra khóa RowVersion & chấm điểm Auto-Priority (0–100đ), đến lúc Chuyên viên Sales tiếp nhận tác vụ P1 (SLA 15 phút) và xuất Hợp đồng A4. Hình 2.9 minh họa sâu hơn cơ chế công thức điểm Auto-Priority, 4 chỉ thị AI Quản trị và phân quyền RBAC 2 cấp.")
+    add_para(doc, "Biểu đồ hoạt động theo 3 làn trách nhiệm (Swimlanes) tại Hình 2.8 mô tả luồng phối hợp chặt chẽ từ lúc Khách hàng cấu hình xe, Hệ thống kiểm tra khóa RowVersion & chấm điểm Auto-Priority (0–100đ), đến lúc Chuyên viên Sales tiếp nhận tác vụ P1 (SLA 15 phút) và xuất Hợp đồng A4. Hình 2.9 minh họa sâu hơn cơ chế công thức điểm Auto-Priority, 4 chỉ thị AI Quản trị và phân quyền RBAC 2 cấp.")
     add_figure(doc, "fig_activity_ops.png",
-               "Hình 2.8: Biểu đồ Hoạt động (Activity Diagram) — Đặt cọc VIN, Auto-Priority & Hợp đồng A4",
-               "Tác giả thiết kế theo chuẩn UML 2.5.1 Swimlane", "fig_act", width_inches=6.3, cite_ref=5)
+               "Hình 2.8: Biểu đồ Hoạt động (Activity Diagram) — Đặt cọc VIN, Auto-Priority và Hợp đồng A4",
+               "Tác giả thiết kế theo Tài liệu UML Tiếng Việt", "fig_act", width_inches=6.3, cite_ref=14)
     add_figure(doc, "fig_04_autopriority_ai_rbac_flow.png",
-               "Hình 2.9: Cơ chế Logic Auto-Ưu tiên (0–100đ), SLA, AI Quản trị & RBAC 2 Cấp",
-               "Khớp 100% với Trang 2 của file Draw.io 01_ERD_Full_Web_Management_28_Tables.drawio", "fig_auto_logic", width_inches=6.3, cite_ref=11)
+               "Hình 2.9: Cơ chế Nghiệp vụ Auto-Ưu tiên (0–100đ), SLA, AI Hỗ trợ Quản trị và RBAC 2 Cấp",
+               "Khớp 100% với Trang 2 của file Draw.io 01_ERD_Full_Web_Management_28_Tables.drawio", "fig_auto_logic", width_inches=6.3, cite_ref=15)
 
     add_h3(doc, "2.3.3. Biểu đồ tuần tự (Sequence Diagram)", "sec_2_3_3")
-    add_para(doc, "Hình 2.10 trình bày trình tự trao đổi thông điệp theo trục thời gian giữa các thành phần hệ thống (Khách hàng, Bộ điều khiển Bán hàng, Bộ xử lý Auto-Priority, Cơ sở dữ liệu 28 bảng và Bộ đồng bộ thông báo) trong kịch bản nghiệp vụ trọng tâm: Đặt cọc khóa số khung VIN và cập nhật trạng thái tồn kho [5, 8].", citations=[5, 8])
+    add_para(doc, "Hình 2.10 trình bày trình tự trao đổi thông điệp theo trục thời gian giữa các thành phần hệ thống (Khách hàng, Bộ điều khiển Bán hàng, Bộ xử lý Auto-Priority, Cơ sở dữ liệu 28 bảng và Bộ đồng bộ thông báo) trong kịch bản nghiệp vụ trọng tâm: Đặt cọc khóa số khung VIN và cập nhật trạng thái tồn kho [8, 14].", citations=[8, 14])
     add_figure(doc, "fig_06_sequence_vin_sync.png",
                "Hình 2.10: Biểu đồ Tuần tự (Sequence Diagram) — Đặt cọc Khóa số khung VIN",
-               "Tác giả thiết kế theo chuẩn OMG UML 2.5.1", "fig_seq", width_inches=6.3, cite_ref=8)
+               "Tác giả thiết kế theo Giáo trình PTTKHTTT PTIT & Tài liệu UML", "fig_seq", width_inches=6.3, cite_ref=14)
 
     add_h3(doc, "2.3.4. Biểu đồ lớp (Class Diagram)", "sec_2_3_4")
     add_h4(doc, "2.3.4.1–2.3.4.3. Xác định các lớp, thuộc tính, phương thức và mối quan hệ", "sec_2_3_4_1")
-    add_para(doc, "Mô hình hướng đối tượng của hệ thống được tổ chức thành 3 nhóm lớp rõ ràng theo kiến trúc phân tầng [8]: (1) Nhóm lớp Thực thể (Entity Classes) tương ứng 28 thực thể dữ liệu; (2) Nhóm lớp Dịch vụ Nghiệp vụ (Business Services: xử lý Auto-Ưu tiên SLA, AI tư vấn/quản trị, xác thực & phân quyền); (3) Nhóm lớp Truy xuất Dữ liệu (Data Access) quản lý kết nối tới cơ sở dữ liệu 28 bảng. Bảng 2.12 tóm lược các lớp nòng cốt và Hình 2.11 trình bày Biểu đồ Lớp hoàn chỉnh.", citations=[8])
+    add_para(doc, "Mô hình hướng đối tượng của hệ thống được tổ chức thành 3 nhóm lớp rõ ràng theo kiến trúc phân tầng [8, 14]: (1) Nhóm lớp Thực thể (Entity Classes) tương ứng 28 thực thể dữ liệu; (2) Nhóm lớp Dịch vụ Nghiệp vụ (Business Services: xử lý Auto-Ưu tiên SLA, AI tư vấn/quản trị, xác thực & phân quyền); (3) Nhóm lớp Truy xuất Dữ liệu (Data Access) quản lý kết nối tới cơ sở dữ liệu 28 bảng. Bảng 2.13 tóm lược các lớp nòng cốt và Hình 2.11 trình bày Biểu đồ Lớp hoàn chỉnh.", citations=[8, 14])
     add_table(doc, ["Tên Lớp (Class)", "Nhóm lớp", "Thuộc tính trọng tâm", "Phương thức nghiệp vụ chính"], [
         ["VehicleModel & VehicleInventoryItem", "Lớp Thực thể", "ModelId, FuelType, BasePrice, VinNumber, CostPrice, SellingPrice, Status, BatterySoHPercent", "GetAvailableVins(), CalcTco5Years(), ReserveVin(), IsFifoPreferred()"],
         ["VehicleOrder & Customer", "Lớp Thực thể", "OrderCode, TotalOnRoadPrice, DepositAmount, RowVersion, VipTier, LoyaltyPoints", "CalcOnRoadPrice(), CalcMonthlyLoan(), CalcCommission(), UpgradeVipTier()"],
@@ -230,9 +240,9 @@ def build_ch2_3(doc, part: str = "full"):
         ["AutonomousOpsService", "Lớp Nghiệp vụ", "AutomationRules, PriorityWorkQueue, AiManagementInsights", "ComputePriorityProfile(), SelectOptimalAssignee(), RunOptimization(), ExecuteAiDirective(), CheckStaffPermission()"],
         ["AiAdvisorService", "Lớp AI Hỗ trợ", "KnowledgeBase, AiConversations, SystemSettings", "AdviseCustomer(), AdviseExecutive(), SummarizeMetrics()"],
         ["ShowroomDataContext", "Lớp Dữ liệu", "28 tập thực thể quan hệ (AutoVerseDB)", "SaveChanges(), BeginTransaction(), NotifyStateChanged()"],
-    ], "Bảng 2.12: Đặc tả các Lớp thực thể & Lớp xử lý nghiệp vụ cốt lõi", "tbl_classes", [1.45, 0.95, 1.9, 2.0])
+    ], "Bảng 2.13: Đặc tả các Lớp thực thể và Lớp xử lý nghiệp vụ cốt lõi", "tbl_classes", [1.45, 0.95, 1.9, 2.0])
 
     add_h4(doc, "2.3.4.4. Xây dựng biểu đồ lớp (Class Diagram)", "sec_2_3_4_4")
     add_figure(doc, "fig_class_diagram.png",
-               "Hình 14: Biểu đồ Lớp Chi tiết (UML Class Diagram) của Hệ thống Quản lý Showroom",
-               "Tác giả thiết kế theo chuẩn OMG UML 2.5.1", "fig_class", width_inches=6.35, cite_ref=5)
+               "Hình 2.11: Biểu đồ Lớp Chi tiết (UML Class Diagram) của Hệ thống Quản lý Showroom",
+               "Tác giả thiết kế theo Giáo trình PTTKHTTT PTIT & Tài liệu UML", "fig_class", width_inches=6.35, cite_ref=14)
