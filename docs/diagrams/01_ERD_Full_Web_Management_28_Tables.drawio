@@ -1,12 +1,12 @@
 <mxfile host="app.diagrams.net" modified="2026-12-24T16:25:00.000Z" agent="AutoVerse Enterprise Architect" version="24.7.17">
-  <diagram id="erd-full-28-tables" name="1. ERD Toàn bộ 28 Bảng Quản lý Web &amp; ERP (3NF)">
+  <diagram id="erd-full-28-tables" name="1. ERD Toàn bộ 28 Bảng Hệ thống Quản lý Showroom Ô tô Điện và Xăng (3NF)">
     <mxGraphModel dx="2400" dy="1550" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2650" pageHeight="1820" math="0" shadow="1">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
 
         <!-- MASTER HEADER -->
-        <mxCell id="hdr" value="AUTOVERSE ATELIER &amp; ENTERPRISE DMS — SƠ ĐỒ ERD QUẢN LÝ TOÀN BỘ HỆ THỐNG WEB, MOBILE APP, AUTO-ƯU TIÊN, AI QUẢN TRỊ &amp; RBAC (28 BẢNG CHUẨN 3NF — SQL SERVER)&#xa;Schema SQL: database/01_schema.sql | Seed: database/02_seed.sql | Views &amp; SP: database/03_views_procedures.sql | ORM: src/AutoVerse.Api/Data/AutoVerseDbContext.cs &amp; Models/Entities.cs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#111115;strokeColor=#D4AF37;strokeWidth=2.5;fontColor=#F5DFB0;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+        <mxCell id="hdr" value="HỆ THỐNG QUẢN LÝ SHOWROOM Ô TÔ ĐIỆN VÀ XĂNG — SƠ ĐỒ THỰC THỂ LIÊN KẾT (ERD) TOÀN BỘ 28 BẢNG CƠ SỞ DỮ LIỆU (CHUẨN 3NF)&#xa;Bao gồm 5 Phân hệ nghiệp vụ: Tổ chức &amp; RBAC 2 cấp (8 bảng) | Danh mục Xe &amp; Kho VIN (5 bảng) | Bán hàng, CRM &amp; Hợp đồng (6 bảng) | Xưởng 5S &amp; Trạm sạc EV (4 bảng) | Auto-Ưu tiên SLA &amp; AI Hỗ trợ (5 bảng)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#111115;strokeColor=#D4AF37;strokeWidth=2.5;fontColor=#F5DFB0;fontSize=15;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="30" y="20" width="2590" height="65" as="geometry" />
         </mxCell>
 

@@ -224,9 +224,9 @@ def generate_all_diagrams():
     banner = patches.FancyBboxPatch((0.25, 13.68), 22.0, 0.62, boxstyle="round,pad=0.02,rounding_size=0.08",
                                     facecolor="#0F172A", edgecolor="#B45309", linewidth=2.0)
     ax.add_patch(banner)
-    ax.text(11.25, 14.08, "SƠ ĐỒ CẤU TRÚC CƠ SỞ DỮ LIỆU ERD — TOÀN BỘ 28 BẢNG QUẢN LÝ HỆ THỐNG AUTOVERSEDB (CHUẨN 3NF — SQL SERVER)",
-            color="#F5DFB0", fontsize=13.5, fontweight="bold", ha="center", va="center")
-    ax.text(11.25, 13.81, "Khớp 100% với database/01_schema.sql & docs/diagrams/01_ERD_Full_Web_Management_28_Tables.drawio   |   Ký hiệu: PK = Khóa chính • FK = Khóa ngoại • PF = PK+FK • UQ = Duy nhất • (1)---(N) = Quan hệ 1-Nhiều",
+    ax.text(11.25, 14.08, "SƠ ĐỒ THỰC THỂ – LIÊN KẾT (ERD) TOÀN BỘ 28 BẢNG CƠ SỞ DỮ LIỆU — HỆ THỐNG QUẢN LÝ SHOWROOM Ô TÔ ĐIỆN VÀ XĂNG (3NF)",
+            color="#F5DFB0", fontsize=12.8, fontweight="bold", ha="center", va="center")
+    ax.text(11.25, 13.81, "Đồng bộ 100% với file gốc Draw.io 01_ERD_Full_Web_Management_28_Tables.drawio   |   Ký hiệu: PK = Khóa chính • FK = Khóa ngoại • PF = PK+FK • UQ = Duy nhất • (1)---(N) = Quan hệ 1-Nhiều",
             color="#CBD5E1", fontsize=8.4, ha="center", va="center")
 
     # 5 Domain Swimlane Backgrounds
