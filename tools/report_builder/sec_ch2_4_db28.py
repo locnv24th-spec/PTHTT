@@ -231,11 +231,11 @@ def build_ch2_4(doc, part: str = "full"):
     add_para(doc, "Không tồn tại phụ thuộc hàm bộ phận vào một phần của khóa chính tổ hợp. Tại hai bảng có khóa chính tổ hợp là RolePermissions(RoleId, FeatureId) -> {CanView, CanEdit} và ServiceOrderParts(ServiceId, PartId) -> {Quantity, UnitPriceSnapshot, LineTotal}, mọi thuộc tính không khóa đều phụ thuộc hàm đầy đủ vào toàn bộ cặp khóa chính.", "Đạt Dạng chuẩn 2 (2NF): ", bullet=True)
     add_para(doc, "Loại bỏ hoàn toàn phụ thuộc hàm bắc cầu (Transitive Dependency). Ví dụ: thay vì lưu BrandName, Country trực tiếp trong VehicleInventory (InventoryId -> ModelId -> BrandId -> BrandName), hệ thống tách chuẩn hóa thành 4 bảng Brands, VehicleCategories, VehicleModels và VehicleInventory; tương tự tách BaseMonthlySalary và CommissionRatePercent từ Employees sang Roles để khi điều chỉnh chính sách lương theo chức danh chỉ cần cập nhật tại duy nhất 1 dòng trong bảng Roles.", "Đạt Dạng chuẩn 3 (3NF): ", bullet=True)
 
-    add_h3(doc, "2.4.3. Sơ đồ cơ sở dữ liệu vật lý & Kiến trúc 3 tầng triển khai", "sec_2_4_3")
-    add_para(doc, "Cơ sở dữ liệu vật lý AutoVerseDB được triển khai trên Microsoft SQL Server Express (instance .\\SQLEXPRESS) và ánh xạ trực tiếp qua Entity Framework Core 8 (AutoVerseDbContext.cs) phục vụ đồng thời Web Showroom, Cổng DMS/ERP và Mobile App PWA (Hình 2.12).")
+    add_h3(doc, "2.4.3. Sơ đồ cơ sở dữ liệu vật lý & Kiến trúc 3 tầng logic", "sec_2_4_3")
+    add_para(doc, "Cơ sở dữ liệu vật lý AutoVerseDB (28 bảng chuẩn 3NF) được thiết kế trên hệ quản trị cơ sở dữ liệu quan hệ Microsoft SQL Server, đặt tại tầng Dữ liệu trong mô hình kiến trúc thiết kế 3 tầng logic (Tầng Giao diện người dùng – Tầng Xử lý nghiệp vụ – Tầng Cơ sở dữ liệu) nhằm đảm bảo tính độc lập dữ liệu và khả năng mở rộng lâu dài cho Showroom (Hình 2.12).")
     add_figure(doc, "fig_05_system_architecture_codemap.png",
-               "Hình 2.12: Kiến trúc 3 Tầng Web Atelier – Mobile PWA – Online Server & Bản đồ File Code",
-               "Đồng bộ với docs/diagrams/02_System_Architecture_And_CodeMap.drawio", "fig_arch", width_inches=6.3, cite_ref=8)
+               "Hình 2.12: Mô hình Kiến trúc Thiết kế 3 Tầng Logic của Hệ thống Quản lý Showroom",
+               "Tác giả thiết kế mô hình kiến trúc tổng thể 3 tầng", "fig_arch", width_inches=6.3, cite_ref=10)
 
     if part == "a":
         return
@@ -256,8 +256,8 @@ def build_ch2_4(doc, part: str = "full"):
         )
 
     add_h3(doc, "2.4.5. Các ràng buộc toàn vẹn dữ liệu, Views & Stored Procedure", "sec_2_4_5")
-    add_para(doc, "Toàn vẹn dữ liệu của AutoVerseDB được bảo vệ đồng thời ở hai lớp (SQL Server Constraints và EF Core Domain Validation):", citations=[7, 9])
+    add_para(doc, "Toàn vẹn dữ liệu của 28 bảng được bảo vệ chặt chẽ bằng các ràng buộc mức cơ sở dữ liệu quan hệ [7, 9]:", citations=[7, 9])
     add_para(doc, "28 khóa chính IDENTITY/Composite và hơn 30 khóa ngoại FOREIGN KEY bảo đảm không phát sinh bản ghi mồ côi; áp dụng ON DELETE CASCADE hợp lý trên RolePermissions, VehicleTrimsAndColors và ServiceOrderParts.", "Toàn vẹn thực thể & tham chiếu (PK/FK): ", bullet=True)
     add_para(doc, "Các ràng buộc UNIQUE trên Email, EmployeeCode, CustomerCode, VinNumber, QrCodeToken, OrderCode và cặp (EmployeeId, WorkDate); các ràng buộc CHECK kiểm soát miền giá trị chặt chẽ (FuelType, Status, PriorityScore 0..100, BasePrice > 0, StockQuantity >= 0).", "Toàn vẹn miền giá trị & duy nhất (CHECK/UNIQUE): ", bullet=True)
-    add_para(doc, "Cột RowVersion (ROWVERSION) trên bảng VehicleOrders phối hợp với Entity Framework Core 8 [9] chống xung đột đặt cọc đồng thời trên cùng 1 số khung VIN từ Web và Mobile App.", "Kiểm soát tranh chấp đồng thời (Optimistic Concurrency): ", bullet=True)
-    add_para(doc, "2 Views tổng hợp (vw_SalesByFuelType, vw_EmployeePayrollCommission) phục vụ tức thời cho BI Dashboard và Bảng lương Hoa hồng; 1 Stored Procedure (sp_UpgradeCustomerVipTier) tự động nâng hạng thẻ khách hàng theo điểm tích lũy trong database/03_views_procedures.sql.", "Views thống kê & Stored Procedure: ", bullet=True)
+    add_para(doc, "Cột RowVersion (ROWVERSION) trên bảng VehicleOrders hỗ trợ cơ chế khóa lạc quan [9], chống xung đột đặt cọc đồng thời trên cùng 1 số khung VIN.", "Kiểm soát tranh chấp đồng thời (Optimistic Concurrency): ", bullet=True)
+    add_para(doc, "Thiết kế 2 khung nhìn tổng hợp (vw_SalesByFuelType, vw_EmployeePayrollCommission) phục vụ báo cáo doanh thu & bảng lương hoa hồng, cùng 1 thủ tục lưu trữ (sp_UpgradeCustomerVipTier) tự động nâng hạng thẻ khách hàng theo điểm tích lũy.", "Views thống kê & Stored Procedure: ", bullet=True)

@@ -16,7 +16,7 @@ from docx_helpers import (
     add_bookmark, add_toc_entry, IMG_DIR, BACKUP_IMG_DIR
 )
 
-# 15 Verified Academic & Technical References with 2-way link targets!
+# 15 Verified Academic & Domain References (pure PTTKHTTT + Automotive EV/ICE standards) with 2-way links!
 REFERENCES = [
     (1, "Chính phủ nước CHXHCN Việt Nam (2025). Nghị định số 51/2025/NĐ-CP ngày 01/03/2025 sửa đổi, bổ sung Nghị định 10/2022/NĐ-CP gia hạn mức thu lệ phí trước bạ lần đầu 0% đối với ô tô điện chạy pin đến hết 28/02/2027.", "https://vanban.chinhphu.vn/?pageid=27160&docid=212872", "sec_2_1_1", "Mục 2.1.1 & 2.5.4"),
     (2, "International Energy Agency — IEA (2025). Global EV Outlook 2025: Expanding sales in diverse markets (Doanh số xe điện toàn cầu vượt 17 triệu xe, chiếm >20% thị phần ô tô mới).", "https://www.iea.org/reports/global-ev-outlook-2025", "sec_lmd", "Lời mở đầu & 2.1.1"),
@@ -24,15 +24,15 @@ REFERENCES = [
     (4, "Chen, P. P. (1976). The Entity-Relationship Model — Toward a Unified View of Data. ACM Transactions on Database Systems, 1(1), 9–36.", "https://dl.acm.org/doi/10.1145/320434.320440", "sec_1_2_3", "Mục 1.2.3 & 2.2.3"),
     (5, "Object Management Group — OMG (2017). Unified Modeling Language (UML) Specification Version 2.5.1 (Use Case, Activity, Sequence, Class Diagrams).", "https://www.omg.org/spec/UML/2.5.1/", "sec_1_3_1", "Mục 1.3 & 2.3"),
     (6, "Elmasri, R., & Navathe, S. B. (2016). Fundamentals of Database Systems (7th Edition). Pearson — Quy tắc chuyển đổi ER sang mô hình quan hệ và chuẩn hóa 1NF, 2NF, 3NF.", "https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000003546", "sec_2_4_2", "Mục 2.4.1 & 2.4.2"),
-    (7, "Microsoft Learn (2025). SQL Server Database Normalization Description & Relational Integrity Constraints (PK, FK, CHECK, UNIQUE).", "https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description", "sec_2_4_5", "Mục 2.4.5"),
-    (8, "Microsoft Learn (2025). Overview of ASP.NET Core SignalR — Kiến trúc truyền thông thời gian thực WebSocket giữa Server và đa nền tảng Client.", "https://learn.microsoft.com/en-us/aspnet/core/signalr/introduction", "sec_2_3_3", "Mục 2.3.3 & 2.5.11"),
-    (9, "Microsoft Learn (2025). Entity Framework Core — Handling Concurrency Conflicts (RowVersion / Timestamp) chống xung đột ghi đồng thời.", "https://learn.microsoft.com/en-us/ef/core/saving/concurrency", "sec_2_4_5", "Mục 2.1.8 & 2.4.5"),
-    (10, "IETF — Jones, M., Bradley, J., & Sakimura, N. (2015). RFC 7519: JSON Web Token (JWT) Standard for Stateless API Authentication.", "https://datatracker.ietf.org/doc/html/rfc7519", "sec_2_5_1", "Mục 2.1.7 & 2.5.1"),
+    (7, "Microsoft Learn (2025). Database Normalization Description & Relational Integrity Constraints (PK, FK, CHECK, UNIQUE) trong thiết kế CSDL quan hệ.", "https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description", "sec_2_4_5", "Mục 2.4.2 & 2.4.5"),
+    (8, "Dennis, A., Wixom, B. H., & Tegarden, D. (2020). Systems Analysis and Design: An Object-Oriented Approach with UML (6th Edition). Wiley.", "https://www.wiley.com/en-us/Systems+Analysis+and+Design%3A+An+Object+Oriented+Approach+with+UML%2C+6th+Edition-p-9781119561217", "sec_2_3_3", "Mục 2.3.3 & 2.3.4"),
+    (9, "Silberschatz, A., Korth, H. F., & Sudarshan, S. (2020). Database System Concepts (7th Edition). McGraw-Hill — Kiểm soát đồng thời (Concurrency Control) và giao dịch ACID.", "https://www.db-book.com/", "sec_2_4_5", "Mục 2.1.7 & 2.4.5"),
+    (10, "Sommerville, I. (2016). Software Engineering (10th Edition). Pearson — Đặc tả yêu cầu chức năng, yêu cầu phi chức năng và thiết kế kiến trúc hệ thống.", "https://iansommerville.com/software-engineering-book/", "sec_2_1_6", "Mục 2.1.6 & 2.1.7"),
     (11, "NIST (2024). Role-Based Access Control (RBAC) Standard — Mô hình kiểm soát truy cập theo vai trò tách biệt quyền Xem (View) và Sửa (Edit).", "https://csrc.nist.gov/projects/role-based-access-control", "sec_2_5_11", "Mục 2.1.8 & 2.5.11"),
-    (12, "React Team / Meta (2025). React Official Documentation — Component-Based UI Architecture, State & Concurrent Rendering.", "https://react.dev/", "sec_2_5_2", "Mục 2.5.2"),
-    (13, "Google web.dev (2025). Progressive Web Apps (PWA) Architecture — Web App Manifest, Service Worker & Mobile Installation.", "https://web.dev/explore/progressive-web-apps", "sec_2_5_11", "Mục 2.5.11"),
-    (14, "Google AI for Developers (2025). Gemini API Documentation — Generating Content with Live Retrieval-Augmented Context (RAG).", "https://ai.google.dev/gemini-api/docs", "sec_2_5_6", "Mục 2.5.6 & 2.5.8"),
-    (15, "Cloudflare Developers (2025). Cloudflare Tunnel (cloudflared) — Secure Outbound-Only Public HTTPS Publishing.", "https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/", "sec_kl", "Kết luận & Triển khai"),
+    (12, "Nielsen, J. (2024). 10 Usability Heuristics for User Interface Design. Nielsen Norman Group — Nguyên tắc thiết kế giao diện người dùng (UI/UX) trực quan.", "https://www.nngroup.com/articles/ten-usability-heuristics/", "sec_2_5_2", "Mục 2.5 & 2.5.2"),
+    (13, "W3C (2024). HTML Living Standard & Web Content Accessibility Guidelines (WCAG) — Chuẩn thiết kế giao diện Web và giao diện di động minh họa.", "https://www.w3.org/WAI/standards-guidelines/wcag/", "sec_2_5_11", "Mục 2.5.11"),
+    (14, "Russell, S., & Norvig, P. (2021). Artificial Intelligence: A Modern Approach (4th Edition). Pearson — Ứng dụng AI hỗ trợ tư vấn và ra quyết định quản trị.", "https://aima.cs.berkeley.edu/", "sec_2_5_6", "Mục 2.5.6 & 2.5.8"),
+    (15, "ISO/IEC 25010 (2023). Systems and software Quality Requirements and Evaluation (SQuaRE) — Bộ tiêu chuẩn chất lượng hệ thống thông tin.", "https://iso25000.com/index.php/en/iso-25000-standards/iso-25010", "sec_kl", "Mục 2.1.7 & Kết luận"),
 ]
 
 TOC_ITEMS = [
@@ -59,7 +59,7 @@ TOC_ITEMS = [
     ("1.3.4. Biểu đồ lớp (Class Diagram)", "sec_1_3_4", 2),
     ("CHƯƠNG 2. NỘI DUNG THỰC HIỆN", "ch2", 0),
     ("2.1. Mô tả bài toán", "sec_2_1", 1),
-    ("2.1.1. Giới thiệu doanh nghiệp và hệ sinh thái AutoVerse Vietnam", "sec_2_1_1", 2),
+    ("2.1.1. Giới thiệu bài toán quản lý Showroom ô tô điện và xăng", "sec_2_1_1", 2),
     ("2.1.2. Khảo sát hiện trạng hệ thống & Cơ cấu phòng ban", "sec_2_1_2", 2),
     ("2.1.3. Mô tả các quy trình nghiệp vụ cốt lõi", "sec_2_1_3", 2),
     ("2.1.4. Các biểu mẫu sử dụng trong hệ thống", "sec_2_1_4", 2),
@@ -79,68 +79,66 @@ TOC_ITEMS = [
     ("2.4. Thiết kế cơ sở dữ liệu (28 Bảng chuẩn 3NF)", "sec_2_4", 1),
     ("2.4.1. Chuyển đổi mô hình thực thể – liên kết sang mô hình quan hệ", "sec_2_4_1", 2),
     ("2.4.2. Chuẩn hóa cơ sở dữ liệu (1NF → 2NF → 3NF)", "sec_2_4_2", 2),
-    ("2.4.3. Sơ đồ cơ sở dữ liệu vật lý & Kiến trúc triển khai", "sec_2_4_3", 2),
+    ("2.4.3. Sơ đồ cơ sở dữ liệu vật lý & Kiến trúc 3 tầng logic", "sec_2_4_3", 2),
     ("2.4.4. Đặc tả cấu trúc chi tiết toàn bộ 28 bảng dữ liệu (Data Dictionary)", "sec_2_4_4", 2),
     ("2.4.5. Các ràng buộc toàn vẹn dữ liệu, Views & Stored Procedure", "sec_2_4_5", 2),
-    ("2.5. Thiết kế giao diện màn hình (11 Nhóm Giao diện v3.0)", "sec_2_5", 1),
-    ("2.5.1. Giao diện đăng nhập, đăng ký AutoVerse ID & Xác thực Nhân sự", "sec_2_5_1", 2),
-    ("2.5.2. Giao diện trang chủ Showroom Hạng Sang (AutoVerse Atelier)", "sec_2_5_2", 2),
-    ("2.5.3. Giao diện quản lý danh mục 8 dòng xe & Sắp xếp Auto-Priority", "sec_2_5_3", 2),
-    ("2.5.4. Giao diện cấu hình Bespoke theo Tỉnh/Thành & Phiếu Báo giá A4", "sec_2_5_4", 2),
+    ("2.5. Thiết kế giao diện màn hình (11 Nhóm Giao diện mẫu HTML minh họa)", "sec_2_5", 1),
+    ("2.5.1. Giao diện đăng nhập, đăng ký khách hàng & xác thực nhân sự", "sec_2_5_1", 2),
+    ("2.5.2. Giao diện trang chủ Showroom ô tô điện và xăng (mẫu HTML)", "sec_2_5_2", 2),
+    ("2.5.3. Giao diện danh mục 8 dòng xe điện/xăng & sắp xếp ưu tiên", "sec_2_5_3", 2),
+    ("2.5.4. Giao diện cấu hình xe theo tỉnh/thành & phiếu báo giá A4", "sec_2_5_4", 2),
     ("2.5.5. Giao diện so sánh 3 xe, phân tích TCO 5 năm & lịch trả góp", "sec_2_5_5", 2),
-    ("2.5.6. Giao diện đặt lịch lái thử riêng tư (QR Pass) & Trợ lý AI Concierge", "sec_2_5_6", 2),
-    ("2.5.7. Giao diện Trung tâm Điều hành Executive BI & Báo cáo thống kê", "sec_2_5_7", 2),
-    ("2.5.8. Giao diện Điều phối Auto-Ưu tiên SLA & AI Quản trị 1 Chạm", "sec_2_5_8", 2),
-    ("2.5.9. Giao diện quản lý kho VIN, CRM, Hợp đồng A4 & Xưởng 5S / Sạc 350kW", "sec_2_5_9", 2),
+    ("2.5.6. Giao diện đặt lịch lái thử (QR Pass) & trợ lý AI tư vấn", "sec_2_5_6", 2),
+    ("2.5.7. Giao diện Trung tâm Điều hành Executive BI & báo cáo thống kê", "sec_2_5_7", 2),
+    ("2.5.8. Giao diện điều phối Auto-Ưu tiên SLA & AI hỗ trợ quản trị", "sec_2_5_8", 2),
+    ("2.5.9. Giao diện quản lý kho VIN, CRM, Hợp đồng A4 & Xưởng 5S / Sạc EV", "sec_2_5_9", 2),
     ("2.5.10. Giao diện quản lý tài khoản nhân sự, 6 vai trò & bảng lương hoa hồng", "sec_2_5_10", 2),
-    ("2.5.11. Giao diện ma trận phân quyền RBAC 18×6, Audit Logs & Mobile App PWA", "sec_2_5_11", 2),
+    ("2.5.11. Giao diện ma trận phân quyền RBAC 18×6 & giao diện di động mẫu HTML", "sec_2_5_11", 2),
     ("KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN", "sec_kl", 0),
     ("TÀI LIỆU THAM KHẢO (15 NGUỒN CHÍNH THỐNG)", "sec_refs", 0),
 ]
 
 FIGURES_LIST = [
-    ("Hình 2.1: Sơ đồ Phân cấp Chức năng (BFD) & Cơ cấu Phòng ban AutoVerse Enterprise", "fig_bfd"),
+    ("Hình 2.1: Sơ đồ Phân cấp Chức năng (BFD) & Cơ cấu Phòng ban Showroom", "fig_bfd"),
     ("Hình 2.2: Sơ đồ Luồng dữ liệu Mức Ngữ cảnh (DFD Context Diagram)", "fig_dfd_ctx"),
     ("Hình 2.3: Sơ đồ Luồng dữ liệu Mức 0 (DFD Level 0 — 5 Tiến trình & 5 Kho dữ liệu)", "fig_dfd_l0"),
-    ("Hình 2.4: Sơ đồ Luồng dữ liệu Mức 1 (DFD Level 1 — Phân rã Bán hàng/VIN & Auto-Priority)", "fig_dfd_l1"),
-    ("Hình 2.5: Sơ đồ Cấu trúc Thực thể – Liên kết (ERD) Toàn bộ 28 Bảng AutoVerseDB (3NF)", "fig_erd28"),
+    ("Hình 2.4: Sơ đồ Luồng dữ liệu Mức 1 (DFD Level 1 — Bán hàng/VIN & Auto-Priority)", "fig_dfd_l1"),
+    ("Hình 2.5: Sơ đồ Thực thể – Liên kết (ERD) Toàn bộ 28 Bảng CSDL (3NF)", "fig_erd28"),
     ("Hình 2.6: Biểu đồ Ca sử dụng Tổng quát (Use Case Diagram)", "fig_uc_gen"),
     ("Hình 2.7: Biểu đồ Ca sử dụng Chi tiết 3 Phân hệ (<<include>> & <<extend>>)", "fig_uc_det"),
-    ("Hình 2.8: Biểu đồ Hoạt động (Activity Diagram) — Đặt cọc VIN, Auto-Priority & Hợp đồng A4", "fig_act"),
-    ("Hình 2.9: Cơ chế Logic Auto-Ưu tiên (0–100đ), SLA, AI Quản trị & RBAC 2 Cấp", "fig_auto_logic"),
-    ("Hình 2.10: Biểu đồ Tuần tự (Sequence Diagram) — Đặt cọc Khóa VIN & Đồng bộ Realtime", "fig_seq"),
-    ("Hình 2.11: Biểu đồ Lớp Chi tiết (UML Class Diagram) — Kiến trúc AutoVerse.Api (.NET 8)", "fig_class"),
-    ("Hình 2.12: Kiến trúc 3 Tầng Web Atelier – Mobile PWA – Online Server & Bản đồ File Code", "fig_arch"),
-    ("Hình 2.13: Giao diện Trang chủ Showroom Hạng Sang AutoVerse Bespoke Atelier (v3.0)", "fig_ui_hero"),
-    ("Hình 2.14: Giao diện Bộ sưu tập 8 Dòng xe Điện/Hybrid/Xăng & Sắp xếp Auto-Priority", "fig_ui_col"),
-    ("Hình 2.15: Giao diện Cấu hình Bespoke theo Tỉnh/Thành & Phiếu Báo Giá Lăn Bánh A4", "fig_ui_cfg"),
-    ("Hình 2.16: Giao diện Phân tích Tổng Chi phí Sở hữu 5 Năm (TCO) Xe Điện vs Xe Xăng", "fig_ui_tco"),
-    ("Hình 2.17: Giao diện Đặt lịch Lái thử Riêng tư (Auto-Priority SLA) & Trợ lý AI Concierge", "fig_ui_ai"),
-    ("Hình 2.18: Giao diện Trung tâm Điều hành Doanh nghiệp — Executive BI Command", "fig_ui_bi"),
-    ("Hình 2.19: Giao diện Điều phối Auto-Ưu tiên SLA, Chỉ thị AI Quản trị 1 Chạm & Copilot", "fig_ui_ops"),
-    ("Hình 2.20: Giao diện Quản lý Tài khoản Nhân sự, 6 Vai trò & Giám sát Tải SLA", "fig_ui_staff"),
-    ("Hình 2.21: Giao diện Ma trận Phân quyền Động RBAC 2 Cấp (18×6: Xem/Sửa) & Kiểm toán", "fig_ui_rbac"),
-    ("Hình 2.22: Giao diện Ứng dụng Di động AutoVerse Mobile PWA đồng bộ Realtime (SYNC)", "fig_ui_mob"),
+    ("Hình 2.8: Biểu đồ Hoạt động (Activity Diagram) — Đặt cọc VIN & Hợp đồng A4", "fig_act"),
+    ("Hình 2.9: Cơ chế Nghiệp vụ Auto-Ưu tiên (0–100đ), SLA, AI & RBAC 2 Cấp", "fig_auto_logic"),
+    ("Hình 2.10: Biểu đồ Tuần tự (Sequence Diagram) — Đặt cọc Khóa số khung VIN", "fig_seq"),
+    ("Hình 2.11: Biểu đồ Lớp Chi tiết (UML Class Diagram) của Hệ thống", "fig_class"),
+    ("Hình 2.12: Mô hình Kiến trúc Thiết kế 3 Tầng Logic của Hệ thống Quản lý Showroom", "fig_arch"),
+    ("Hình 2.13: Giao diện mẫu HTML — Trang chủ Showroom Ô tô Điện và Xăng", "fig_ui_hero"),
+    ("Hình 2.14: Giao diện mẫu HTML — Danh mục 8 Dòng xe Điện/Hybrid/Xăng", "fig_ui_col"),
+    ("Hình 2.15: Giao diện mẫu HTML — Cấu hình Xe theo Tỉnh/Thành & Báo giá A4", "fig_ui_cfg"),
+    ("Hình 2.16: Giao diện mẫu HTML — Phân tích Tổng Chi phí Sở hữu 5 Năm (TCO)", "fig_ui_tco"),
+    ("Hình 2.17: Giao diện mẫu HTML — Đặt lịch Lái thử QR & Trợ lý AI Tư vấn", "fig_ui_ai"),
+    ("Hình 2.18: Giao diện thiết kế — Trung tâm Điều hành Thống kê (Executive BI)", "fig_ui_bi"),
+    ("Hình 2.19: Giao diện thiết kế — Điều phối Auto-Ưu tiên SLA & AI Quản trị", "fig_ui_ops"),
+    ("Hình 2.20: Giao diện thiết kế — Quản lý Tài khoản Nhân sự, 6 Vai trò & SLA", "fig_ui_staff"),
+    ("Hình 2.21: Giao diện thiết kế — Ma trận Phân quyền RBAC 2 Cấp (18×6) & Audit", "fig_ui_rbac"),
+    ("Hình 2.22: Giao diện mẫu HTML Di động — Tra cứu Xe, QR Pass & Trạm sạc EV", "fig_ui_mob"),
 ]
 
 TABLES_LIST = [
     ("Bảng 1.1: Danh mục Các từ viết tắt chuyên ngành sử dụng trong báo cáo", "tbl_abbr"),
     ("Bảng 1.2: So sánh phương pháp Phân tích Hướng cấu trúc và Hướng đối tượng", "tbl_cmp_method"),
-    ("Bảng 2.1: Cơ cấu tổ chức 5 Phòng ban và 6 Chức danh vận hành tại AutoVerse Vietnam", "tbl_org"),
+    ("Bảng 2.1: Cơ cấu tổ chức 5 Phòng ban và 6 Chức danh vận hành tại Showroom", "tbl_org"),
     ("Bảng 2.2: Danh mục 6 Biểu mẫu nghiệp vụ chuẩn sử dụng trong hệ thống", "tbl_forms"),
     ("Bảng 2.3: Tổng hợp Yêu cầu Chức năng theo 5 Khối nghiệp vụ", "tbl_fr"),
-    ("Bảng 2.4: Tổng hợp Yêu cầu Phi chức năng (Hiệu năng, Bảo mật, Đồng bộ, Khả dụng)", "tbl_nfr"),
-    ("Bảng 2.5: Đặc tả 6 Luật Tự động Chấm điểm & Phân bổ SLA (AutomationRules)", "tbl_rules"),
-    ("Bảng 2.6: Danh mục 4 Chỉ thị AI Quản trị Thực thi Tự động 1 Chạm (AiManagementInsights)", "tbl_ai_ops"),
-    ("Bảng 2.7: Ma trận Phân quyền 6 Vai trò Nhân sự & Admin (Tách biệt Quyền Xem & Sửa)", "tbl_rbac6"),
-    ("Bảng 2.8: Tổng hợp 28 Thực thể dữ liệu và phân nhóm nghiệp vụ trong AutoVerseDB", "tbl_ent28"),
+    ("Bảng 2.4: Tổng hợp Yêu cầu Phi chức năng của hệ thống", "tbl_nfr"),
+    ("Bảng 2.5: Đặc tả 6 Luật Nghiệp vụ Auto-Ưu tiên & Phân bổ SLA", "tbl_rules"),
+    ("Bảng 2.6: Danh mục 4 Chỉ thị Nghiệp vụ AI Hỗ trợ Quản trị", "tbl_ai_ops"),
+    ("Bảng 2.7: Ma trận Phân quyền 6 Vai trò Nhân sự & Admin (Xem / Sửa)", "tbl_rbac6"),
+    ("Bảng 2.8: Tổng hợp 28 Thực thể dữ liệu và phân nhóm nghiệp vụ", "tbl_ent28"),
     ("Bảng 2.9: Danh mục các Mối liên kết (Relationships) trọng tâm giữa các thực thể", "tbl_rels"),
-    ("Bảng 2.10: Danh mục 8 Tác nhân (Actors) tương tác với hệ thống AutoVerse", "tbl_actors"),
-    ("Bảng 2.11: Đặc tả Chi tiết 6 Ca sử dụng (Use Cases) Trọng tâm của Hệ thống", "tbl_uc_spec"),
-    ("Bảng 2.12: Đặc tả Lớp thực thể & Lớp dịch vụ cốt lõi trong Biểu đồ Lớp", "tbl_classes"),
-    ("Bảng 2.13 – Bảng 2.40: Đặc tả cấu trúc chi tiết từng bảng (28 Bảng Data Dictionary)", "sec_2_4_4"),
-    ("Bảng 2.41: Bảng Đối chiếu 23 Chức năng Hệ thống ↔ File Mã nguồn (Code Map)", "tbl_codemap"),
-    ("Bảng 2.42: Kết quả Kiểm thử Tích hợp, Bảo mật RBAC 2 Cấp & Online HTTPS (12 Kịch bản)", "tbl_qa"),
+    ("Bảng 2.10: Danh mục 8 Tác nhân (Actors) tương tác với hệ thống", "tbl_actors"),
+    ("Bảng 2.11: Đặc tả Chi tiết 6 Ca sử dụng (Use Cases) Trọng tâm", "tbl_uc_spec"),
+    ("Bảng 2.12: Đặc tả các Lớp thực thể & Lớp xử lý nghiệp vụ cốt lõi", "tbl_classes"),
+    ("Bảng 2.13 – Bảng 2.40: Đặc tả cấu trúc chi tiết toàn bộ 28 bảng dữ liệu", "sec_2_4_4"),
 ]
 
 
@@ -232,12 +230,10 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     rc = p_title.add_run("ĐỀ TÀI:\n")
     rc.bold = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(13.5); rc.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
     rd = p_title.add_run(
-        "PHÂN TÍCH, THIẾT KẾ VÀ XÂY DỰNG HỆ SINH THÁI SHOWROOM Ô TÔ\n"
-        "XE ĐIỆN (EV) – HYBRID – XE XĂNG HẠNG SANG, TÍCH HỢP AI QUẢN TRỊ,\n"
-        "AUTO-ƯU TIÊN SLA, MOBILE APP PWA & HỆ THỐNG DMS/ERP\n"
-        "(AUTOVERSE ATELIER & AUTONOMOUS DMS)"
+        "PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG\n"
+        "QUẢN LÝ SHOWROOM Ô TÔ ĐIỆN VÀ XĂNG"
     )
-    rd.bold = True; rd.font.name = "Times New Roman"; rd.font.size = Pt(13.5); rd.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    rd.bold = True; rd.font.name = "Times New Roman"; rd.font.size = Pt(15); rd.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
     # Exact DLA Student/Lecturer info block (left-aligned bold, matching DLA template)
     info_lines = [
@@ -277,7 +273,7 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     add_h1(doc, "LỜI CẢM ƠN", "sec_camon")
     add_para(doc, "Đầu tiên, em xin gửi lời cảm ơn chân thành đến tập thể quý Thầy Cô Trường Đại học Kinh tế Công nghiệp Long An (DLA) và quý Thầy Cô Khoa Công nghệ đã tận tâm giảng dạy, trang bị những kiến thức nền tảng vững chắc về Phân tích Thiết kế Hệ thống Thông tin, Cơ sở dữ liệu quan hệ chuẩn hóa và Kỹ thuật phát triển phần mềm hiện đại.")
     add_para(doc, "Đặc biệt, em xin bày tỏ lòng biết ơn sâu sắc nhất tới Thầy ThS. Ngô Văn Linh – Giảng viên hướng dẫn môn Phân tích Thiết kế Hệ thống Thông tin (Lớp 24TH). Thầy đã trực tiếp hướng dẫn chi tiết về phương pháp tiếp cận bài toán, cấu trúc chuẩn mực của một bản đặc tả phân tích thiết kế hướng cấu trúc (BFD, DFD, ERD) kết hợp hướng đối tượng (UML Use Case, Activity, Sequence, Class), cũng như những yêu cầu thực tiễn để hệ thống triển khai khớp chặt chẽ với bản thiết kế.")
-    add_para(doc, "Trong suốt quá trình thực hiện đề tài \"Hệ sinh thái Showroom Ô tô Xe Điện – Hybrid – Xe Xăng Hạng Sang, Tích hợp AI Quản trị, Cơ chế Auto-Ưu tiên SLA, Mobile App PWA & Hệ thống DMS/ERP (AutoVerse Atelier & Autonomous DMS)\", em đã nỗ lực vận dụng tối đa kiến thức đã học kết hợp tìm hiểu các chuẩn công nghệ doanh nghiệp mới nhất. Tuy nhiên do thời gian và kinh nghiệm thực tế còn hạn chế, báo cáo khó tránh khỏi những thiếu sót. Em rất mong nhận được những nhận xét, góp ý quý báu từ Thầy để hoàn thiện hơn nữa kiến thức và hành trang nghề nghiệp của mình.")
+    add_para(doc, "Trong suốt quá trình thực hiện đề tài \"Phân tích và thiết kế hệ thống quản lý Showroom ô tô điện và xăng\", em đã nỗ lực vận dụng tối đa kiến thức đã học kết hợp tìm hiểu quy trình quản trị đại lý ô tô hiện đại. Tuy nhiên do thời gian và kinh nghiệm thực tế còn hạn chế, báo cáo khó tránh khỏi những thiếu sót. Em rất mong nhận được những nhận xét, góp ý quý báu từ Thầy để hoàn thiện hơn nữa kiến thức và hành trang nghề nghiệp của mình.")
     ps = doc.add_paragraph("\nXin chân thành cảm ơn Thầy!\nSinh viên thực hiện\nNguyễn Võ Phước Lộc – 2452010004")
     ps.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     for r in ps.runs: r.bold = True; r.font.name = "Times New Roman"; r.font.size = Pt(12.5)
@@ -330,18 +326,19 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
         ["RBAC", "Role-Based Access Control", "Kiểm soát truy cập theo vai trò (tách biệt CanView và CanEdit)"],
         ["RAG", "Retrieval-Augmented Generation", "Kỹ thuật AI truy xuất dữ liệu sống SQL Server trước khi phản hồi"],
         ["SoH / FIFO", "State of Health / First-In First-Out", "Sức khỏe pin cao áp EV (%) / Quy tắc ưu tiên xuất kho nhập trước"],
-        ["JWT / PWA / 3NF", "JSON Web Token / Progressive Web App / Third Normal Form", "Token xác thực API / Ứng dụng web di động / Chuẩn hóa CSDL bậc 3"],
+        ["HTML / UI", "HyperText Markup Language / User Interface", "Giao diện Web & di động mẫu dựng bằng HTML để minh họa thiết kế màn hình"],
+        ["3NF", "Third Normal Form", "Dạng chuẩn bậc 3 trong thiết kế cơ sở dữ liệu quan hệ"],
     ], "Bảng 1.1: Danh mục Các từ viết tắt chuyên ngành sử dụng trong báo cáo", "tbl_abbr", [1.2, 2.2, 2.9])
 
     doc.add_page_break()
 
     # ================= LỜI MỞ ĐẦU (ĐÚNG 5 MỤC THEO ẢNH GIẢNG VIÊN!) =================
     add_h1(doc, "LỜI MỞ ĐẦU", "sec_lmd")
-    add_para(doc, "Ngành công nghiệp ô tô thế giới đang bước vào giai đoạn tái cấu trúc toàn diện chưa từng có khi động cơ đốt trong (ICE) từng bước chuyển dịch sang xe lai điện (Hybrid PHEV) và xe thuần điện (EV). Theo báo cáo Global EV Outlook 2025 của Cơ quan Năng lượng Quốc tế (IEA), doanh số ô tô điện toàn cầu đã vượt mốc 17 triệu chiếc và chiếm trên 20% tổng lượng xe mới bán ra. Tại Việt Nam, Nghị định số 51/2025/NĐ-CP ban hành ngày 01/03/2025 của Chính phủ tiếp tục gia hạn chính sách miễn 100% lệ phí trước bạ lần đầu cho ô tô điện chạy pin đến hết ngày 28/02/2027. Trong bối cảnh đó, các tập đoàn phân phối ô tô hiện đại buộc phải bán và bảo dưỡng song song cả ba loại hình xe (Xăng – Hybrid – Điện) trên cùng một hệ thống số hóa đồng bộ. Tuy nhiên, phần lớn đại lý hiện nay vẫn vận hành phân mảnh giữa trang web giới thiệu tĩnh, bảng tính Excel quản lý kho số khung VIN và quy trình chăm sóc khách hàng thủ công không có cơ chế ưu tiên tự động. Chính vì vậy, đề tài \"Phân tích, thiết kế và xây dựng hệ sinh thái Showroom Ô tô Xe Điện – Hybrid – Xe Xăng Hạng Sang, tích hợp AI Quản trị, Cơ chế Auto-Ưu tiên SLA, Mobile App PWA & Hệ thống DMS/ERP (AutoVerse Atelier & Autonomous DMS)\" được lựa chọn để giải quyết triệt để bài toán thực tiễn này.", "1. Lý do chọn đề tài: ", citations=[1, 2])
-    add_para(doc, "Đề tài hướng tới ba mục tiêu trọng tâm: (i) Vận dụng chuẩn xác phương pháp luận Phân tích Thiết kế Hệ thống Thông tin kết hợp song song hai hướng tiếp cận — Hướng cấu trúc (BFD, DFD mức ngữ cảnh/0/1, ERD) và Hướng đối tượng (UML Use Case, Activity, Sequence, Class); (ii) Thiết kế và chuẩn hóa cơ sở dữ liệu quy mô doanh nghiệp gồm 28 bảng đạt chuẩn 3NF trên Microsoft SQL Server bảo đảm toàn vẹn dữ liệu tuyệt đối và chống xung đột đặt cọc trùng số khung VIN; (iii) Xây dựng hoàn chỉnh hệ sinh thái phần mềm chạy thực tế gồm Web Showroom hạng sang, Cổng điều hành DMS/ERP 10 phân hệ có Cơ chế Auto-Ưu tiên SLA, Trợ lý AI Concierge & AI Quản trị thực thi 1 chạm, Ma trận phân quyền RBAC 2 cấp (18×6) và Ứng dụng di động PWA đồng bộ thời gian thực qua SignalR.", "2. Mục tiêu đề tài: ")
-    add_para(doc, "Đối tượng nghiên cứu là toàn bộ quy trình nghiệp vụ kinh doanh, trưng bày, định giá, đặt cọc khóa VIN, lái thử QR, thu cũ đổi mới (Trade-In), bảo dưỡng xưởng dịch vụ 5S, quản lý trạm sạc EV 350kW, điều phối ưu tiên tự động SLA, chấm công tính hoa hồng và quản trị phân quyền nhân sự tại doanh nghiệp phân phối ô tô đa chi nhánh. Phạm vi nghiên cứu bao phủ 3 Showroom Flagship 5S (TP. Hồ Chí Minh, Hà Nội, Thủ Đức), 5 phòng ban, 6 chức danh nhân sự, 8 dòng xe Flagship (EV, Hybrid, Petrol) và 28 thực thể dữ liệu cốt lõi.", "3. Đối tượng và phạm vi nghiên cứu: ")
-    add_para(doc, "Đề tài sử dụng kết hợp các phương pháp: (a) Khảo sát và tham khảo quy trình bán lẻ ô tô số hóa của các hãng xe hàng đầu (Porsche Finder, Mercedes-Benz Online Store, Tesla Design Studio, VinFast Smart Retail); (b) Phân tích và mô hình hóa chuẩn hóa theo hướng cấu trúc (Kendall & Kendall) và hướng đối tượng UML 2.5.1 (OMG); (c) Thiết kế cơ sở dữ liệu quan hệ chuẩn 3NF (Elmasri & Navathe); (d) Lập trình thực nghiệm, kiểm thử tích hợp toàn luồng (End-to-End QA), kiểm thử bảo mật phân quyền và triển khai trực tuyến qua HTTPS.", "4. Phương pháp thực hiện: ", citations=[3, 5, 6])
-    add_para(doc, "Báo cáo được tổ chức chặt chẽ theo đúng khung chuẩn học thuật gồm: Lời mở đầu; Chương 1 – Cơ sở lý thuyết (trình bày hệ thống lý thuyết về HTTT, phương pháp hướng cấu trúc và hướng đối tượng); Chương 2 – Nội dung thực hiện (gồm 5 phần lớn: 2.1 Mô tả bài toán, 2.2 Phân tích thiết kế hướng cấu trúc, 2.3 Phân tích thiết kế hướng đối tượng, 2.4 Thiết kế cơ sở dữ liệu 28 bảng 3NF và 2.5 Thiết kế 11 nhóm giao diện màn hình thực tế v3.0); Kết luận – Hướng phát triển và Tài liệu tham khảo có liên kết trích dẫn hai chiều.", "5. Bố cục báo cáo: ")
+    add_para(doc, "Ngành công nghiệp ô tô thế giới đang bước vào giai đoạn chuyển dịch mạnh mẽ khi động cơ đốt trong (ICE) từng bước song hành cùng xe lai điện (Hybrid PHEV) và xe thuần điện (EV). Theo báo cáo Global EV Outlook 2025 của Cơ quan Năng lượng Quốc tế (IEA), doanh số ô tô điện toàn cầu đã vượt mốc 17 triệu chiếc và chiếm trên 20% tổng lượng xe mới bán ra. Tại Việt Nam, Nghị định số 51/2025/NĐ-CP ban hành ngày 01/03/2025 của Chính phủ tiếp tục gia hạn chính sách miễn 100% lệ phí trước bạ lần đầu cho ô tô điện chạy pin đến hết ngày 28/02/2027. Trong bối cảnh đó, các Showroom ô tô hiện đại phải kinh doanh và bảo dưỡng song song cả xe điện lẫn xe xăng trên cùng một hệ thống quản lý thống nhất. Tuy nhiên, nhiều đại lý hiện vẫn vận hành rời rạc bằng bảng tính Excel quản lý kho số khung VIN, quy trình chăm sóc khách hàng thủ công không có cơ chế ưu tiên tự động và thiếu kiểm soát phân quyền. Chính vì vậy, đề tài \"Phân tích và thiết kế hệ thống quản lý Showroom ô tô điện và xăng\" được lựa chọn để giải quyết bài toán nghiệp vụ thực tiễn này.", "1. Lý do chọn đề tài: ", citations=[1, 2])
+    add_para(doc, "Đề tài hướng tới ba mục tiêu trọng tâm của học phần Phân tích và Thiết kế Hệ thống Thông tin: (i) Khảo sát, đặc tả đầy đủ các yêu cầu nghiệp vụ cốt lõi của một Showroom ô tô điện và xăng (trưng bày, cấu hình xe, tính chi phí sở hữu 5 năm TCO, đặt cọc khóa số khung VIN, lái thử QR, bảo dưỡng xưởng 5S/trạm sạc, cơ chế Auto-Ưu tiên SLA, AI hỗ trợ tư vấn/quản trị và phân quyền 2 cấp); (ii) Mô hình hóa bài bản theo cả hai phương pháp Hướng cấu trúc (BFD, DFD mức ngữ cảnh/0/1, ERD 28 thực thể) và Hướng đối tượng (UML Use Case, Activity, Sequence, Class); (iii) Thiết kế cơ sở dữ liệu quan hệ 28 bảng đạt chuẩn 3NF kèm thiết kế trực quan 11 nhóm giao diện màn hình (sử dụng bản mẫu giao diện HTML minh họa cho Web khách hàng, giao diện di động khách hàng và cổng quản trị Showroom).", "2. Mục tiêu đề tài: ")
+    add_para(doc, "Đối tượng nghiên cứu là toàn bộ quy trình nghiệp vụ kinh doanh, trưng bày, định giá lăn bánh, đặt cọc khóa VIN, lái thử QR, thu cũ đổi mới (Trade-In), bảo dưỡng xưởng dịch vụ 5S, quản lý trạm sạc EV, điều phối ưu tiên tự động SLA, chấm công tính hoa hồng và quản trị phân quyền nhân sự tại Showroom ô tô điện và xăng. Phạm vi nghiên cứu bao phủ mô hình 3 chi nhánh 5S, 5 phòng ban, 6 chức danh nhân sự, 8 dòng xe (EV, Hybrid, Xăng) và 28 thực thể dữ liệu cốt lõi.", "3. Đối tượng và phạm vi nghiên cứu: ")
+    add_para(doc, "Đề tài sử dụng kết hợp các phương pháp: (a) Khảo sát và tổng hợp quy trình bán lẻ – hậu mãi ô tô điện và xăng hiện đại; (b) Phân tích và mô hình hóa chuẩn hóa theo hướng cấu trúc (Kendall & Kendall) và hướng đối tượng UML 2.5.1 (OMG); (c) Thiết kế và chuẩn hóa cơ sở dữ liệu quan hệ bậc 3 (Elmasri & Navathe); (d) Thiết kế bản mẫu giao diện HTML minh họa trực quan (mockup) cho các màn hình Web khách hàng, giao diện di động khách hàng và giao diện quản trị nội bộ theo nguyên tắc UI/UX của Nielsen.", "4. Phương pháp thực hiện: ", citations=[3, 5, 6, 12])
+    add_para(doc, "Báo cáo được tổ chức chặt chẽ theo đúng khung chuẩn học thuật gồm: Lời mở đầu; Chương 1 – Cơ sở lý thuyết (trình bày hệ thống lý thuyết về HTTT, phương pháp hướng cấu trúc và hướng đối tượng); Chương 2 – Nội dung thực hiện (gồm 5 phần lớn: 2.1 Mô tả bài toán và các yêu cầu nghiệp vụ, 2.2 Phân tích thiết kế hướng cấu trúc, 2.3 Phân tích thiết kế hướng đối tượng, 2.4 Thiết kế cơ sở dữ liệu 28 bảng 3NF và 2.5 Thiết kế 11 nhóm giao diện màn hình minh họa HTML); Kết luận – Hướng phát triển và Tài liệu tham khảo có liên kết trích dẫn hai chiều.", "5. Bố cục báo cáo: ")
 
     doc.add_page_break()
 
@@ -357,7 +354,7 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     add_h3(doc, "1.1.2. Các thành phần của hệ thống thông tin", "sec_1_1_2")
     add_para(doc, "Theo lý thuyết hệ thống thông tin quản lý chuẩn mực, một hệ thống thông tin hoàn chỉnh bao gồm năm thành phần cốt lõi phối hợp đồng bộ với nhau:", citations=[3])
     add_para(doc, "Bao gồm máy chủ ứng dụng, máy chủ cơ sở dữ liệu, hạ tầng mạng LAN/Internet, các thiết bị đầu cuối (máy tính Showroom, máy tính bảng cố vấn, điện thoại thông minh của khách hàng) và thiết bị ngoại vi như máy quét mã QR Check-in, máy in hợp đồng A4.", "Thành phần 1 — Phần cứng (Hardware): ", bullet=True)
-    add_para(doc, "Gồm phần mềm hệ thống (Hệ điều hành, Hệ quản trị CSDL Microsoft SQL Server, môi trường thực thi .NET 8 / Node.js) và phần mềm ứng dụng nghiệp vụ (Web Showroom, Cổng DMS/ERP, Mobile App PWA, bộ máy Auto-Priority & AI Copilot).", "Thành phần 2 — Phần mềm (Software): ", bullet=True)
+    add_para(doc, "Gồm phần mềm hệ thống (Hệ điều hành, Hệ quản trị CSDL quan hệ) và phần mềm ứng dụng nghiệp vụ quản lý Showroom ô tô điện và xăng (cổng quản trị nội bộ DMS/ERP, giao diện trưng bày – đặt xe trực tuyến, phân hệ Auto-Ưu tiên và AI hỗ trợ).", "Thành phần 2 — Phần mềm (Software): ", bullet=True)
     add_para(doc, "Là tài sản cốt lõi của hệ thống, bao gồm dữ liệu thô được chuẩn hóa trong các bảng quan hệ (thông số xe, số khung VIN, hồ sơ khách hàng, hợp đồng, lịch bảo dưỡng, lịch sử hội thoại AI) và các tri thức tổng hợp thông qua Views, Stored Procedures và chỉ số KPI.", "Thành phần 3 — Dữ liệu (Data): ", bullet=True)
     add_para(doc, "Tập hợp các quy tắc nghiệp vụ, chính sách vận hành, chuẩn mực bảo mật, quy trình phê duyệt và cam kết thời gian phản hồi SLA quy định cách thức con người và phần mềm phối hợp xử lý giao dịch.", "Thành phần 4 — Quy trình & Chính sách (Procedures & Business Rules): ", bullet=True)
     add_para(doc, "Gồm đội ngũ phát triển/vận hành (phân tích viên, lập trình viên, quản trị hệ thống) và người dùng cuối được phân cấp vai trò rõ ràng (khách hàng vãng lai, thành viên VIP, chuyên viên tư vấn, kỹ sư xưởng 5S, tài chính – nhân sự, giám đốc showroom và Super Admin).", "Thành phần 5 — Con người (People): ", bullet=True)
@@ -371,9 +368,9 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     add_para(doc, "Khảo sát thực địa, thu thập biểu mẫu nghiệp vụ (báo giá, hợp đồng, phiếu xưởng, bảng lương), phỏng vấn các phòng ban để nắm bắt luồng xử lý hiện tại.", "Giai đoạn 2 — Xác định yêu cầu thông tin: ", bullet=True)
     add_para(doc, "Mô hình hóa chức năng và dữ liệu bằng các công cụ có cấu trúc (BFD, DFD, ERD) và hướng đối tượng (Use Case, Activity, Sequence, Class) nhằm phát hiện điểm nghẽn và chuẩn hóa quy trình.", "Giai đoạn 3 — Phân tích nhu cầu hệ thống: ", bullet=True)
     add_para(doc, "Chuyển đổi mô hình quan niệm sang thiết kế chi tiết cơ sở dữ liệu vật lý chuẩn 3NF, thiết kế giao diện người dùng (UI/UX), kiến trúc API và cơ chế kiểm soát phân quyền RBAC.", "Giai đoạn 4 — Thiết kế hệ thống đề xuất: ", bullet=True)
-    add_para(doc, "Lập trình các tầng hệ thống (SQL Server, Backend API, Web Frontend, Mobile PWA), viết tài liệu kỹ thuật và bản đồ ánh xạ mã nguồn (Code Map).", "Giai đoạn 5 — Phát triển và lập tài liệu phần mềm: ", bullet=True)
-    add_para(doc, "Thực hiện kiểm thử đơn vị, kiểm thử tích hợp đa nền tảng, kiểm thử khóa tranh chấp dữ liệu và kiểm thử bảo mật phân quyền trước khi nghiệm thu.", "Giai đoạn 6 — Kiểm thử và bảo trì hệ thống: ", bullet=True)
-    add_para(doc, "Đưa hệ thống vào vận hành thực tế (triển khai máy chủ, mở kết nối HTTPS công khai), đào tạo người dùng theo từng vai trò và đánh giá hiệu quả cải tiến.", "Giai đoạn 7 — Triển khai và đánh giá hệ thống: ", bullet=True)
+    add_para(doc, "Hiện thực hóa phần mềm theo bản đặc tả thiết kế đã duyệt, thiết kế giao diện mẫu và hoàn thiện tài liệu hướng dẫn sử dụng.", "Giai đoạn 5 — Phát triển và lập tài liệu phần mềm: ", bullet=True)
+    add_para(doc, "Kiểm thử chức năng, kiểm thử ràng buộc toàn vẹn dữ liệu và kiểm thử phân quyền bảo mật trước khi bàn giao.", "Giai đoạn 6 — Kiểm thử và bảo trì hệ thống: ", bullet=True)
+    add_para(doc, "Đưa hệ thống vào vận hành chính thức, đào tạo nhân sự theo từng vai trò và đánh giá hiệu quả cải tiến nghiệp vụ.", "Giai đoạn 7 — Triển khai và đánh giá hệ thống: ", bullet=True)
 
     # 1.2 Hướng cấu trúc
     add_h2(doc, "1.2. Phân tích và thiết kế hệ thống theo hướng cấu trúc", "sec_1_2")
@@ -391,23 +388,23 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
 
     # 1.3 Hướng đối tượng
     add_h2(doc, "1.3. Phân tích và thiết kế hệ thống theo hướng đối tượng", "sec_1_3")
-    add_para(doc, "Phương pháp phân tích và thiết kế hướng đối tượng (OOAD – Object-Oriented Analysis and Design) dựa trên chuẩn Ngôn ngữ mô hình hóa thống nhất UML 2.5.1 của tổ chức OMG, nhìn nhận hệ thống như tập hợp các đối tượng đóng gói cả dữ liệu (thuộc tính) lẫn hành vi (phương thức) và tương tác thông qua thông điệp. OOAD giúp thu hẹp tối đa khoảng cách giữa bản thiết kế và mã nguồn thực thi bằng các ngôn ngữ hiện đại như C# (.NET 8) và TypeScript.", citations=[5])
+    add_para(doc, "Phương pháp phân tích và thiết kế hướng đối tượng (OOAD – Object-Oriented Analysis and Design) dựa trên chuẩn Ngôn ngữ mô hình hóa thống nhất UML 2.5.1 của tổ chức OMG, nhìn nhận hệ thống như tập hợp các đối tượng đóng gói cả dữ liệu (thuộc tính) lẫn hành vi (phương thức) và tương tác thông qua thông điệp. OOAD giúp thu hẹp khoảng cách giữa bản thiết kế nghiệp vụ và kiến trúc phần mềm hướng đối tượng hiện đại.", citations=[5])
 
     add_h3(doc, "1.3.1. Biểu đồ ca sử dụng (Use Case Diagram)", "sec_1_3_1")
-    add_para(doc, "Biểu đồ ca sử dụng (Use Case Diagram) mô tả các yêu cầu chức năng của hệ thống dưới góc nhìn người dùng bên ngoài. Thành phần chính gồm: Tác nhân (Actor), Ca sử dụng (Use Case), Đường biên hệ thống (System Boundary) và các quan hệ chuẩn UML gồm Association (kết hợp), <<include>> (bắt buộc gọi dùng chung, ví dụ đặt cọc VIN bắt buộc xác thực đăng nhập AutoVerse ID), <<extend>> (mở rộng tùy chọn, ví dụ áp mã khuyến mãi hoặc in Phiếu báo giá A4) và Generalization (kế thừa vai trò). Đi kèm biểu đồ là bảng Đặc tả Ca sử dụng (Use Case Specification) làm rõ Tiền điều kiện, Hậu điều kiện, Luồng chính và Luồng ngoại lệ.", citations=[5])
+    add_para(doc, "Biểu đồ ca sử dụng (Use Case Diagram) mô tả các yêu cầu chức năng của hệ thống dưới góc nhìn người dùng bên ngoài. Thành phần chính gồm: Tác nhân (Actor), Ca sử dụng (Use Case), Đường biên hệ thống (System Boundary) và các quan hệ chuẩn UML gồm Association (kết hợp), <<include>> (bắt buộc gọi dùng chung, ví dụ đặt cọc VIN bắt buộc xác thực đăng nhập), <<extend>> (mở rộng tùy chọn, ví dụ áp mã khuyến mãi hoặc in Phiếu báo giá A4) và Generalization (kế thừa vai trò). Đi kèm biểu đồ là bảng Đặc tả Ca sử dụng (Use Case Specification) làm rõ Tiền điều kiện, Hậu điều kiện, Luồng chính và Luồng ngoại lệ.", citations=[5])
 
     add_h3(doc, "1.3.2. Biểu đồ hoạt động (Activity Diagram)", "sec_1_3_2")
-    add_para(doc, "Biểu đồ hoạt động (Activity Diagram) mô hình hóa luồng điều khiển và luồng công việc (Workflow) của một quy trình nghiệp vụ từ điểm bắt đầu đến điểm kết thúc. Khi kết hợp với các làn phân trách nhiệm (Swimlanes), biểu đồ hoạt động chỉ rõ từng bước công việc do tác nhân nào thực hiện (Khách hàng, Máy chủ Auto-Priority hay Nhân viên ERP), các điểm rẽ nhánh điều kiện (Decision Node) như kiểm tra trạng thái số khung VIN còn trống hay đã bị khóa, và các luồng xử lý song song (Fork/Join) như đồng bộ SignalR sang nhiều thiết bị.", citations=[5])
+    add_para(doc, "Biểu đồ hoạt động (Activity Diagram) mô hình hóa luồng điều khiển và luồng công việc (Workflow) của một quy trình nghiệp vụ từ điểm bắt đầu đến điểm kết thúc. Khi kết hợp với các làn phân trách nhiệm (Swimlanes), biểu đồ hoạt động chỉ rõ từng bước công việc do tác nhân nào thực hiện (Khách hàng, Hệ thống xử lý Auto-Priority hay Nhân viên Showroom), các điểm rẽ nhánh điều kiện (Decision Node) như kiểm tra trạng thái số khung VIN còn trống hay đã bị khóa, và các luồng xử lý song song (Fork/Join) khi cập nhật tồn kho và phân công nhân sự.", citations=[5])
 
     add_h3(doc, "1.3.3. Biểu đồ tuần tự (Sequence Diagram)", "sec_1_3_3")
-    add_para(doc, "Biểu đồ tuần tự (Sequence Diagram) thể hiện trình tự tương tác theo trục thời gian giữa các đối tượng/thành phần trong một kịch bản cụ thể. Các trục sống (Lifeline) đặt theo hàng ngang, còn các thông điệp gọi hàm đồng bộ (Synchronous Call), phản hồi (Return Message) và thông điệp bất đồng bộ (Asynchronous Broadcast như SignalR WebSocket) được sắp xếp từ trên xuống dưới. Biểu đồ tuần tự là bản thiết kế trực tiếp cho các API Controller và Service ở tầng Backend.", citations=[5])
+    add_para(doc, "Biểu đồ tuần tự (Sequence Diagram) thể hiện trình tự tương tác theo trục thời gian giữa các đối tượng/thành phần trong một kịch bản cụ thể. Các trục sống (Lifeline) đặt theo hàng ngang, còn các thông điệp gọi xử lý đồng bộ (Synchronous Call), phản hồi (Return Message) và thông điệp thông báo bất đồng bộ (Asynchronous Notification) được sắp xếp từ trên xuống dưới.", citations=[5])
 
     add_h3(doc, "1.3.4. Biểu đồ lớp (Class Diagram)", "sec_1_3_4")
-    add_para(doc, "Biểu đồ lớp (Class Diagram) là biểu đồ cấu trúc tĩnh quan trọng nhất trong UML, biểu diễn các lớp (Class) cùng phạm vi truy cập thuộc tính (- private, + public), danh sách phương thức nghiệp vụ và các mối quan hệ giữa chúng gồm: Liên kết (Association), Tập hợp (Aggregation), Hợp thành (Composition), Kế thừa (Inheritance) và Phụ thuộc (Dependency). Trong đồ án AutoVerse, biểu đồ lớp ánh xạ trực tiếp sang 28 lớp Entity (Models/Entities.cs), các lớp dịch vụ nghiệp vụ (AutonomousOpsService, AiAdvisorService, AuthService) và tầng truy xuất dữ liệu (AutoVerseDbContext).", citations=[5])
+    add_para(doc, "Biểu đồ lớp (Class Diagram) là biểu đồ cấu trúc tĩnh quan trọng nhất trong UML, biểu diễn các lớp (Class) cùng phạm vi truy cập thuộc tính (- private, + public), danh sách phương thức nghiệp vụ và các mối quan hệ giữa chúng gồm: Liên kết (Association), Tập hợp (Aggregation), Hợp thành (Composition), Kế thừa (Inheritance) và Phụ thuộc (Dependency). Trong đồ án này, biểu đồ lớp mô hình hóa 28 lớp Thực thể dữ liệu, các lớp dịch vụ nghiệp vụ (Auto-Ưu tiên SLA, AI hỗ trợ, Phân quyền RBAC) và tầng truy xuất cơ sở dữ liệu.", citations=[5])
 
-    add_table(doc, ["Tiêu chí so sánh", "Hướng cấu trúc (Structured)", "Hướng đối tượng (OOAD / UML)", "Ứng dụng kết hợp trong AutoVerse"], [
+    add_table(doc, ["Tiêu chí so sánh", "Hướng cấu trúc (Structured)", "Hướng đối tượng (OOAD / UML)", "Ứng dụng kết hợp trong đồ án"], [
         ["Trọng tâm mô hình", "Tách riêng Tiến trình (DFD) & Dữ liệu (ERD)", "Đóng gói Dữ liệu + Hành vi trong Đối tượng", "Dùng song song cả 2 để đạt độ phủ 100%"],
         ["Công cụ sơ đồ chính", "BFD, DFD (Ngữ cảnh/0/1), ERD", "Use Case, Activity, Sequence, Class", "Trình bày đầy đủ tại Mục 2.2 và Mục 2.3"],
-        ["Điểm mạnh nổi bật", "Rất rõ luồng dữ liệu & thiết kế CSDL 3NF", "Ánh xạ thẳng sang code C# / TypeScript", "CSDL 28 bảng từ ERD; API/Service từ UML"],
-        ["Tính mở rộng", "Khó tái sử dụng khi thêm module phức tạp", "Dễ kế thừa, tách service (Auto-Priority, AI)", "Tích hợp mượt AI Copilot & RBAC 2 cấp"],
+        ["Điểm mạnh nổi bật", "Rất rõ luồng dữ liệu & thiết kế CSDL 3NF", "Mô tả trực quan tương tác & cấu trúc lớp", "CSDL 28 bảng từ ERD; luồng xử lý từ UML"],
+        ["Tính mở rộng", "Khó tái sử dụng khi thêm module phức tạp", "Dễ kế thừa, tách lớp nghiệp vụ (Auto-Priority, AI)", "Tích hợp rõ AI hỗ trợ & RBAC 2 cấp"],
     ], "Bảng 1.2: So sánh phương pháp Phân tích Hướng cấu trúc và Hướng đối tượng", "tbl_cmp_method", [1.3, 1.65, 1.65, 1.7])
