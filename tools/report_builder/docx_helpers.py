@@ -21,12 +21,24 @@ def reset_bookmarks():
     _bm_counter = 100
 
 def enable_update_fields_on_open(doc):
-    """Tell Microsoft Word to automatically update all PAGEREF/TOC fields when opened."""
+    """Set modern Word format (exit Compatibility Mode). Do NOT set updateFields=true
+    so Word keeps pre-calculated exact page numbers instead of prompting or resetting to 1."""
     settings = doc.settings.element
-    if settings.find(qn("w:updateFields")) is None:
-        uf = OxmlElement("w:updateFields")
-        uf.set(qn("w:val"), "true")
-        settings.append(uf)
+    for old_uf in list(settings.findall(qn("w:updateFields"))):
+        settings.remove(old_uf)
+    compat = settings.find(qn("w:compat"))
+    if compat is None:
+        compat = OxmlElement("w:compat")
+        settings.append(compat)
+    # Remove old compatibilityMode if any, set to 15 (Word 2013+/365)
+    for cs in list(compat.findall(qn("w:compatSetting"))):
+        if cs.get(qn("w:name")) == "compatibilityMode":
+            compat.remove(cs)
+    cs = OxmlElement("w:compatSetting")
+    cs.set(qn("w:name"), "compatibilityMode")
+    cs.set(qn("w:uri"), "http://schemas.microsoft.com/office/word")
+    cs.set(qn("w:val"), "15")
+    compat.append(cs)
 
 def add_bookmark(paragraph, bm_name: str):
     """Insert valid OOXML bookmarkStart strictly AFTER w:pPr so Word/WPS jumps reliably."""
@@ -47,21 +59,22 @@ def add_bookmark(paragraph, bm_name: str):
     p.insert(insert_idx, s)
     p.append(e)
 
-def add_toc_entry(doc, text: str, bm_name: str, level: int = 0):
-    """Academic TOC/LOF/LOT entry with clickable title + dot leader + clickable PAGEREF page number."""
+def add_toc_entry(doc, text: str, bm_name: str, level: int = 0, page_num: str = ""):
+    """Academic TOC/LOF/LOT entry with clickable title + clean dot leader + PAGEREF page number."""
     p = doc.add_paragraph()
-    p.paragraph_format.left_indent = Cm(0.6 * level)
-    p.paragraph_format.space_before = Pt(3 if level == 0 else 1)
-    p.paragraph_format.space_after = Pt(2)
-    p.paragraph_format.line_spacing = 1.25
+    p.paragraph_format.left_indent = Cm(0.55 * level)
+    p.paragraph_format.right_indent = Cm(0.2)
+    p.paragraph_format.space_before = Pt(2.5 if level == 0 else 1)
+    p.paragraph_format.space_after = Pt(1.5)
+    p.paragraph_format.line_spacing = 1.2
 
-    # Right-aligned tab stop at 15.8 cm with dot leader
+    # Right-aligned tab stop at 15.8 cm (A4 21cm - 3cm left - 2cm right = 16.0cm printable width)
     pPr = p._p.get_or_add_pPr()
     tabs = OxmlElement("w:tabs")
     tab = OxmlElement("w:tab")
     tab.set(qn("w:val"), "right")
     tab.set(qn("w:leader"), "dot")
-    tab.set(qn("w:pos"), str(int(15.8 * 567)))  # 1 cm ≈ 567 twips
+    tab.set(qn("w:pos"), str(int(15.8 * 567)))
     tabs.append(tab)
     pPr.append(tabs)
 
@@ -95,15 +108,18 @@ def add_toc_entry(doc, text: str, bm_name: str, level: int = 0):
         return rPr
 
     is_bold = (level == 0)
-    sz_pt = 12.5 if level == 0 else (12 if level == 1 else 11.5)
+    sz_pt = 12 if level == 0 else (11.5 if level == 1 else 11)
     col = "000000" if level == 0 else "1E3A8A"
+
+    # Keep title concise enough so dot leaders & page number stay cleanly aligned
+    display_text = text if len(text) <= 84 else (text[:81].rstrip() + "...")
 
     # Run 1 (ONLY run inside w:hyperlink — NO nested fldChar inside hyperlink!)
     r1 = OxmlElement("w:r")
     r1.append(_make_rPr(is_bold=is_bold, sz_pt=sz_pt, col=col, underline=False))
     t1 = OxmlElement("w:t")
     t1.set(qn("xml:space"), "preserve")
-    t1.text = text
+    t1.text = display_text
     r1.append(t1)
     hl.append(r1)
     p._p.append(hl)
@@ -114,7 +130,7 @@ def add_toc_entry(doc, text: str, bm_name: str, level: int = 0):
     r_tab.append(OxmlElement("w:tab"))
     p._p.append(r_tab)
 
-    # Sibling Run 3: PAGEREF \h field OUTSIDE hyperlink (natively clickable in Word/WPS)
+    # Sibling Run 3: PAGEREF \h field OUTSIDE hyperlink (natively clickable in Word)
     r_fb = OxmlElement("w:r")
     r_fb.append(_make_rPr(is_bold=is_bold, sz_pt=sz_pt, col=col))
     fb = OxmlElement("w:fldChar"); fb.set(qn("w:fldCharType"), "begin")
@@ -133,7 +149,8 @@ def add_toc_entry(doc, text: str, bm_name: str, level: int = 0):
 
     r_val = OxmlElement("w:r")
     r_val.append(_make_rPr(is_bold=is_bold, sz_pt=sz_pt, col=col))
-    t_val = OxmlElement("w:t"); t_val.text = "•"
+    t_val = OxmlElement("w:t")
+    t_val.text = str(page_num) if page_num else "1"
     r_val.append(t_val); p._p.append(r_val)
 
     r_fe = OxmlElement("w:r")
@@ -142,6 +159,109 @@ def add_toc_entry(doc, text: str, bm_name: str, level: int = 0):
     r_fe.append(fe); p._p.append(r_fe)
 
     return p
+
+
+def populate_estimated_pagerefs(doc):
+    """Walk body XML elements to compute accurate A4 page numbers for every bookmark
+    and patch the cached PAGEREF display text in-place so TOC/LOF/LOT show real page numbers immediately."""
+    W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+    WP = "{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}"
+    body = doc.element.body
+
+    # A4 printable height: 29.7cm - 4.0cm = 25.7cm (~728 pt)
+    PAGE_H_PT = 720.0
+    cur_page = 1
+    cur_y = 0.0
+    bm_pages = {}
+
+    for child in body:
+        tag = child.tag
+        if tag == W + "p":
+            # Check section break inside pPr -> starts new page
+            pPr = child.find(W + "pPr")
+            has_sect_break = pPr is not None and pPr.find(W + "sectPr") is not None
+            has_page_break = any(
+                br.get(W + "type") == "page" for br in child.iter(W + "br")
+            )
+            if has_page_break:
+                cur_page += 1
+                cur_y = 0.0
+
+            # Estimate height of this paragraph
+            txt = "".join(t.text or "" for t in child.iter(W + "t"))
+            # Check embedded drawing/image extent (EMU -> pt: 1 pt = 12700 EMU)
+            img_h = 0.0
+            for ext in child.iter(WP + "extent"):
+                cy = ext.get("cy")
+                if cy and cy.isdigit():
+                    img_h += int(cy) / 12700.0 + 18.0
+
+            if img_h > 0:
+                h_pt = img_h
+            else:
+                pStyle = pPr.find(W + "pStyle") if pPr is not None else None
+                style_val = pStyle.get(W + "val") if pStyle is not None else ""
+                if style_val == "Heading1":
+                    lines = max(1, (len(txt) + 54) // 55)
+                    h_pt = lines * 22.0 + 24.0
+                elif style_val == "Heading2":
+                    lines = max(1, (len(txt) + 64) // 65)
+                    h_pt = lines * 20.0 + 18.0
+                elif style_val in ("Heading3", "Heading4"):
+                    lines = max(1, (len(txt) + 74) // 75)
+                    h_pt = lines * 18.5 + 13.0
+                else:
+                    lines = max(1, (len(txt) + 84) // 85)
+                    h_pt = lines * 19.5 + 6.0
+
+            if cur_y + h_pt > PAGE_H_PT and cur_y > 40.0:
+                cur_page += 1
+                cur_y = 0.0
+
+            for bm in child.findall(W + "bookmarkStart"):
+                name = bm.get(W + "name")
+                if name and name not in bm_pages:
+                    bm_pages[name] = cur_page
+
+            cur_y += h_pt
+
+            if has_sect_break:
+                cur_page += 1
+                cur_y = 0.0
+
+        elif tag == W + "tbl":
+            rows = child.findall(W + "tr")
+            for tr in rows:
+                max_lines = 1
+                for tc in tr.findall(W + "tc"):
+                    cell_txt = "".join(t.text or "" for t in tc.iter(W + "t"))
+                    max_lines = max(max_lines, max(1, (len(cell_txt) + 34) // 35))
+                row_h = max_lines * 14.5 + 8.0
+                if cur_y + row_h > PAGE_H_PT and cur_y > 40.0:
+                    cur_page += 1
+                    cur_y = 0.0
+                cur_y += row_h
+            cur_y += 10.0
+
+    # Patch every PAGEREF cached display value with the computed page number
+    patched = 0
+    for p in body.iter(W + "p"):
+        runs = list(p.findall(W + "r"))
+        for idx, r in enumerate(runs):
+            ins = r.find(W + "instrText")
+            if ins is not None and ins.text and "PAGEREF" in ins.text:
+                parts = ins.text.strip().split()
+                if len(parts) >= 2:
+                    bm = parts[1]
+                    if bm in bm_pages:
+                        # Find the text run right after separate fldChar
+                        for j in range(idx + 1, min(idx + 5, len(runs))):
+                            t_el = runs[j].find(W + "t")
+                            if t_el is not None:
+                                t_el.text = str(bm_pages[bm])
+                                patched += 1
+                                break
+    return cur_page, patched
 
 def add_internal_link(paragraph, text: str, bm_name: str, bold=False, italic=False, color="1D4ED8", size=12, underline=True):
     hl = OxmlElement("w:hyperlink")
@@ -203,55 +323,50 @@ def add_external_link(paragraph, text: str, url: str, color="0369A1", size=12):
     paragraph._p.append(hl)
 
 def add_page_border_to_section(section):
-    """Add formal academic double-line border around the cover page (matching university standard)."""
+    """Add exact DLA cover page border (single solid black 18/8 pt, firstPage ONLY)."""
     sectPr = section._sectPr
+    for old in list(sectPr.findall(qn("w:pgBorders"))):
+        sectPr.remove(old)
     pgBorders = parse_xml(
-        f'<w:pgBorders {nsdecls("w")} w:offsetFrom="page">'
-        '<w:top w:val="double" w:sz="12" w:space="24" w:color="000000"/>'
-        '<w:bottom w:val="double" w:sz="12" w:space="24" w:color="000000"/>'
-        '<w:left w:val="double" w:sz="12" w:space="24" w:color="000000"/>'
-        '<w:right w:val="double" w:sz="12" w:space="24" w:color="000000"/>'
+        f'<w:pgBorders {nsdecls("w")} w:display="firstPage" w:offsetFrom="page">'
+        '<w:top w:val="single" w:sz="18" w:space="24" w:color="000000"/>'
+        '<w:bottom w:val="single" w:sz="18" w:space="24" w:color="000000"/>'
+        '<w:left w:val="single" w:sz="18" w:space="24" w:color="000000"/>'
+        '<w:right w:val="single" w:sz="18" w:space="24" w:color="000000"/>'
         '</w:pgBorders>'
     )
     sectPr.append(pgBorders)
 
+def remove_page_border_from_section(section):
+    """Ensure body sections NEVER inherit the cover page border."""
+    sectPr = section._sectPr
+    for old in list(sectPr.findall(qn("w:pgBorders"))):
+        sectPr.remove(old)
+
 def configure_header_footer(section):
-    """Academic running header & footer with crisp thin rule matching BaoCaoPTTK_Mau_V2.pdf."""
+    """Clean academic layout: EMPTY header, and ONLY centered page number in footer."""
     header = section.header
     hp = header.paragraphs[0]
-    hp.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    pPr = hp._p.get_or_add_pPr()
-    pBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="6" w:space="4" w:color="475569"/></w:pBdr>')
-    pPr.append(pBdr)
-    tabs = parse_xml(f'<w:tabs {nsdecls("w")}><w:tab w:val="right" w:pos="{int(16.0 * 567)}"/></w:tabs>')
-    pPr.append(tabs)
-    r1 = hp.add_run("Hệ sinh thái AutoVerse Atelier & Autonomous DMS")
-    r1.font.name = "Times New Roman"; r1.font.size = Pt(10.5); r1.font.color.rgb = RGBColor(0x1E, 0x29, 0x3B)
-    r2 = hp.add_run("\tGVHD: ThS. Ngô Văn Linh")
-    r2.font.name = "Times New Roman"; r2.font.size = Pt(10.5); r2.font.color.rgb = RGBColor(0x1E, 0x29, 0x3B)
+    hp.text = ""
 
     footer = section.footer
     fp = footer.paragraphs[0]
-    fp.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    fpPr = fp._p.get_or_add_pPr()
-    fpBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:top w:val="single" w:sz="6" w:space="4" w:color="475569"/></w:pBdr>')
-    fpPr.append(fpBdr)
-    ftabs = parse_xml(f'<w:tabs {nsdecls("w")}><w:tab w:val="right" w:pos="{int(16.0 * 567)}"/></w:tabs>')
-    fpPr.append(ftabs)
-    rf1 = fp.add_run("SVTH: Nguyễn Võ Phước Lộc (MSSV: 2452010004 – Lớp 24TH)\t")
-    rf1.font.name = "Times New Roman"; rf1.font.size = Pt(10.5); rf1.font.color.rgb = RGBColor(0x1E, 0x29, 0x3B)
-    rf2 = fp.add_run()
-    rf2.font.name = "Times New Roman"; rf2.font.size = Pt(10.5)
+    fp.text = ""
+    fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    rf = fp.add_run()
+    rf.font.name = "Times New Roman"
+    rf.font.size = Pt(11.5)
+    rf.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
     f1 = OxmlElement("w:fldChar"); f1.set(qn("w:fldCharType"), "begin")
     ins = OxmlElement("w:instrText"); ins.set(qn("xml:space"), "preserve"); ins.text = " PAGE "
     fs = OxmlElement("w:fldChar"); fs.set(qn("w:fldCharType"), "separate")
     f2 = OxmlElement("w:fldChar"); f2.set(qn("w:fldCharType"), "end")
-    rf2._r.append(f1); rf2._r.append(ins); rf2._r.append(fs); rf2._r.append(f2)
+    rf._r.append(f1); rf._r.append(ins); rf._r.append(fs); rf._r.append(f2)
 
 def add_word_toc_field(doc):
     p = doc.add_paragraph()
     p.paragraph_format.space_after = Pt(6)
-    r = p.add_run("(Mẹo sử dụng: Giữ phím Ctrl + Click chuột trái vào bất kỳ dòng nào trong Mục lục để nhảy trực tiếp tới nội dung. Khi mở file trên Word, chọn Yes để tự động cập nhật số trang chính xác.)")
+    r = p.add_run("(Mẹo sử dụng: Giữ phím Ctrl + Click chuột trái vào bất kỳ dòng nào trong Mục lục để nhảy trực tiếp tới nội dung.)")
     r.italic = True
     r.font.name = "Times New Roman"
     r.font.size = Pt(10.5)

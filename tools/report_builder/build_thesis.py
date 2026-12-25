@@ -11,7 +11,7 @@ from docx.shared import Pt
 BUILDER_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BUILDER_DIR))
 
-from docx_helpers import reset_bookmarks, enable_update_fields_on_open
+from docx_helpers import reset_bookmarks, enable_update_fields_on_open, populate_estimated_pagerefs
 from sec_front_ch1 import build_front_matter_and_chapter1
 from sec_ch2_1_to_2_3 import build_ch2_1, build_ch2_2, build_ch2_3
 from sec_ch2_4_db28 import build_ch2_4
@@ -58,9 +58,10 @@ def build(step: int, out_path: Path = OUT_DOCX):
     elif step >= 12:
         build_ch2_5_and_conclusion(doc, part="full")
 
+    est_pages, patched = populate_estimated_pagerefs(doc)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(out_path))
-    print(f"STEP_{step}_SAVED: {out_path} ({out_path.stat().st_size} bytes, paras={len(doc.paragraphs)}, tables={len(doc.tables)})")
+    print(f"STEP_{step}_SAVED: {out_path} ({out_path.stat().st_size} bytes, paras={len(doc.paragraphs)}, tables={len(doc.tables)}, est_pages={est_pages}, patched_pagerefs={patched})")
 
 
 if __name__ == "__main__":

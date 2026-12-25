@@ -11,9 +11,9 @@ from docx.enum.section import WD_SECTION
 from docx.oxml import parse_xml
 from docx.oxml.ns import nsdecls
 from docx_helpers import (
-    add_page_border_to_section, configure_header_footer, add_word_toc_field,
-    add_h1, add_h2, add_h3, add_para, add_table, add_internal_link, add_bookmark,
-    add_toc_entry
+    add_page_border_to_section, remove_page_border_from_section, configure_header_footer,
+    add_word_toc_field, add_h1, add_h2, add_h3, add_para, add_table, add_internal_link,
+    add_bookmark, add_toc_entry, IMG_DIR, BACKUP_IMG_DIR
 )
 
 # 15 Verified Academic & Technical References with 2-way link targets!
@@ -184,7 +184,7 @@ def _allowed_in_step(bm: str, step: int) -> bool:
 
 
 def build_front_matter_and_chapter1(doc, step: int = 12):
-    # --- SECTION 1: FORMAL ACADEMIC COVER PAGE (STRICTLY MATCHING BaoCaoPTTK_Mau_V2.pdf) ---
+    # --- SECTION 1: EXACT DLA UNIVERSITY COVER PAGE (matching media_1798171967298_f648911c.docx) ---
     s0 = doc.sections[0]
     s0.top_margin = Cm(2.0); s0.bottom_margin = Cm(2.0)
     s0.left_margin = Cm(3.0); s0.right_margin = Cm(2.0)
@@ -193,93 +193,89 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
 
     p1 = doc.add_paragraph()
     p1.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p1.paragraph_format.space_before = Pt(12)
-    p1.paragraph_format.line_spacing = 1.4
-    r = p1.add_run("ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\nTRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN\nKHOA HỆ THỐNG THÔNG TIN\n")
-    r.bold = True; r.font.name = "Times New Roman"; r.font.size = Pt(14)
-    r.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
-    r_orn = p1.add_run("————— ❖ —————")
-    r_orn.font.name = "Times New Roman"; r_orn.font.size = Pt(13); r_orn.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    p1.paragraph_format.space_before = Pt(8)
+    p1.paragraph_format.space_after = Pt(18)
+    p1.paragraph_format.line_spacing = 1.45
+    r1 = p1.add_run("BỘ GIÁO DỤC VÀ ĐÀO TẠO\n")
+    r1.bold = True; r1.font.name = "Times New Roman"; r1.font.size = Pt(13.5); r1.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    r2 = p1.add_run("TRƯỜNG ĐẠI HỌC KINH TẾ CÔNG NGHIỆP LONG AN\n")
+    r2.bold = True; r2.font.name = "Times New Roman"; r2.font.size = Pt(14); r2.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    r3 = p1.add_run("KHOA CÔNG NGHỆ")
+    r3.bold = True; r3.font.name = "Times New Roman"; r3.font.size = Pt(14); r3.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+
+    # Exact DLA Logo extracted from user's template
+    logo_path = IMG_DIR / "dla_logo.png"
+    if not logo_path.exists():
+        logo_path = BACKUP_IMG_DIR / "dla_logo.png"
+    if logo_path.exists():
+        p_logo = doc.add_paragraph()
+        p_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_logo.paragraph_format.space_before = Pt(6)
+        p_logo.paragraph_format.space_after = Pt(28)
+        p_logo.add_run().add_picture(str(logo_path), width=Inches(1.35))
 
     p2 = doc.add_paragraph()
     p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p2.paragraph_format.space_before = Pt(54)
-    p2.paragraph_format.line_spacing = 1.4
-    ra = p2.add_run("BÁO CÁO ĐỒ ÁN CUỐI KÌ\n")
-    ra.bold = True; ra.font.name = "Times New Roman"; ra.font.size = Pt(18); ra.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
-    rb = p2.add_run("MÔN PHÂN TÍCH THIẾT KẾ HỆ THỐNG THÔNG TIN\n\n")
+    p2.paragraph_format.space_before = Pt(8)
+    p2.paragraph_format.space_after = Pt(16)
+    p2.paragraph_format.line_spacing = 1.45
+    ra = p2.add_run("BÁO CÁO ĐỒ ÁN MÔN HỌC\n")
+    ra.bold = True; ra.font.name = "Times New Roman"; ra.font.size = Pt(15.5); ra.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    rb = p2.add_run("Phân Tích Thiết Kế Hệ Thống Thông Tin\n")
     rb.bold = True; rb.font.name = "Times New Roman"; rb.font.size = Pt(14); rb.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
-
-    p_dt = doc.add_paragraph()
-    p_dt.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    p_dt.paragraph_format.left_indent = Cm(0.5)
-    p_dt.paragraph_format.space_before = Pt(6)
-    p_dt.paragraph_format.space_after = Pt(6)
-    rc = p_dt.add_run("Đề tài:")
-    rc.bold = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(14); rc.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
     p_title = doc.add_paragraph()
     p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_title.paragraph_format.space_before = Pt(4)
-    p_title.paragraph_format.space_after = Pt(28)
-    p_title.paragraph_format.line_spacing = 1.35
+    p_title.paragraph_format.space_after = Pt(30)
+    p_title.paragraph_format.line_spacing = 1.4
+    rc = p_title.add_run("ĐỀ TÀI:\n")
+    rc.bold = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(13.5); rc.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
     rd = p_title.add_run(
         "PHÂN TÍCH, THIẾT KẾ VÀ XÂY DỰNG HỆ SINH THÁI SHOWROOM Ô TÔ\n"
         "XE ĐIỆN (EV) – HYBRID – XE XĂNG HẠNG SANG, TÍCH HỢP AI QUẢN TRỊ,\n"
-        "CƠ CHẾ AUTO-ƯU TIÊN SLA, MOBILE APP PWA & HỆ THỐNG DMS/ERP\n"
+        "AUTO-ƯU TIÊN SLA, MOBILE APP PWA & HỆ THỐNG DMS/ERP\n"
         "(AUTOVERSE ATELIER & AUTONOMOUS DMS)"
     )
-    rd.bold = True; rd.font.name = "Times New Roman"; rd.font.size = Pt(15); rd.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    rd.bold = True; rd.font.name = "Times New Roman"; rd.font.size = Pt(13.5); rd.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
-    tbl = doc.add_table(rows=5, cols=2)
-    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-    # Remove all visible borders on cover info table for clean university look
-    tbl._tbl.tblPr.append(parse_xml(
-        f'<w:tblBorders {nsdecls("w")}>'
-        '<w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/>'
-        '<w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/>'
-        '</w:tblBorders>'
-    ))
-    cover_info = [
-        ("Giảng viên hướng dẫn :", "ThS. Ngô Văn Linh"),
-        ("Lớp :", "24TH"),
-        ("Sinh viên thực hiện :", "Nguyễn Võ Phước Lộc"),
-        ("Mã số sinh viên (MSSV) :", "2452010004"),
-        ("Kho mã nguồn GitHub :", "https://github.com/locnv24th-spec/autoverse-enterprise"),
+    # Exact DLA Student/Lecturer info block (left-aligned bold, matching DLA template)
+    info_lines = [
+        (Cm(1.4), "Giảng viên hướng dẫn: ThS. Ngô Văn Linh"),
+        (Cm(1.4), "Sinh viên thực hiện:"),
+        (Cm(2.6), "Nguyễn Võ Phước Lộc - 2452010004"),
+        (Cm(1.4), "Lớp: 24TH"),
     ]
-    for i, (k, v) in enumerate(cover_info):
-        tbl.rows[i].cells[0].text = k
-        tbl.rows[i].cells[1].text = v
-        tbl.rows[i].cells[0].width = Inches(2.4)
-        tbl.rows[i].cells[1].width = Inches(3.9)
-        for ci in range(2):
-            for pr in tbl.rows[i].cells[ci].paragraphs:
-                pr.paragraph_format.space_before = Pt(6)
-                pr.paragraph_format.space_after = Pt(6)
-                for rn in pr.runs:
-                    rn.font.name = "Times New Roman"; rn.font.size = Pt(13)
-                    rn.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
-                    if ci == 0: rn.bold = True
+    for ind, text in info_lines:
+        pi = doc.add_paragraph()
+        pi.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        pi.paragraph_format.left_indent = ind
+        pi.paragraph_format.space_before = Pt(4)
+        pi.paragraph_format.space_after = Pt(6)
+        pi.paragraph_format.line_spacing = 1.35
+        ri = pi.add_run(text)
+        ri.bold = True; ri.font.name = "Times New Roman"; ri.font.size = Pt(13); ri.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
     p_bot = doc.add_paragraph()
     p_bot.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_bot.paragraph_format.space_before = Pt(72)
-    rbot = p_bot.add_run("TP. Hồ Chí Minh, tháng 12 năm 2026")
-    rbot.bold = True; rbot.italic = True; rbot.font.name = "Times New Roman"; rbot.font.size = Pt(13)
+    p_bot.paragraph_format.space_before = Pt(64)
+    rbot = p_bot.add_run("TÂY NINH, 2026")
+    rbot.bold = True; rbot.font.name = "Times New Roman"; rbot.font.size = Pt(13)
     rbot.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
-    # --- SECTION 2: MAIN DOCUMENT (STANDARD ACADEMIC MARGINS, NO PAGE BORDER, RUNNING HEADER/FOOTER) ---
+    # --- SECTION 2: MAIN DOCUMENT (NO PAGE BORDER, NO HEADER TEXT, CLEAN CENTERED PAGE NUMBER ONLY) ---
     s1 = doc.add_section(WD_SECTION.NEW_PAGE)
     s1.top_margin = Cm(2.0); s1.bottom_margin = Cm(2.0)
     s1.left_margin = Cm(3.0); s1.right_margin = Cm(2.0)
     s1.different_first_page_header_footer = False
     s1.header.is_linked_to_previous = False
     s1.footer.is_linked_to_previous = False
+    remove_page_border_from_section(s1)
     configure_header_footer(s1)
 
     # LỜI CẢM ƠN
     add_h1(doc, "LỜI CẢM ƠN", "sec_camon")
-    add_para(doc, "Đầu tiên, em xin gửi lời cảm ơn chân thành đến tập thể quý Thầy Cô Trường Đại học Công nghệ Thông tin – Đại học Quốc gia TP. Hồ Chí Minh và quý Thầy Cô Khoa Hệ thống Thông tin đã tận tâm giảng dạy, trang bị những kiến thức nền tảng vững chắc về Phân tích Thiết kế Hệ thống Thông tin, Cơ sở dữ liệu quan hệ chuẩn hóa và Kỹ thuật phát triển phần mềm hiện đại.")
+    add_para(doc, "Đầu tiên, em xin gửi lời cảm ơn chân thành đến tập thể quý Thầy Cô Trường Đại học Kinh tế Công nghiệp Long An (DLA) và quý Thầy Cô Khoa Công nghệ đã tận tâm giảng dạy, trang bị những kiến thức nền tảng vững chắc về Phân tích Thiết kế Hệ thống Thông tin, Cơ sở dữ liệu quan hệ chuẩn hóa và Kỹ thuật phát triển phần mềm hiện đại.")
     add_para(doc, "Đặc biệt, em xin bày tỏ lòng biết ơn sâu sắc nhất tới Thầy ThS. Ngô Văn Linh – Giảng viên hướng dẫn môn Phân tích Thiết kế Hệ thống Thông tin (Lớp 24TH). Thầy đã trực tiếp hướng dẫn chi tiết về phương pháp tiếp cận bài toán, cấu trúc chuẩn mực của một bản đặc tả phân tích thiết kế hướng cấu trúc (BFD, DFD, ERD) kết hợp hướng đối tượng (UML Use Case, Activity, Sequence, Class), cũng như những yêu cầu thực tiễn để hệ thống triển khai khớp chặt chẽ với bản thiết kế.")
     add_para(doc, "Trong suốt quá trình thực hiện đề tài \"Hệ sinh thái Showroom Ô tô Xe Điện – Hybrid – Xe Xăng Hạng Sang, Tích hợp AI Quản trị, Cơ chế Auto-Ưu tiên SLA, Mobile App PWA & Hệ thống DMS/ERP (AutoVerse Atelier & Autonomous DMS)\", em đã nỗ lực vận dụng tối đa kiến thức đã học kết hợp tìm hiểu các chuẩn công nghệ doanh nghiệp mới nhất. Tuy nhiên do thời gian và kinh nghiệm thực tế còn hạn chế, báo cáo khó tránh khỏi những thiếu sót. Em rất mong nhận được những nhận xét, góp ý quý báu từ Thầy để hoàn thiện hơn nữa kiến thức và hành trang nghề nghiệp của mình.")
     ps = doc.add_paragraph("\nXin chân thành cảm ơn Thầy!\nSinh viên thực hiện\nNguyễn Võ Phước Lộc – 2452010004")
