@@ -26,6 +26,11 @@ def build(step: int, out_path: Path = OUT_DOCX):
     normal = doc.styles["Normal"]
     normal.font.name = "Times New Roman"
     normal.font.size = Pt(13)
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    normal.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    normal.paragraph_format.line_spacing = 1.5
+    normal.paragraph_format.space_before = Pt(0)
+    normal.paragraph_format.space_after = Pt(10)
     enable_update_fields_on_open(doc)
 
     # Step 1: Cover + Front Matter + Loi mo dau + Chuong 1

@@ -491,16 +491,17 @@ def add_external_link(paragraph, text: str, url: str, color="0369A1", size=12):
     paragraph._p.append(hl)
 
 def add_page_border_to_section(section):
-    """Add exact DLA cover page border (single solid black 18/8 pt, firstPage ONLY)."""
+    """Academic double-line cover border applied to THIS SECTION (both Cover Page 1 & Inner Cover Page 2),
+    measured from TEXT (w:offsetFrom="text") so left margin 3.5cm binding aligns perfectly with border!"""
     sectPr = section._sectPr
     for old in list(sectPr.findall(qn("w:pgBorders"))):
         sectPr.remove(old)
     pgBorders = parse_xml(
-        f'<w:pgBorders {nsdecls("w")} w:display="firstPage" w:offsetFrom="page">'
-        '<w:top w:val="single" w:sz="18" w:space="24" w:color="000000"/>'
-        '<w:bottom w:val="single" w:sz="18" w:space="24" w:color="000000"/>'
-        '<w:left w:val="single" w:sz="18" w:space="24" w:color="000000"/>'
-        '<w:right w:val="single" w:sz="18" w:space="24" w:color="000000"/>'
+        f'<w:pgBorders {nsdecls("w")} w:display="allPages" w:offsetFrom="text">'
+        '<w:top w:val="double" w:sz="12" w:space="16" w:color="000000"/>'
+        '<w:bottom w:val="double" w:sz="12" w:space="16" w:color="000000"/>'
+        '<w:left w:val="double" w:sz="12" w:space="16" w:color="000000"/>'
+        '<w:right w:val="double" w:sz="12" w:space="16" w:color="000000"/>'
         '</w:pgBorders>'
     )
     sectPr.append(pgBorders)
@@ -634,12 +635,13 @@ def _soft_wrap_long_tokens(text: str) -> str:
 
 
 def add_para(doc, text, bold_prefix=None, bullet=False, citations=None, first_line_indent=True):
-    """Academic body paragraph (Times New Roman 13pt, pure black, 1.5 line spacing) with clickable [n] citations.
+    """Academic body paragraph (Times New Roman 13pt, pure black, 1.5 line spacing, 10pt after) with clickable [n] citations.
     No bullet dots (List Bullet) at paragraph starts per user requirement; uses clean justified academic paragraphs
     with soft-wrap on long technical identifiers to prevent abnormal word stretching."""
     p = doc.add_paragraph()
     p.paragraph_format.line_spacing = 1.5
-    p.paragraph_format.space_after = Pt(6)
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(10)
     p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     if first_line_indent:
         p.paragraph_format.first_line_indent = Cm(1.0)

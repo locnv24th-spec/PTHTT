@@ -348,19 +348,26 @@ def _allowed_in_step(bm: str, step: int) -> bool:
 
 
 def _render_dla_cover_content(doc, is_inner_cover: bool = False):
-    """Official DLA Cover Page (Page 1 framed, Page 2 inner cover unframed):
-    100% ALL-UPPERCASE text, NO table box/gridlines, clean indented academic layout."""
-    p1 = doc.add_paragraph()
-    p1.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p1.paragraph_format.space_before = Pt(6)
-    p1.paragraph_format.space_after = Pt(16)
-    p1.paragraph_format.line_spacing = 1.4
-    if is_inner_cover:
-        p1.paragraph_format.page_break_before = True
-    for txt, sz in [("BỘ GIÁO DỤC VÀ ĐÀO TẠO\n", 13.5),
-                    ("TRƯỜNG ĐẠI HỌC KINH TẾ CÔNG NGHIỆP LONG AN\n", 14),
-                    ("KHOA CÔNG NGHỆ", 14)]:
-        r = p1.add_run(txt)
+    """Official DLA Cover Page (Page 1 & Page 2 inner cover, both framed via Section 0 pgBorders offsetFrom='text'):
+    - 100% ALL-UPPERCASE text, NO table box/gridlines
+    - Top 3 header lines: bold, centered, 0 pt paragraph spacing
+    - Report type: 16 pt centered; Topic title: 16 pt bold centered
+    - Info lines: Left Tab stop at 7.6 cm aligning all colons (:) strictly in a vertical column!
+    - Footer location & year: centered."""
+    top_lines = [
+        ("BỘ GIÁO DỤC VÀ ĐÀO TẠO", 13.5),
+        ("TRƯỜNG ĐẠI HỌC KINH TẾ CÔNG NGHIỆP LONG AN", 14.0),
+        ("KHOA CÔNG NGHỆ", 14.0),
+    ]
+    for i, (txt, sz) in enumerate(top_lines):
+        ptop = doc.add_paragraph()
+        ptop.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        ptop.paragraph_format.space_before = Pt(0)
+        ptop.paragraph_format.space_after = Pt(0)
+        ptop.paragraph_format.line_spacing = 1.35
+        if is_inner_cover and i == 0:
+            ptop.paragraph_format.page_break_before = True
+        r = ptop.add_run(txt)
         r.bold = True; r.font.name = "Times New Roman"; r.font.size = Pt(sz)
         r.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
@@ -370,8 +377,8 @@ def _render_dla_cover_content(doc, is_inner_cover: bool = False):
     if logo_path.exists():
         p_logo = doc.add_paragraph()
         p_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_logo.paragraph_format.space_before = Pt(4)
-        p_logo.paragraph_format.space_after = Pt(24)
+        p_logo.paragraph_format.space_before = Pt(18)
+        p_logo.paragraph_format.space_after = Pt(22)
         p_logo.add_run().add_picture(str(logo_path), width=Inches(1.38))
 
     p2 = doc.add_paragraph()
@@ -387,37 +394,45 @@ def _render_dla_cover_content(doc, is_inner_cover: bool = False):
     p_title = doc.add_paragraph()
     p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_title.paragraph_format.space_before = Pt(8)
-    p_title.paragraph_format.space_after = Pt(34)
+    p_title.paragraph_format.space_after = Pt(36)
     p_title.paragraph_format.line_spacing = 1.45
     rc = p_title.add_run("ĐỀ TÀI:\n")
-    rc.bold = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(13.5); rc.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    rc.bold = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(14); rc.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
     rd = p_title.add_run("PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG\nQUẢN LÝ SHOWROOM Ô TÔ ĐIỆN VÀ XĂNG")
-    rd.bold = True; rd.font.name = "Times New Roman"; rd.font.size = Pt(15.5); rd.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    rd.bold = True; rd.font.name = "Times New Roman"; rd.font.size = Pt(16); rd.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
-    info_lines = [
-        (Cm(1.1), "GIẢNG VIÊN HƯỚNG DẪN: THS. NGÔ VĂN LINH"),
-        (Cm(1.1), "SINH VIÊN THỰC HIỆN:"),
-        (Cm(2.2), "NGUYỄN VÕ PHƯỚC LỘC - 2452010004"),
-        (Cm(1.1), "LỚP: 24TH"),
+    # Info block with Left Tab stop aligning all colons (:) strictly vertically!
+    info_pairs = [
+        ("GIẢNG VIÊN HƯỚNG DẪN", ": THS. NGÔ VĂN LINH"),
+        ("SINH VIÊN THỰC HIỆN", ": NGUYỄN VÕ PHƯỚC LỘC"),
+        ("MSSV", ": 2452010004"),
+        ("LỚP", ": 24TH"),
     ]
     if is_inner_cover:
-        info_lines.append((Cm(1.1), "CHUYÊN NGÀNH: CÔNG NGHỆ THÔNG TIN"))
-        info_lines.append((Cm(1.1), "HỆ ĐÀO TẠO: ĐẠI HỌC CHÍNH QUY"))
+        info_pairs.append(("CHUYÊN NGÀNH", ": CÔNG NGHỆ THÔNG TIN"))
+        info_pairs.append(("HỆ ĐÀO TẠO", ": ĐẠI HỌC CHÍNH QUY"))
 
-    for ind, text in info_lines:
+    for label, val in info_pairs:
         pi = doc.add_paragraph()
         pi.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        pi.paragraph_format.left_indent = ind
+        pi.paragraph_format.left_indent = Cm(1.2)
         pi.paragraph_format.space_before = Pt(4)
         pi.paragraph_format.space_after = Pt(6)
         pi.paragraph_format.line_spacing = 1.35
-        ri = pi.add_run(text)
-        ri.bold = True; ri.font.name = "Times New Roman"; ri.font.size = Pt(13)
-        ri.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+        pPr = pi._p.get_or_add_pPr()
+        tabs = OxmlElement("w:tabs")
+        tab = OxmlElement("w:tab")
+        tab.set(qn("w:val"), "left")
+        tab.set(qn("w:pos"), str(int(7.8 * 567)))  # Aligns ':' cleanly at 7.8 cm inside 15.5 cm text box!
+        tabs.append(tab)
+        pPr.append(tabs)
+        rl = pi.add_run(f"{label}\t{val}")
+        rl.bold = True; rl.font.name = "Times New Roman"; rl.font.size = Pt(13)
+        rl.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
     p_bot = doc.add_paragraph()
     p_bot.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_bot.paragraph_format.space_before = Pt(46 if is_inner_cover else 82)
+    p_bot.paragraph_format.space_before = Pt(52 if is_inner_cover else 86)
     p_bot.paragraph_format.space_after = Pt(0)
     rbot = p_bot.add_run("TÂY NINH, 2026")
     rbot.bold = True; rbot.font.name = "Times New Roman"; rbot.font.size = Pt(13.5)
