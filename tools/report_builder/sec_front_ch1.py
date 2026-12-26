@@ -160,8 +160,13 @@ TOC_ITEMS = [
 
 FIGURES_LIST = [
     ("Hình 1.1: Mô hình 5 Thành phần Hệ thống Thông tin và Quy trình 7 Giai đoạn SDLC", "fig_ch1_sdlc"),
-    ("Hình 1.2: Tổng quan Ký hiệu Chuẩn Phương pháp Phân tích Hướng cấu trúc (BFD – DFD – ERD)", "fig_ch1_struct"),
-    ("Hình 1.3: Tổng quan 4 Biểu đồ Trọng tâm Phương pháp Hướng đối tượng (OMG UML 2.5.1)", "fig_ch1_uml"),
+    ("Hình 1.2: Ví dụ minh họa Sơ đồ Phân cấp Chức năng (BFD) chuẩn 3 mức", "fig_ch1_bfd"),
+    ("Hình 1.3: Ví dụ minh họa Sơ đồ Luồng dữ liệu (DFD) chuẩn Gane–Sarson", "fig_ch1_dfd"),
+    ("Hình 1.4: Ví dụ minh họa Sơ đồ Thực thể – Liên kết (ERD) và Phân rã Quan hệ N–N", "fig_ch1_erd"),
+    ("Hình 1.5: Ví dụ minh họa Biểu đồ Ca sử dụng (OMG UML Use Case Diagram)", "fig_ch1_uc"),
+    ("Hình 1.6: Ví dụ minh họa Biểu đồ Hoạt động (UML Activity Diagram — Swimlanes)", "fig_ch1_act"),
+    ("Hình 1.7: Ví dụ minh họa Biểu đồ Tuần tự (UML Sequence Diagram)", "fig_ch1_seq"),
+    ("Hình 1.8: Ví dụ minh họa Biểu đồ Lớp (OMG UML Class Diagram)", "fig_ch1_cls"),
     ("Hình 2.1: Sơ đồ Phân cấp Chức năng (BFD) và Cơ cấu Phòng ban Showroom", "fig_bfd"),
     ("Hình 2.2: Sơ đồ Luồng dữ liệu Mức Ngữ cảnh (DFD Context Diagram)", "fig_dfd_ctx"),
     ("Hình 2.3: Sơ đồ Luồng dữ liệu Mức 0 (DFD Level 0 — 5 Tiến trình và 5 Kho dữ liệu)", "fig_dfd_l0"),
@@ -224,7 +229,8 @@ def _allowed_in_step(bm: str, step: int) -> bool:
          "sec_1_1", "sec_1_1_1", "sec_1_1_2", "sec_1_1_3", "sec_1_1_4",
          "sec_1_2", "sec_1_2_1", "sec_1_2_2", "sec_1_2_3",
          "sec_1_3", "sec_1_3_1", "sec_1_3_2", "sec_1_3_3", "sec_1_3_4",
-         "fig_ch1_sdlc", "fig_ch1_struct", "fig_ch1_uml",
+         "fig_ch1_sdlc", "fig_ch1_bfd", "fig_ch1_dfd", "fig_ch1_erd",
+         "fig_ch1_uc", "fig_ch1_act", "fig_ch1_seq", "fig_ch1_cls",
          "tbl_abbr", "tbl_cmp_method"},
         # Step 2: 2.1.1 - 2.1.4
         {"ch2", "sec_2_1", "sec_2_1_1", "sec_2_1_2", "sec_2_1_3", "sec_2_1_4", "tbl_org", "tbl_forms"},
@@ -265,6 +271,8 @@ def _render_dla_cover_content(doc, is_inner_cover: bool = False):
     p1.paragraph_format.space_before = Pt(6)
     p1.paragraph_format.space_after = Pt(16)
     p1.paragraph_format.line_spacing = 1.4
+    if is_inner_cover:
+        p1.paragraph_format.page_break_before = True
     r1 = p1.add_run("BỘ GIÁO DỤC VÀ ĐÀO TẠO\n")
     r1.bold = True; r1.font.name = "Times New Roman"; r1.font.size = Pt(13.5); r1.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
     r2 = p1.add_run("TRƯỜNG ĐẠI HỌC KINH TẾ CÔNG NGHIỆP LONG AN\n")
@@ -328,7 +336,7 @@ def _render_dla_cover_content(doc, is_inner_cover: bool = False):
 
     p_bot = doc.add_paragraph()
     p_bot.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_bot.paragraph_format.space_before = Pt(58 if is_inner_cover else 96)
+    p_bot.paragraph_format.space_before = Pt(46 if is_inner_cover else 82)
     p_bot.paragraph_format.space_after = Pt(0)
     rbot = p_bot.add_run("TÂY NINH, 2026")
     rbot.bold = True; rbot.font.name = "Times New Roman"; rbot.font.size = Pt(13.5)
@@ -348,8 +356,7 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     # Trang 1: Bìa chính
     _render_dla_cover_content(doc, is_inner_cover=False)
 
-    # Trang 2: Trang bìa lót (Inner Cover Page — no border, no page number)
-    doc.add_page_break()
+    # Trang 2: Trang bìa lót (Inner Cover Page — page_break_before on first para avoids blank page!)
     _render_dla_cover_content(doc, is_inner_cover=True)
 
     # --- SECTION 2: FRONT MATTER (LỜI CẢM ƠN -> LỜI MỞ ĐẦU): CHUẨN A4, ROMAN NUMERALS (i, ii, iii...) ---
@@ -409,10 +416,8 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     _add_sig_line(c_sv_r, "Nguyễn Võ Phước Lộc", bold=True, size=13, space_after=2)
     _add_sig_line(c_sv_r, "MSSV: 2452010004 – Lớp: 24TH", size=11.5, space_after=0)
 
-    doc.add_page_break()
-
     # NHẬN XÉT CỦA GIẢNG VIÊN (14 dòng chấm tab-leader + khung Điểm & Chữ ký GVHD trọn trên 1 trang A4)
-    add_h1(doc, "NHẬN XÉT CỦA GIẢNG VIÊN", "sec_nhanxet")
+    add_h1(doc, "NHẬN XÉT CỦA GIẢNG VIÊN", "sec_nhanxet", page_break_before=True)
     for _ in range(14):
         pd = doc.add_paragraph()
         pd.paragraph_format.space_before = Pt(3)
@@ -440,35 +445,27 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     _add_sig_line(c_gv_r, "(Ký và ghi rõ họ tên)", italic=True, size=11, space_after=56)
     _add_sig_line(c_gv_r, "ThS. Ngô Văn Linh", bold=True, size=13, space_after=0)
 
-    doc.add_page_break()
-
     # MỤC LỤC
-    add_h1(doc, "MỤC LỤC", "sec_toc")
+    add_h1(doc, "MỤC LỤC", "sec_toc", page_break_before=True)
     add_word_toc_field(doc)
     for title, bm, lvl in TOC_ITEMS:
         if _allowed_in_step(bm, step):
             add_toc_entry(doc, title, bm, level=lvl)
 
-    doc.add_page_break()
-
     # DANH MỤC HÌNH ẢNH
-    add_h1(doc, "DANH MỤC HÌNH ẢNH", "sec_lof")
+    add_h1(doc, "DANH MỤC HÌNH ẢNH", "sec_lof", page_break_before=True)
     for cap, bm in FIGURES_LIST:
         if _allowed_in_step(bm, step):
             add_toc_entry(doc, cap, bm, level=1, is_list=True)
 
-    doc.add_page_break()
-
     # DANH MỤC BẢNG BIỂU (RIÊNG TRANG!)
-    add_h1(doc, "DANH MỤC BẢNG BIỂU", "sec_lot")
+    add_h1(doc, "DANH MỤC BẢNG BIỂU", "sec_lot", page_break_before=True)
     for cap, bm in TABLES_LIST:
         if _allowed_in_step(bm, step):
             add_toc_entry(doc, cap, bm, level=1, is_list=True)
 
-    doc.add_page_break()
-
     # DANH MỤC TỪ VIẾT TẮT (RIÊNG TRANG!)
-    add_h1(doc, "DANH MỤC TỪ VIẾT TẮT", "sec_abbr")
+    add_h1(doc, "DANH MỤC TỪ VIẾT TẮT", "sec_abbr", page_break_before=True)
     add_table(doc, ["Viết tắt", "Tiếng Anh đầy đủ", "Giải nghĩa trong báo cáo học phần"], [
         ["HTTT / PTTK", "Information System / System Analysis & Design", "Hệ thống thông tin / Phân tích thiết kế hệ thống thông tin"],
         ["BFD / DFD / ERD", "Business Function / Data Flow / Entity-Relationship Diagram", "Sơ đồ phân cấp chức năng / Luồng dữ liệu / Thực thể – liên kết"],
@@ -485,10 +482,8 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
         ["3NF", "Third Normal Form", "Dạng chuẩn bậc 3 trong thiết kế cơ sở dữ liệu quan hệ"],
     ], "Bảng 1.1: Danh mục Các từ viết tắt chuyên ngành sử dụng trong báo cáo", "tbl_abbr", [1.2, 2.2, 2.9])
 
-    doc.add_page_break()
-
     # ================= LỜI MỞ ĐẦU (ĐÚNG 5 MỤC THEO ẢNH GIẢNG VIÊN!) =================
-    add_h1(doc, "LỜI MỞ ĐẦU", "sec_lmd")
+    add_h1(doc, "LỜI MỞ ĐẦU", "sec_lmd", page_break_before=True)
     add_para(doc, "Thị trường ô tô Việt Nam đang bước vào giai đoạn chuyển dịch mạnh mẽ nhất lịch sử khi các dòng xe động cơ đốt trong (ICE) song hành cùng xe xăng lai điện (Hybrid) và xe thuần điện (EV). Theo thống kê thị trường ô tô Việt Nam năm 2025 do Báo VnExpress tổng hợp từ số liệu toàn ngành, tổng doanh số ô tô tại Việt Nam đã lập kỷ lục mới với hơn 604.000 xe bán ra (tăng khoảng 22% so với năm 2024), trong đó khối thành viên VAMA đạt 375.736 xe và riêng mảng xe thuần điện VinFast bứt phá lên 175.099 xe; nhóm xe điện hóa (EV và Hybrid) đã chiếm khoảng 30% tổng thị phần toàn ngành [12, 13]. Bên cạnh đó, Nghị định số 51/2025/NĐ-CP ngày 01/03/2025 của Chính phủ tiếp tục gia hạn chính sách miễn 100% lệ phí trước bạ lần đầu cho ô tô điện chạy pin đến hết ngày 28/02/2027 [1], song song với quy định mức thu 10%–12% đối với ô tô xăng tại Nghị định 10/2022/NĐ-CP [2]. Trong bối cảnh đó, các Showroom ô tô hiện đại buộc phải kinh doanh và bảo dưỡng đồng thời cả xe điện lẫn xe xăng trên cùng một hệ thống quản lý thống nhất. Tuy nhiên, nhiều đại lý hiện vẫn vận hành rời rạc bằng bảng tính Excel quản lý kho số khung VIN, chăm sóc khách hàng thủ công và thiếu kiểm soát phân quyền. Chính vì vậy, đề tài \"Phân tích và thiết kế hệ thống quản lý Showroom ô tô điện và xăng\" được lựa chọn để giải quyết bài toán thực tiễn cấp thiết này.", "1. Lý do chọn đề tài: ", citations=[1, 2, 12, 13])
     add_para(doc, "Đề tài hướng tới ba mục tiêu trọng tâm của học phần Phân tích và Thiết kế Hệ thống Thông tin: (i) Khảo sát, đặc tả đầy đủ các yêu cầu nghiệp vụ cốt lõi của một Showroom ô tô điện và xăng (trưng bày, cấu hình xe, tính chi phí sở hữu 5 năm TCO, đặt cọc khóa số khung VIN, lái thử QR, bảo dưỡng xưởng 5S/trạm sạc, cơ chế Auto-Ưu tiên SLA, AI hỗ trợ tư vấn/quản trị và phân quyền 2 cấp); (ii) Mô hình hóa bài bản theo cả hai phương pháp Hướng cấu trúc (BFD, DFD mức ngữ cảnh/0/1, ERD 28 thực thể) và Hướng đối tượng (UML Use Case, Activity, Sequence, Class); (iii) Thiết kế cơ sở dữ liệu quan hệ 28 bảng đạt chuẩn 3NF kèm thiết kế trực quan 11 nhóm giao diện màn hình (sử dụng bản mẫu giao diện HTML minh họa cho Web khách hàng, giao diện di động khách hàng và cổng quản trị Showroom).", "2. Mục tiêu đề tài: ")
     add_para(doc, "Đối tượng nghiên cứu là toàn bộ quy trình nghiệp vụ kinh doanh, trưng bày, định giá lăn bánh, đặt cọc khóa VIN, lái thử QR, thu cũ đổi mới (Trade-In), bảo dưỡng xưởng dịch vụ 5S, quản lý trạm sạc EV, điều phối ưu tiên tự động SLA, chấm công tính hoa hồng và quản trị phân quyền nhân sự tại Showroom ô tô điện và xăng. Phạm vi nghiên cứu bao phủ mô hình 3 chi nhánh 5S, 5 phòng ban, 6 chức danh nhân sự, 8 dòng xe (EV, Hybrid, Xăng) và 28 thực thể dữ liệu cốt lõi.", "3. Đối tượng và phạm vi nghiên cứu: ")
@@ -543,36 +538,51 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     add_para(doc, "Phương pháp phân tích và thiết kế hướng cấu trúc tiếp cận hệ thống theo tư duy phân rã từ trên xuống (Top-Down Decomposition), tách biệt rõ hai góc nhìn bổ trợ nhau là góc nhìn xử lý chức năng (thông qua BFD và DFD) và góc nhìn cấu trúc dữ liệu (thông qua ERD) [7, 8]. Phương pháp này đặc biệt hiệu quả khi phân tích các quy trình nghiệp vụ doanh nghiệp nhiều phòng ban và thiết kế cơ sở dữ liệu quan hệ quy mô lớn.", citations=[7, 8])
 
     add_h3(doc, "1.2.1. Sơ đồ phân cấp chức năng (Business Function Diagram – BFD)", "sec_1_2_1")
-    add_para(doc, "Sơ đồ phân cấp chức năng (BFD) là biểu đồ dạng cây phân cấp biểu diễn toàn bộ các chức năng nghiệp vụ của hệ thống từ mức tổng quát (gốc) xuống các khối chức năng lớn (mức 1) và các chức năng tác nghiệp chi tiết (mức 2, mức 3). BFD trả lời câu hỏi \"Hệ thống cần làm những gì?\" mà chưa đi sâu vào trình tự thời gian hay cách lưu trữ dữ liệu. BFD là cơ sở trực tiếp để xác định phạm vi hệ thống, phân chia các tiến trình trong sơ đồ luồng dữ liệu DFD và tổ chức cấu trúc thanh điều hướng (menu và thanh bên) cho phần mềm.")
+    add_para(doc, "Sơ đồ phân cấp chức năng (BFD) là biểu đồ dạng cây phân cấp biểu diễn toàn bộ các chức năng nghiệp vụ của hệ thống từ mức tổng quát (gốc) xuống các khối chức năng lớn (mức 1) và các chức năng tác nghiệp chi tiết (mức 2, mức 3). BFD trả lời câu hỏi \"Hệ thống cần làm những gì?\" mà chưa đi sâu vào trình tự thời gian hay cách lưu trữ dữ liệu. BFD là cơ sở trực tiếp để xác định phạm vi hệ thống, phân chia các tiến trình trong sơ đồ luồng dữ liệu DFD và tổ chức cấu trúc thanh điều hướng (menu và thanh bên) cho phần mềm (ví dụ minh họa tại Hình 1.2).", citations=[8])
+    add_figure(doc, "fig_ch1_ex_bfd.png",
+               "Hình 1.2: Ví dụ minh họa Sơ đồ Phân cấp Chức năng (BFD) chuẩn 3 mức",
+               "Tổng hợp minh họa theo Giáo trình PTTKHTTT — PTIT", "fig_ch1_bfd", width_inches=6.0, cite_ref=8)
 
     add_h3(doc, "1.2.2. Sơ đồ luồng dữ liệu (Data Flow Diagram – DFD)", "sec_1_2_2")
-    add_para(doc, "Sơ đồ luồng dữ liệu (DFD) mô tả sự di chuyển và biến đổi của dữ liệu qua các tiến trình xử lý trong hệ thống, từ nguồn phát sinh đến nơi lưu trữ và đích nhận thông tin [8]. DFD sử dụng bốn ký hiệu chuẩn mực: (1) Tác nhân ngoài (External Entity) biểu diễn cá nhân, phòng ban hoặc hệ thống ngoài tương tác với hệ thống; (2) Tiến trình (Process) biểu diễn hoạt động biến đổi dữ liệu đầu vào thành đầu ra; (3) Luồng dữ liệu (Data Flow) biểu diễn gói thông tin di chuyển có hướng; (4) Kho dữ liệu (Data Store) biểu diễn nơi lưu trữ dữ liệu lâu dài.", citations=[8])
+    add_para(doc, "Sơ đồ luồng dữ liệu (DFD) mô tả sự di chuyển và biến đổi của dữ liệu qua các tiến trình xử lý trong hệ thống, từ nguồn phát sinh đến nơi lưu trữ và đích nhận thông tin [8]. DFD sử dụng bốn ký hiệu chuẩn mực: (1) Tác nhân ngoài (External Entity) biểu diễn cá nhân, phòng ban hoặc hệ thống ngoài tương tác với hệ thống; (2) Tiến trình (Process) biểu diễn hoạt động biến đổi dữ liệu đầu vào thành đầu ra; (3) Luồng dữ liệu (Data Flow) biểu diễn gói thông tin di chuyển có hướng; (4) Kho dữ liệu (Data Store) biểu diễn nơi lưu trữ dữ liệu lâu dài (minh họa tại Hình 1.3).", citations=[8])
     add_para(doc, "DFD được xây dựng theo nhiều mức phân rã bảo đảm nguyên tắc cân bằng luồng dữ liệu (Balancing): Mức ngữ cảnh (Context Diagram) chỉ gồm một tiến trình duy nhất số 0 biểu diễn toàn hệ thống và các tác nhân ngoài; Mức 0 (DFD Level 0) phân rã tiến trình 0 thành các tiến trình chính (1.0, 2.0, 3.0...) kết nối tới các kho dữ liệu (D1, D2...); Mức 1 (DFD Level 1) tiếp tục phân rã các tiến trình phức tạp thành các tiến trình con (2.1, 2.2, 3.1...) để làm rõ logic nghiệp vụ bên trong.")
+    add_figure(doc, "fig_ch1_ex_dfd.png",
+               "Hình 1.3: Ví dụ minh họa Sơ đồ Luồng dữ liệu (DFD) chuẩn Gane–Sarson",
+               "Tổng hợp minh họa theo Giáo trình PTTKHTTT — PTIT", "fig_ch1_dfd", width_inches=6.0, cite_ref=8)
 
     add_h3(doc, "1.2.3. Sơ đồ thực thể – liên kết (Entity Relationship Diagram – ERD)", "sec_1_2_3")
-    add_para(doc, "Theo học liệu Cơ sở Dữ liệu của Trường Đại học Công nghệ (ĐHQG Hà Nội) và Trường CNTT&TT (ĐH Bách Khoa Hà Nội) [9, 10], mô hình thực thể – liên kết (ER/ERD) là công cụ chuẩn mực để mô hình hóa dữ liệu ở mức quan niệm, độc lập với hệ quản trị cơ sở dữ liệu cụ thể (Hình 1.2). Ba khái niệm nền tảng của ERD gồm: (1) Kiểu thực thể (Entity Type) đại diện cho một lớp đối tượng nghiệp vụ cần lưu trữ thông tin (như Khách hàng, Mẫu xe, Số khung VIN, Đơn đặt hàng); (2) Thuộc tính (Attribute) mô tả đặc trưng của thực thể, trong đó thuộc tính khóa (Primary Key – PK) định danh duy nhất mỗi thể hiện; (3) Mối liên kết (Relationship) biểu diễn sự gắn kết ngữ nghĩa giữa các thực thể kèm bản số (Cardinality): Một – Một (1:1), Một – Nhiều (1:N) và Nhiều – Nhiều (N:N).", citations=[9, 10])
-    add_figure(doc, "fig_ch1_structured_notations.png",
-               "Hình 1.2: Tổng quan Ký hiệu Chuẩn Phương pháp Phân tích Hướng cấu trúc (BFD – DFD – ERD)",
-               "Tổng hợp theo Giáo trình PTTKHTTT PTIT & Bài giảng CSDL ĐH Bách Khoa Hà Nội", "fig_ch1_struct", width_inches=6.3, cite_ref=10)
+    add_para(doc, "Theo học liệu Cơ sở Dữ liệu của Trường Đại học Công nghệ (ĐHQG Hà Nội) và Trường CNTT&TT (ĐH Bách Khoa Hà Nội) [9, 10], mô hình thực thể – liên kết (ER/ERD) là công cụ chuẩn mực để mô hình hóa dữ liệu ở mức quan niệm, độc lập với hệ quản trị cơ sở dữ liệu cụ thể (ví dụ minh họa tại Hình 1.4). Ba khái niệm nền tảng của ERD gồm: (1) Kiểu thực thể (Entity Type) đại diện cho một lớp đối tượng nghiệp vụ cần lưu trữ thông tin (như Khách hàng, Mẫu xe, Số khung VIN, Đơn đặt hàng); (2) Thuộc tính (Attribute) mô tả đặc trưng của thực thể, trong đó thuộc tính khóa (Primary Key – PK) định danh duy nhất mỗi thể hiện; (3) Mối liên kết (Relationship) biểu diễn sự gắn kết ngữ nghĩa giữa các thực thể kèm bản số (Cardinality): Một – Một (1:1), Một – Nhiều (1:N) và Nhiều – Nhiều (N:N).", citations=[9, 10])
+    add_figure(doc, "fig_ch1_ex_erd.png",
+               "Hình 1.4: Ví dụ minh họa Sơ đồ Thực thể – Liên kết (ERD) và Phân rã Quan hệ N–N",
+               "Tổng hợp minh họa theo Bài giảng Cơ sở Dữ liệu — ĐH Bách Khoa Hà Nội", "fig_ch1_erd", width_inches=6.0, cite_ref=10)
 
     # 1.3 Hướng đối tượng
     add_h2(doc, "1.3. Phân tích và thiết kế hệ thống theo hướng đối tượng", "sec_1_3")
     add_para(doc, "Phương pháp phân tích và thiết kế hướng đối tượng (OOAD) sử dụng Ngôn ngữ mô hình hóa thống nhất UML, nhìn nhận hệ thống như tập hợp các đối tượng đóng gói cả dữ liệu (thuộc tính) lẫn hành vi (phương thức) và tương tác thông qua thông điệp [8, 14]. Cách tiếp cận này giúp thu hẹp khoảng cách giữa bản thiết kế nghiệp vụ và kiến trúc phần mềm hướng đối tượng hiện đại.", citations=[8, 14])
 
     add_h3(doc, "1.3.1. Biểu đồ ca sử dụng (Use Case Diagram)", "sec_1_3_1")
-    add_para(doc, "Biểu đồ ca sử dụng (Use Case Diagram) thuộc nhóm biểu đồ hành vi, mô tả các yêu cầu chức năng của hệ thống dưới góc nhìn người dùng bên ngoài [14]. Thành phần chính gồm: Tác nhân (Actor), Ca sử dụng (Use Case), Đường biên hệ thống (System Boundary) gồm các quan hệ chuẩn UML như Kết hợp (Association), Bắt buộc <<include>> (ví dụ đặt cọc VIN bắt buộc xác thực đăng nhập), Mở rộng <<extend>> (ví dụ áp mã khuyến mãi hoặc in Phiếu báo giá A4) và Kế thừa vai trò (Generalization). Đi kèm biểu đồ là bảng Đặc tả Ca sử dụng làm rõ Tiền điều kiện, Hậu điều kiện, Luồng chính và Luồng ngoại lệ.", citations=[14])
+    add_para(doc, "Biểu đồ ca sử dụng (Use Case Diagram) thuộc nhóm biểu đồ hành vi, mô tả các yêu cầu chức năng của hệ thống dưới góc nhìn người dùng bên ngoài [14]. Thành phần chính gồm: Tác nhân (Actor), Ca sử dụng (Use Case), Đường biên hệ thống (System Boundary) gồm các quan hệ chuẩn UML như Kết hợp (Association), Bắt buộc <<include>> (ví dụ đặt cọc VIN bắt buộc xác thực đăng nhập), Mở rộng <<extend>> (ví dụ áp mã khuyến mãi hoặc in Phiếu báo giá A4) và Kế thừa vai trò (Generalization) như minh họa tại Hình 1.5. Đi kèm biểu đồ là bảng Đặc tả Ca sử dụng làm rõ Tiền điều kiện, Hậu điều kiện, Luồng chính và Luồng ngoại lệ.", citations=[14])
+    add_figure(doc, "fig_ch1_ex_usecase.png",
+               "Hình 1.5: Ví dụ minh họa Biểu đồ Ca sử dụng (OMG UML Use Case Diagram)",
+               "Tổng hợp minh họa theo Giáo trình PTTKHTTT PTIT & Tài liệu UML", "fig_ch1_uc", width_inches=6.0, cite_ref=14)
 
     add_h3(doc, "1.3.2. Biểu đồ hoạt động (Activity Diagram)", "sec_1_3_2")
-    add_para(doc, "Biểu đồ hoạt động (Activity Diagram) mô hình hóa luồng điều khiển và luồng công việc (Workflow) của một quy trình nghiệp vụ từ trạng thái bắt đầu đến trạng thái kết thúc [14]. Khi kết hợp với các làn phân trách nhiệm (Swimlanes), biểu đồ hoạt động chỉ rõ từng bước công việc do tác nhân nào thực hiện (Khách hàng, Hệ thống xử lý Auto-Priority hay Nhân viên Showroom), các nút rẽ nhánh điều kiện (Decision) và thanh phân nhánh song song (Fork/Join).", citations=[14])
+    add_para(doc, "Biểu đồ hoạt động (Activity Diagram) mô hình hóa luồng điều khiển và luồng công việc (Workflow) của một quy trình nghiệp vụ từ trạng thái bắt đầu đến trạng thái kết thúc [14]. Khi kết hợp với các làn phân trách nhiệm (Swimlanes), biểu đồ hoạt động chỉ rõ từng bước công việc do tác nhân nào thực hiện (Khách hàng, Hệ thống xử lý Auto-Priority hay Nhân viên Showroom), các nút rẽ nhánh điều kiện (Decision) và vòng lặp phản hồi như minh họa tại Hình 1.6.", citations=[14])
+    add_figure(doc, "fig_ch1_ex_activity.png",
+               "Hình 1.6: Ví dụ minh họa Biểu đồ Hoạt động (UML Activity Diagram — Swimlanes)",
+               "Tổng hợp minh họa theo Tài liệu UML Tiếng Việt", "fig_ch1_act", width_inches=6.0, cite_ref=14)
 
     add_h3(doc, "1.3.3. Biểu đồ tuần tự (Sequence Diagram)", "sec_1_3_3")
-    add_para(doc, "Biểu đồ tuần tự (Sequence Diagram) thể hiện trình tự tương tác theo trục thời gian từ trên xuống dưới giữa các đối tượng và thành phần trong một kịch bản cụ thể [14]. Các đường đời (Lifeline) đặt theo hàng ngang, còn các thông điệp gọi đồng bộ, thông điệp phản hồi và thông điệp bất đồng bộ được sắp xếp theo đúng trình tự thời gian thực thi.", citations=[14])
+    add_para(doc, "Biểu đồ tuần tự (Sequence Diagram) thể hiện trình tự tương tác theo trục thời gian từ trên xuống dưới giữa các đối tượng và thành phần trong một kịch bản cụ thể [14]. Các đường đời (Lifeline) đặt theo hàng ngang, còn các thông điệp gọi đồng bộ, thông điệp phản hồi và khung rẽ nhánh điều kiện (alt) được sắp xếp theo đúng trình tự thời gian thực thi (minh họa tại Hình 1.7).", citations=[14])
+    add_figure(doc, "fig_ch1_ex_sequence.png",
+               "Hình 1.7: Ví dụ minh họa Biểu đồ Tuần tự (UML Sequence Diagram)",
+               "Tổng hợp minh họa theo Tài liệu UML Tiếng Việt", "fig_ch1_seq", width_inches=6.0, cite_ref=14)
 
     add_h3(doc, "1.3.4. Biểu đồ lớp (Class Diagram)", "sec_1_3_4")
-    add_para(doc, "Biểu đồ lớp (Class Diagram) là biểu đồ cấu trúc tĩnh quan trọng nhất trong UML [8, 14], biểu diễn các lớp gồm tên lớp, thuộc tính kèm phạm vi truy cập (- private, + public), phương thức nghiệp vụ và năm loại mối quan hệ gồm: Kết hợp (Association), Tập hợp (Aggregation), Hợp thành (Composition), Kế thừa và quan hệ Phụ thuộc. Tổng quan bốn biểu đồ UML trọng tâm được minh họa tại Hình 1.3.", citations=[8, 14])
-    add_figure(doc, "fig_ch1_uml_overview.png",
-               "Hình 1.3: Tổng quan 4 Biểu đồ Trọng tâm Phương pháp Hướng đối tượng (OMG UML 2.5.1)",
-               "Tổng hợp theo Giáo trình PTTKHTTT PTIT & Tài liệu UML Viblo Việt Nam", "fig_ch1_uml", width_inches=6.3, cite_ref=14)
+    add_para(doc, "Biểu đồ lớp (Class Diagram) là biểu đồ cấu trúc tĩnh quan trọng nhất trong UML [8, 14], biểu diễn các lớp gồm tên lớp, thuộc tính kèm phạm vi truy cập (- private, + public), phương thức nghiệp vụ và năm loại mối quan hệ gồm: Kết hợp (Association), Tập hợp (Aggregation), Hợp thành (Composition), Kế thừa và quan hệ Phụ thuộc như minh họa tại Hình 1.8. So sánh tổng hợp giữa phương pháp hướng cấu trúc và hướng đối tượng được trình bày tại Bảng 1.2.", citations=[8, 14])
+    add_figure(doc, "fig_ch1_ex_class.png",
+               "Hình 1.8: Ví dụ minh họa Biểu đồ Lớp (OMG UML Class Diagram)",
+               "Tổng hợp minh họa theo Giáo trình PTTKHTTT PTIT & Tài liệu UML", "fig_ch1_cls", width_inches=6.0, cite_ref=14)
 
     add_table(doc, ["Tiêu chí so sánh", "Hướng cấu trúc (Structured)", "Hướng đối tượng (OOAD / UML)", "Ứng dụng kết hợp trong báo cáo"], [
         ["Trọng tâm mô hình", "Tách riêng Tiến trình (DFD) & Dữ liệu (ERD)", "Đóng gói Dữ liệu + Hành vi trong Đối tượng", "Dùng song song cả 2 để đạt độ phủ 100%"],

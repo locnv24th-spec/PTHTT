@@ -12,8 +12,7 @@ from sec_front_ch1 import REFERENCES
 
 
 def build_ch2_5_and_conclusion(doc, part: str = "full"):
-    doc.add_page_break()
-    add_h2(doc, "2.5. Thiết kế giao diện màn hình (11 Nhóm Giao diện mẫu HTML minh họa)", "sec_2_5")
+    add_h2(doc, "2.5. Thiết kế giao diện màn hình (11 Nhóm Giao diện mẫu HTML minh họa)", "sec_2_5", page_break_before=True)
     add_para(doc, "Nhằm trực quan hóa các yêu cầu chức năng và luồng nghiệp vụ đã phân tích ở các mục trước, tác giả thiết kế 11 nhóm màn hình giao diện tuân thủ 10 quy tắc vàng trong thiết kế UI/UX [16] và chuẩn chất lượng phần mềm ISO/IEC 25010 [17]. Trong phạm vi học phần Phân tích và Thiết kế Hệ thống Thông tin, các màn hình dành cho khách hàng (Web bán hàng Showroom và giao diện di động khách hàng) cùng cổng quản trị Showroom nội bộ được dựng dưới dạng bản mẫu giao diện HTML minh họa để chụp ảnh và đặc tả đầy đủ mục đích, đối tượng sử dụng, thành phần nhập liệu, nút chức năng và quy tắc kiểm tra dữ liệu đầu vào.", citations=[16, 17])
 
     add_h3(doc, "2.5.1. Giao diện đăng nhập, đăng ký khách hàng & xác thực nhân sự", "sec_2_5_1")
@@ -102,7 +101,7 @@ def build_ch2_5_and_conclusion(doc, part: str = "full"):
                "Ảnh chụp bản mẫu giao diện thiết kế cổng quản trị Showroom", "fig_ui_rbac", width_inches=6.15, cite_ref=15)
     add_figure(doc, "v3_10_mobile_pwa_sync.png",
                "Hình 2.27: Giao diện mẫu HTML Di động — Tra cứu Xe, Ví QR Pass và Trạm sạc EV",
-               "Ảnh chụp bản mẫu giao diện di động HTML minh họa (khổ màn hình điện thoại)", "fig_ui_mob", width_inches=3.15, cite_ref=16)
+               "Ảnh chụp bản mẫu giao diện di động HTML minh họa (khổ màn hình điện thoại)", "fig_ui_mob", width_inches=2.75, cite_ref=16)
 
     add_para(doc, "Để hệ thống hóa đầy đủ thiết kế màn hình cho toàn bộ 11 nhóm giao diện, Bảng 2.42 tổng hợp đối tượng sử dụng, thành phần nhập liệu/hiển thị, ràng buộc kiểm tra và các bảng cơ sở dữ liệu liên kết của từng nhóm màn hình.")
     add_table(doc, ["Mục", "Nhóm giao diện màn hình", "Đối tượng sử dụng", "Thành phần nhập liệu & Nút chức năng chính", "Bảng CSDL liên kết"], [
@@ -123,14 +122,12 @@ def build_ch2_5_and_conclusion(doc, part: str = "full"):
         return
 
     # ================= KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN (BỎ MỤC HẠN CHẾ THEO YÊU CẦU!) =================
-    doc.add_page_break()
-    add_h1(doc, "KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN", "sec_kl")
+    add_h1(doc, "KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN", "sec_kl", page_break_before=True)
     add_para(doc, "Đề tài \"Phân tích và thiết kế hệ thống quản lý Showroom ô tô điện và xăng\" đã hoàn thành trọn vẹn các mục tiêu đề ra của học phần Phân tích và Thiết kế Hệ thống Thông tin: (1) Khảo sát, hệ thống hóa đầy đủ quy trình nghiệp vụ, 6 biểu mẫu chuẩn, yêu cầu chức năng/phi chức năng và các quy tắc nghiệp vụ hiện đại (Auto-Ưu tiên SLA, AI hỗ trợ tư vấn và quản trị, phân quyền RBAC 2 cấp tách biệt quyền Xem và Sửa); (2) Mô hình hóa đồng bộ theo cả Hướng cấu trúc (BFD, DFD mức Ngữ cảnh/0/1, ERD 28 thực thể kèm file thiết kế chuẩn Draw.io) và Hướng đối tượng (UML Use Case tổng quát và chi tiết kèm 12 đặc tả ca sử dụng, Activity, Sequence, Class Diagram); (3) Thiết kế và chuẩn hóa hoàn chỉnh cơ sở dữ liệu 28 bảng đạt chuẩn 3NF kèm chứng minh phụ thuộc hàm và đặc tả cấu trúc chi tiết từng bảng riêng biệt; (4) Thiết kế trực quan 11 nhóm giao diện màn hình thông qua các bản mẫu giao diện HTML minh họa cho Web khách hàng, giao diện di động khách hàng và cổng quản trị Showroom đáp ứng tiêu chuẩn chất lượng hệ thống ISO/IEC 25010.", "1. Kết quả đạt được: ", citations=[17])
     add_para(doc, "Từ bản phân tích và thiết kế chuẩn hóa này, ở các giai đoạn tiếp theo đề tài có thể mở rộng theo ba hướng thực tiễn: (i) Hiện thực hóa lập trình hoàn chỉnh hệ thống đa nền tảng (Web, Ứng dụng di động và Máy chủ xử lý tập trung) dựa trên lược đồ cơ sở dữ liệu 28 bảng chuẩn 3NF đã thiết kế; (ii) Tích hợp cổng thanh toán trực tuyến VNPay/VietQR động để xác nhận tiền đặt cọc tự động và xuất hóa đơn điện tử theo quy định; (iii) Kết nối giao thức chuẩn OCPP với phần cứng trụ sạc nhanh EV tại Showroom và đọc trực tiếp dữ liệu sức khỏe pin (SoH %) từ xe qua cổng chẩn đoán OBD-II/Telematics.", "2. Hướng phát triển: ")
 
     # ================= TÀI LIỆU THAM KHẢO (17 NGUỒN: 3 VIỆT + 14 QUỐC TẾ, HANGING INDENT) =================
-    doc.add_page_break()
-    add_h1(doc, "TÀI LIỆU THAM KHẢO", "sec_refs")
+    add_h1(doc, "TÀI LIỆU THAM KHẢO", "sec_refs", page_break_before=True)
 
     def _render_ref_group(group_title: str, lang_code: str):
         pg = doc.add_paragraph()

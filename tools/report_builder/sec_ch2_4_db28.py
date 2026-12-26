@@ -362,8 +362,7 @@ ALL_28_TABLES = [
 
 
 def build_ch2_4(doc, part: str = "full"):
-    doc.add_page_break()
-    add_h2(doc, "2.4. Thiết kế cơ sở dữ liệu (28 Bảng chuẩn 3NF)", "sec_2_4")
+    add_h2(doc, "2.4. Thiết kế cơ sở dữ liệu (28 Bảng chuẩn 3NF)", "sec_2_4", page_break_before=True)
 
     add_h3(doc, "2.4.1. Chuyển đổi mô hình thực thể – liên kết sang mô hình dữ liệu quan hệ", "sec_2_4_1")
     add_para(doc, "Áp dụng bộ quy tắc chuyển đổi chuẩn từ học liệu Cơ sở Dữ liệu của Trường CNTT&TT (ĐH Bách Khoa Hà Nội) và Trường ĐH Công nghệ (ĐHQG Hà Nội) [9, 10]: (1) Mỗi kiểu thực thể mạnh trong ERD mức quan niệm (Hình 2.5) chuyển thành một lược đồ quan hệ giữ nguyên khóa chính (PK); (2) Với mỗi mối liên kết 1–N, bổ sung khóa chính của phía (1) làm khóa ngoại (FK) sang phía (N) — tổng cộng 36 khóa ngoại tường minh trên toàn hệ thống, tiêu biểu như khóa hãng và phân khúc trong bảng VehicleModels, các khóa khách hàng, số khung VIN, nhân viên và khuyến mãi trong bảng VehicleOrders, cùng đơn vị công tác và chức danh trong bảng Employees; (3) Với hai mối liên kết N–N giữa Roles với Features và giữa ServiceAppointments với PartsInventory, tách thành hai bảng quan hệ trung gian có khóa chính tổ hợp là RolePermissions và ServiceOrderParts. Kết quả thu được chính xác 28 lược đồ quan hệ chuẩn 3NF.", citations=[9, 10])
@@ -384,7 +383,7 @@ def build_ch2_4(doc, part: str = "full"):
         "Hình 2.12: Sơ đồ Lược đồ Cơ sở dữ liệu Quan hệ Vật lý Toàn bộ 28 Bảng (Chuẩn 3NF – Khổ ngang A4)",
         "Tác giả thiết kế và đồng bộ 100% với database/01_schema.sql & file Draw.io (36 FK)",
         "fig_erd28",
-        width_inches=9.25,
+        width_inches=8.90,
         cite_ref=10
     )
 
@@ -406,9 +405,7 @@ def build_ch2_4(doc, part: str = "full"):
 
     for idx, (tbl_name, desc, cols) in enumerate(ALL_28_TABLES, start=1):
         tbl_num = 13 + idx  # Bang 2.14 .. Bang 2.41
-        # Keep tall Data Dictionary tables (>=14 rows) together with their 2.4.4.x heading on a clean fresh page!
-        if len(cols) >= 14:
-            doc.add_page_break()
+        # Let keep_with_next flow naturally (no forced empty page_break paragraphs -> eliminates sparse half-empty pages!)
         add_h4(doc, f"2.4.4.{idx}. Bảng {tbl_name} — {desc}")
         add_table(
             doc,
@@ -417,7 +414,7 @@ def build_ch2_4(doc, part: str = "full"):
             f"Bảng 2.{tbl_num}: Đặc tả cấu trúc bảng {tbl_name} — {desc}",
             f"tbl_dd_{idx:02d}",
             [0.40, 1.48, 1.08, 1.46, 1.78],
-            compact=(len(cols) >= 12)
+            compact=True
         )
 
     add_h3(doc, "2.4.5. Các ràng buộc toàn vẹn dữ liệu, Views & Stored Procedure", "sec_2_4_5")

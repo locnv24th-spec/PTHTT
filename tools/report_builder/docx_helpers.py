@@ -554,13 +554,15 @@ def add_word_toc_field(doc):
     # Clean formal thesis TOC without informal hint banners
     pass
 
-def add_h1(doc, text, bm_name):
+def add_h1(doc, text, bm_name, page_break_before=False):
     p = doc.add_heading(text, level=1)
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before = Pt(14)
+    p.paragraph_format.space_before = Pt(10 if page_break_before else 14)
     p.paragraph_format.space_after = Pt(10)
     p.paragraph_format.line_spacing = 1.35
     p.paragraph_format.keep_with_next = True
+    if page_break_before:
+        p.paragraph_format.page_break_before = True
     add_bookmark(p, bm_name)
     for r in p.runs:
         r.font.name = "Times New Roman"
@@ -569,12 +571,14 @@ def add_h1(doc, text, bm_name):
         r.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
     return p
 
-def add_h2(doc, text, bm_name):
+def add_h2(doc, text, bm_name, page_break_before=False):
     p = doc.add_heading(text, level=2)
-    p.paragraph_format.space_before = Pt(12)
+    p.paragraph_format.space_before = Pt(8 if page_break_before else 12)
     p.paragraph_format.space_after = Pt(6)
     p.paragraph_format.line_spacing = 1.35
     p.paragraph_format.keep_with_next = True
+    if page_break_before:
+        p.paragraph_format.page_break_before = True
     add_bookmark(p, bm_name)
     for r in p.runs:
         r.font.name = "Times New Roman"
@@ -671,15 +675,15 @@ def style_academic_table(table, col_widths=None, header_bg="1E3A8A", compact=Fal
     # Keep ALL tables (up to 26 rows -> 44/44 tables = 100%, including 24-col Data Dictionary tables!) intact on 1 single page!
     keep_whole_table = (num_rows <= 26)
     is_ultra_compact = ultra_compact or (num_rows >= 17)
-    is_compact = compact or (num_rows >= 11)
-    hdr_sz = 9.2 if is_ultra_compact else (10.5 if is_compact else 11.0)
-    body_sz = 8.2 if ultra_compact else (8.5 if is_ultra_compact else (9.5 if is_compact else 10.5))
-    pad_v = 0.8 if ultra_compact else (1.0 if is_ultra_compact else (2.0 if is_compact else 3.0))
-    ls_val = 1.01 if ultra_compact else (1.02 if is_ultra_compact else (1.08 if is_compact else 1.15))
+    is_compact = compact or (num_rows >= 8)
+    hdr_sz = 9.2 if is_ultra_compact else (10.0 if is_compact else 11.0)
+    body_sz = 8.2 if ultra_compact else (8.5 if is_ultra_compact else (9.3 if is_compact else 10.5))
+    pad_v = 0.8 if ultra_compact else (1.0 if is_ultra_compact else (1.6 if is_compact else 2.8))
+    ls_val = 1.01 if ultra_compact else (1.02 if is_ultra_compact else (1.06 if is_compact else 1.14))
 
     # Explicit clean cell padding (tblCellMar) on ALL 44 tables so text never touches borders
-    cm_v = 14 if is_ultra_compact else (35 if is_compact else 50)
-    cm_h = 55 if ultra_compact else (62 if is_ultra_compact else (70 if is_compact else 85))
+    cm_v = 14 if is_ultra_compact else (26 if is_compact else 46)
+    cm_h = 55 if ultra_compact else (62 if is_ultra_compact else (68 if is_compact else 85))
     cell_mar = parse_xml(
         f'<w:tblCellMar {nsdecls("w")}>'
         f'<w:top w:w="{cm_v}" w:type="dxa"/>'
@@ -769,8 +773,6 @@ def add_table(doc, headers, rows, caption, bm_name, col_widths=None, compact=Fal
         for c_i, val in enumerate(row_data):
             tbl.rows[r_i].cells[c_i].text = _soft_wrap_long_tokens(str(val))
     style_academic_table(tbl, col_widths=col_widths, compact=compact, ultra_compact=ultra_compact)
-    sp = doc.add_paragraph()
-    sp.paragraph_format.space_after = Pt(4)
 
 def add_figure(doc, filename, caption, source_text, bm_name, width_inches=6.2, cite_ref=None, page_break_before=False):
     """Add academic figure with per-chapter automatic Word SEQ numbering:
@@ -842,7 +844,7 @@ def add_landscape_figure_page(doc, filename, caption, source_text, bm_name, widt
     img_path = IMG_DIR / filename
     if not img_path.exists():
         img_path = BACKUP_IMG_DIR / filename
-    p_img.add_run().add_picture(str(img_path), width=Inches(min(width_inches, 9.95)))
+    p_img.add_run().add_picture(str(img_path), width=Inches(min(width_inches, 9.0)))
 
     p_cap = doc.add_paragraph()
     p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER

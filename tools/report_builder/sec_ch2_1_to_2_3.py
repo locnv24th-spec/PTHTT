@@ -8,8 +8,7 @@ from docx_helpers import add_h1, add_h2, add_h3, add_h4, add_para, add_table, ad
 
 def build_ch2_1(doc, part: str = "full"):
     set_chapter(2)
-    doc.add_page_break()
-    add_h1(doc, "CHƯƠNG 2. NỘI DUNG THỰC HIỆN", "ch2")
+    add_h1(doc, "CHƯƠNG 2. NỘI DUNG THỰC HIỆN", "ch2", page_break_before=True)
 
     add_h2(doc, "2.1. Mô tả bài toán", "sec_2_1")
 
@@ -80,14 +79,14 @@ def build_ch2_1(doc, part: str = "full"):
         ["RULE-QR-TESTDRIVE", "Điều phối Xe Lái thử & Sales trước 2 giờ", "TestDrive.ScheduledAt <= +120p", "+24đ", "20p", "SALES"],
         ["RULE-EV-BATTERY", "Ưu tiên Kỹ sư Pin khi SoH < 95% / Sạc bảo trì", "BatterySoH < 95 OR Charger=Maint", "+26đ", "30p", "SERVICE_ENG"],
         ["RULE-AUTO-RESTOCK", "Cảnh báo & Nhập kho Tự động khi Phụ tùng thấp", "StockQuantity <= LowStockThreshold", "+22đ", "45p", "SERVICE_ENG"],
-    ], "Bảng 2.5: Đặc tả 6 Luật Nghiệp vụ Auto-Ưu tiên và Phân bổ SLA", "tbl_rules", [1.15, 1.8, 1.55, 0.55, 0.45, 0.8])
+    ], "Bảng 2.5: Đặc tả 6 Luật Nghiệp vụ Auto-Ưu tiên và Phân bổ SLA", "tbl_rules", [1.15, 1.8, 1.55, 0.55, 0.45, 0.8], compact=True)
 
     add_table(doc, ["Mã Chỉ thị", "Lĩnh vực", "ActionType", "Hành động Tự động khi Lãnh đạo bấm 1 Chạm", "Tác động ước tính"], [
         ["AI-OPS-01", "CRM_SLA", "AUTO_DISPATCH_VIP", "Đẩy hồ sơ VIP P1 lên đỉnh hàng đợi SLA 15p & gán Giám đốc Showroom", "~6.01 Tỷ VNĐ"],
         ["AI-OPS-02", "AfterSales", "AUTO_RESTOCK_PARTS", "Tự động nhập bổ sung +15 đơn vị cho mọi phụ tùng thiếu & đóng cảnh báo", "~320 Triệu VNĐ"],
         ["AI-OPS-03", "Inventory", "PROMOTE_AGING_VIN", "Gắn nhãn ưu tiên Flagship biên lợi nhuận cao & phát hành mã EXECUTIVEVIP80", "~950 Triệu VNĐ"],
         ["AI-OPS-04", "StaffKPI", "REBALANCE_WORKLOAD", "Chia đều toàn bộ tác vụ SLA đang mở cho đội ngũ Sales/Director", "~450 Triệu VNĐ"],
-    ], "Bảng 2.6: Danh mục 4 Chỉ thị Nghiệp vụ AI Hỗ trợ Quản trị", "tbl_ai_ops", [0.8, 0.85, 1.35, 2.35, 0.95])
+    ], "Bảng 2.6: Danh mục 4 Chỉ thị Nghiệp vụ AI Hỗ trợ Quản trị", "tbl_ai_ops", [0.8, 0.85, 1.35, 2.35, 0.95], compact=True)
 
     add_table(doc, ["Chức danh (RoleCode)", "Phân hệ Xem", "Phân hệ Sửa", "Phạm vi Chỉnh sửa (CanEdit)", "Phạm vi Chỉ xem (Read-Only)"], [
         ["CEO / Super Admin (ADMIN)", "18 / 18", "18 / 18", "Toàn bộ 18 phân hệ, quản lý Tài khoản Nhân sự, chỉnh RBAC & AI Key", "Không giới hạn"],
@@ -96,12 +95,11 @@ def build_ch2_1(doc, part: str = "full"):
         ["Kỹ sư Xưởng 5S (SERVICE_ENG)", "6 / 18", "3 / 18", "Lệnh Xưởng 5S & Pin SoH, Kho Phụ tùng, Trạm Sạc 350kW", "Kho VIN (ẩn Giá vốn), BI, Auto-Queue"],
         ["Tài chính & HR (FINANCE_HR)", "7 / 18", "3 / 18", "Hợp đồng, Bảng lương Hoa hồng & Chấm công, Báo cáo CSV", "BI, Auto-Queue, Tài khoản Nhân sự, Khách VIP"],
         ["Marketing & AI (MARKETING)", "7 / 18", "3 / 18", "Khuyến mãi/Voucher, Nhật ký AI Copilot, Phễu CRM", "BI, Auto-Queue, Danh mục Xe, Khách VIP"],
-    ], "Bảng 2.7: Ma trận Phân quyền 6 Vai trò Nhân sự và Admin (Tách biệt Quyền Xem và Sửa)", "tbl_rbac6", [1.4, 0.7, 0.7, 1.95, 1.55])
+    ], "Bảng 2.7: Ma trận Phân quyền 6 Vai trò Nhân sự và Admin (Tách biệt Quyền Xem và Sửa)", "tbl_rbac6", [1.4, 0.7, 0.7, 1.95, 1.55], compact=True)
 
 
 def build_ch2_2(doc, part: str = "full"):
-    doc.add_page_break()
-    add_h2(doc, "2.2. Phân tích và thiết kế hệ thống theo hướng cấu trúc", "sec_2_2")
+    add_h2(doc, "2.2. Phân tích và thiết kế hệ thống theo hướng cấu trúc", "sec_2_2", page_break_before=True)
 
     add_h3(doc, "2.2.1. Sơ đồ phân cấp chức năng (BFD)", "sec_2_2_1")
     add_para(doc, "Từ yêu cầu chức năng tại Mục 2.1.6, toàn bộ Hệ thống Quản lý Showroom Ô tô Điện và Xăng được phân rã thành 5 khối chức năng lớn (Showroom & Sản phẩm, Kinh doanh & CRM SLA, Hậu mãi 5S & Sạc EV, AI & Auto-Ưu tiên, Quản trị HR & RBAC) với 25 chức năng lá cụ thể như trình bày tại Hình 2.1.", citations=[7, 8])
@@ -142,7 +140,7 @@ def build_ch2_2(doc, part: str = "full"):
         ["3. Khách hàng, CRM, QR, Thu cũ & Hợp đồng", "6 bảng", "Customers (CustomerId), SalesLeads (LeadId), TestDriveBookings (BookingId), TradeInRequests (TradeInId), Promotions (PromotionId), VehicleOrders (OrderId)"],
         ["4. Xưởng 5S, Phụ tùng & Trạm Sạc 350kW", "4 bảng", "ChargingStations (StationId), PartsInventory (PartId), ServiceAppointments (ServiceId), ServiceOrderParts (ServiceId, PartId)"],
         ["5. Auto-Ưu tiên, AI Hỗ trợ & Tham số", "5 bảng", "AutomationRules (RuleId), PriorityWorkQueue (WorkItemId), AiManagementInsights (InsightId), AiConversations (ConversationId), SystemSettings (SettingKey)"],
-    ], "Bảng 2.8: Tổng hợp 28 Thực thể dữ liệu và phân nhóm nghiệp vụ", "tbl_ent28", [1.55, 0.75, 4.0])
+    ], "Bảng 2.8: Tổng hợp 28 Thực thể dữ liệu và phân nhóm nghiệp vụ", "tbl_ent28", [1.55, 0.75, 4.0], compact=True)
 
     add_h4(doc, "2.2.3.2. Xác định các mối liên kết giữa các thực thể", "sec_2_2_3_2")
     add_table(doc, ["Thực thể nguồn (1)", "Mối liên kết", "Thực thể đích (N)", "Bản số", "Ý nghĩa ràng buộc nghiệp vụ"], [
@@ -154,18 +152,17 @@ def build_ch2_2(doc, part: str = "full"):
         ["VehicleInventory (VIN)", "Gắn vào hợp đồng", "VehicleOrders", "1 — N", "Mỗi hợp đồng gắn đúng 1 số khung VIN; khóa RowVersion chống đặt trùng"],
         ["Employees", "Phụ trách / Tự gán", "Leads / Orders / PriorityWorkQueue", "1 — N", "Theo dõi tải SLA, doanh số và tính hoa hồng bán xe tự động"],
         ["ServiceAppointments ↔ Parts", "Xuất vật tư 5S", "ServiceOrderParts", "N — N", "1 lệnh xưởng dùng nhiều phụ tùng, lưu giá tại thời điểm xuất kho"],
-    ], "Bảng 2.9: Danh mục các Mối liên kết (Relationships) trọng tâm giữa các thực thể", "tbl_rels", [1.35, 1.05, 1.35, 0.55, 2.0])
+    ], "Bảng 2.9: Danh mục các Mối liên kết (Relationships) trọng tâm giữa các thực thể", "tbl_rels", [1.35, 1.05, 1.35, 0.55, 2.0], compact=True)
 
     add_h4(doc, "2.2.3.3. Xây dựng sơ đồ thực thể – liên kết (ERD Mức Quan niệm — 28 Thực thể)", "sec_2_2_3_3")
     add_para(doc, "Hình 2.5 trình bày Sơ đồ Thực thể – Liên kết ở mức quan niệm (Conceptual ERD) bao quát toàn bộ 28 kiểu thực thể được phân nhóm đồng bộ theo 5 phân hệ tại Bảng 2.8, chỉ rõ khóa định danh, các thuộc tính nghiệp vụ cốt lõi, hai thực thể kết hợp phân rã quan hệ N–N (RolePermissions và ServiceOrderParts) cùng bản số liên kết (1–N). Sau bước chuyển đổi sang mô hình quan hệ và chứng minh chuẩn hóa 3NF tại Mục 2.4.1–2.4.2, sơ đồ này được cụ thể hóa thành Lược đồ Cơ sở dữ liệu Vật lý đầy đủ kiểu dữ liệu SQL và chuẩn Crow's Foot tại Mục 2.4.3 (Hình 2.12, trình bày khổ ngang A4) và lưu đồng bộ trong file gốc Draw.io tại docs/diagrams/01_ERD_Full_Web_Management_28_Tables.drawio.", citations=[9, 10])
     add_figure(doc, "fig_erd_conceptual_28.png",
                "Hình 2.5: Sơ đồ Thực thể – Liên kết (ERD Mức Quan niệm) Toàn bộ 28 Thực thể Hệ thống",
-               "Tác giả thiết kế mức quan niệm theo Học liệu Cơ sở Dữ liệu ĐH Bách Khoa Hà Nội", "fig_erd28_concept", width_inches=6.05, cite_ref=10, page_break_before=True)
+               "Tác giả thiết kế mức quan niệm theo Học liệu Cơ sở Dữ liệu ĐH Bách Khoa Hà Nội", "fig_erd28_concept", width_inches=5.85, cite_ref=10, page_break_before=True)
 
 
 def build_ch2_3(doc, part: str = "full"):
-    doc.add_page_break()
-    add_h2(doc, "2.3. Phân tích và thiết kế hệ thống theo hướng đối tượng", "sec_2_3")
+    add_h2(doc, "2.3. Phân tích và thiết kế hệ thống theo hướng đối tượng", "sec_2_3", page_break_before=True)
 
     add_h3(doc, "2.3.1. Biểu đồ ca sử dụng (Use Case Diagram)", "sec_2_3_1")
 
