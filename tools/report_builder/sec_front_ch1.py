@@ -256,12 +256,15 @@ def _allowed_in_step(bm: str, step: int) -> bool:
 
 
 def _render_dla_cover_content(doc, is_inner_cover: bool = False):
-    """Render official DLA cover page (Page 1 framed, Page 2 inner cover / bìa lót unframed)."""
+    """Render official DLA cover page (Page 1 framed, Page 2 inner cover / bìa lót unframed).
+    100% ALL-UPPERCASE text with balanced Vietnamese university academic layout."""
+    from docx.oxml import OxmlElement
+
     p1 = doc.add_paragraph()
     p1.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p1.paragraph_format.space_before = Pt(8)
-    p1.paragraph_format.space_after = Pt(18)
-    p1.paragraph_format.line_spacing = 1.45
+    p1.paragraph_format.space_before = Pt(6)
+    p1.paragraph_format.space_after = Pt(16)
+    p1.paragraph_format.line_spacing = 1.4
     r1 = p1.add_run("BỘ GIÁO DỤC VÀ ĐÀO TẠO\n")
     r1.bold = True; r1.font.name = "Times New Roman"; r1.font.size = Pt(13.5); r1.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
     r2 = p1.add_run("TRƯỜNG ĐẠI HỌC KINH TẾ CÔNG NGHIỆP LONG AN\n")
@@ -275,57 +278,84 @@ def _render_dla_cover_content(doc, is_inner_cover: bool = False):
     if logo_path.exists():
         p_logo = doc.add_paragraph()
         p_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_logo.paragraph_format.space_before = Pt(6)
-        p_logo.paragraph_format.space_after = Pt(28)
-        p_logo.add_run().add_picture(str(logo_path), width=Inches(1.35))
+        p_logo.paragraph_format.space_before = Pt(4)
+        p_logo.paragraph_format.space_after = Pt(24)
+        p_logo.add_run().add_picture(str(logo_path), width=Inches(1.38))
 
     p2 = doc.add_paragraph()
     p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p2.paragraph_format.space_before = Pt(8)
-    p2.paragraph_format.space_after = Pt(16)
+    p2.paragraph_format.space_before = Pt(6)
+    p2.paragraph_format.space_after = Pt(18)
     p2.paragraph_format.line_spacing = 1.45
     ra = p2.add_run("BÁO CÁO HỌC PHẦN\n")
-    ra.bold = True; ra.font.name = "Times New Roman"; ra.font.size = Pt(15.5); ra.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
-    rb = p2.add_run("Phân Tích Thiết Kế Hệ Thống Thông Tin\n")
+    ra.bold = True; ra.font.name = "Times New Roman"; ra.font.size = Pt(16); ra.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    rb = p2.add_run("PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG THÔNG TIN")
     rb.bold = True; rb.font.name = "Times New Roman"; rb.font.size = Pt(14); rb.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
     p_title = doc.add_paragraph()
     p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_title.paragraph_format.space_before = Pt(4)
-    p_title.paragraph_format.space_after = Pt(30)
-    p_title.paragraph_format.line_spacing = 1.4
+    p_title.paragraph_format.space_before = Pt(8)
+    p_title.paragraph_format.space_after = Pt(34)
+    p_title.paragraph_format.line_spacing = 1.45
     rc = p_title.add_run("ĐỀ TÀI:\n")
     rc.bold = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(13.5); rc.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
     rd = p_title.add_run(
         "PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG\n"
         "QUẢN LÝ SHOWROOM Ô TÔ ĐIỆN VÀ XĂNG"
     )
-    rd.bold = True; rd.font.name = "Times New Roman"; rd.font.size = Pt(15); rd.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    rd.bold = True; rd.font.name = "Times New Roman"; rd.font.size = Pt(15.5); rd.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
-    info_lines = [
-        (Cm(1.4), "Giảng viên hướng dẫn: ThS. Ngô Văn Linh"),
-        (Cm(1.4), "Sinh viên thực hiện:"),
-        (Cm(2.6), "Nguyễn Võ Phước Lộc - 2452010004"),
-        (Cm(1.4), "Lớp: 24TH"),
+    info_rows = [
+        ("GIẢNG VIÊN HƯỚNG DẪN:", "THS. NGÔ VĂN LINH"),
+        ("SINH VIÊN THỰC HIỆN:", "NGUYỄN VÕ PHƯỚC LỘC"),
+        ("MÃ SỐ SINH VIÊN:", "2452010004"),
+        ("LỚP:", "24TH"),
     ]
     if is_inner_cover:
-        info_lines.append((Cm(1.4), "Hệ đào tạo: Đại học chính quy — Chuyên ngành Công nghệ Thông tin"))
+        info_rows.extend([
+            ("CHUYÊN NGÀNH:", "CÔNG NGHỆ THÔNG TIN"),
+            ("HỆ ĐÀO TẠO:", "ĐẠI HỌC CHÍNH QUY"),
+        ])
 
-    for ind, text in info_lines:
-        pi = doc.add_paragraph()
-        pi.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        pi.paragraph_format.left_indent = ind
-        pi.paragraph_format.space_before = Pt(4)
-        pi.paragraph_format.space_after = Pt(6)
-        pi.paragraph_format.line_spacing = 1.35
-        ri = pi.add_run(text)
-        ri.bold = True; ri.font.name = "Times New Roman"; ri.font.size = Pt(13); ri.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    tb = doc.add_table(rows=len(info_rows), cols=2)
+    tb.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tb._tbl.tblPr.append(parse_xml(
+        f'<w:tblBorders {nsdecls("w")}>'
+        '<w:top w:val="none"/><w:bottom w:val="none"/>'
+        '<w:left w:val="none"/><w:right w:val="none"/>'
+        '<w:insideH w:val="none"/><w:insideV w:val="none"/>'
+        '</w:tblBorders>'
+    ))
+    tb._tbl.tblPr.append(parse_xml(
+        f'<w:tblCellMar {nsdecls("w")}>'
+        '<w:top w:w="55" w:type="dxa"/><w:bottom w:w="55" w:type="dxa"/>'
+        '<w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/>'
+        '</w:tblCellMar>'
+    ))
+    col_w = [Inches(2.55), Inches(2.95)]
+    for r_idx, (lbl, val) in enumerate(info_rows):
+        row = tb.rows[r_idx]
+        row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+        for c_idx, txt in enumerate((lbl, val)):
+            cell = row.cells[c_idx]
+            cell.width = col_w[c_idx]
+            pc = cell.paragraphs[0]
+            pc.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            pc.paragraph_format.space_before = Pt(2)
+            pc.paragraph_format.space_after = Pt(2)
+            pc.paragraph_format.line_spacing = 1.3
+            rcell = pc.add_run(txt)
+            rcell.bold = True
+            rcell.font.name = "Times New Roman"
+            rcell.font.size = Pt(13)
+            rcell.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
     p_bot = doc.add_paragraph()
     p_bot.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_bot.paragraph_format.space_before = Pt(86 if is_inner_cover else 96)
+    p_bot.paragraph_format.space_before = Pt(64 if is_inner_cover else 112)
+    p_bot.paragraph_format.space_after = Pt(0)
     rbot = p_bot.add_run("TÂY NINH, 2026")
-    rbot.bold = True; rbot.font.name = "Times New Roman"; rbot.font.size = Pt(13)
+    rbot.bold = True; rbot.font.name = "Times New Roman"; rbot.font.size = Pt(13.5)
     rbot.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
 
