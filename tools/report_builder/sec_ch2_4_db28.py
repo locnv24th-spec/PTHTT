@@ -361,11 +361,56 @@ ALL_28_TABLES = [
 ]
 
 
+def _add_relational_schema_line(doc, tbl_name: str, cols_spec: list):
+    """Render 1 formal relational schema line: TABLE (PK_underlined, Attr, FK_italic)
+    matching Vietnamese University Database standards (PK underlined, FK italic)."""
+    from docx.shared import Pt, RGBColor, Cm
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.left_indent = Cm(0.55)
+    p.paragraph_format.first_line_indent = Cm(-0.35)
+    p.paragraph_format.space_before = Pt(1.0)
+    p.paragraph_format.space_after = Pt(2.0)
+    p.paragraph_format.line_spacing = 1.22
+
+    rn = p.add_run(f"{tbl_name} (")
+    rn.bold = True; rn.font.name = "Times New Roman"; rn.font.size = Pt(11.5)
+    rn.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+
+    for i, (_stt, col_name, _dtype, constraint, _desc) in enumerate(cols_spec):
+        if i > 0:
+            rc = p.add_run(", ")
+            rc.font.name = "Times New Roman"; rc.font.size = Pt(11.5); rc.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+        is_pk = ("PRIMARY KEY" in constraint) or constraint.startswith("PK")
+        is_fk = ("FK ->" in constraint) or ("FK," in constraint)
+        r = p.add_run(col_name)
+        r.font.name = "Times New Roman"; r.font.size = Pt(11.5); r.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+        if is_pk:
+            r.underline = True
+        if is_fk:
+            r.italic = True
+
+    rend = p.add_run(")")
+    rend.bold = True; rend.font.name = "Times New Roman"; rend.font.size = Pt(11.5)
+    rend.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+
+
 def build_ch2_4(doc, part: str = "full"):
     add_h2(doc, "2.4. Thiết kế cơ sở dữ liệu (28 Bảng chuẩn 3NF)", "sec_2_4", page_break_before=True)
 
     add_h3(doc, "2.4.1. Chuyển đổi mô hình thực thể – liên kết sang mô hình dữ liệu quan hệ", "sec_2_4_1")
-    add_para(doc, "Áp dụng bộ quy tắc chuyển đổi chuẩn từ học liệu Cơ sở Dữ liệu của Trường CNTT&TT (ĐH Bách Khoa Hà Nội) và Trường ĐH Công nghệ (ĐHQG Hà Nội) [9, 10]: (1) Mỗi kiểu thực thể mạnh trong ERD mức quan niệm (Hình 2.5) chuyển thành một lược đồ quan hệ giữ nguyên khóa chính (PK); (2) Với mỗi mối liên kết 1–N, bổ sung khóa chính của phía (1) làm khóa ngoại (FK) sang phía (N) — tổng cộng 36 khóa ngoại tường minh trên toàn hệ thống, tiêu biểu như khóa hãng và phân khúc trong bảng VehicleModels, các khóa khách hàng, số khung VIN, nhân viên và khuyến mãi trong bảng VehicleOrders, cùng đơn vị công tác và chức danh trong bảng Employees; (3) Với hai mối liên kết N–N giữa Roles với Features và giữa ServiceAppointments với PartsInventory, tách thành hai bảng quan hệ trung gian có khóa chính tổ hợp là RolePermissions và ServiceOrderParts. Kết quả thu được chính xác 28 lược đồ quan hệ chuẩn 3NF.", citations=[9, 10])
+    add_para(doc, "Áp dụng bộ quy tắc chuyển đổi chuẩn từ học liệu Cơ sở Dữ liệu của Trường CNTT&TT (ĐH Bách Khoa Hà Nội) và Trường ĐH Công nghệ (ĐHQG Hà Nội) [9, 10]: (1) Mỗi kiểu thực thể mạnh trong ERD mức quan niệm (Hình 2.9) chuyển thành một lược đồ quan hệ giữ nguyên khóa chính (PK); (2) Với mỗi mối liên kết 1–N, bổ sung khóa chính của phía (1) làm khóa ngoại (FK) sang phía (N) — tổng cộng 36 khóa ngoại tường minh trên toàn hệ thống như tổng hợp tại Bảng 2.17; (3) Với hai mối liên kết N–N giữa Roles với Features và giữa ServiceAppointments với PartsInventory, tách thành hai bảng quan hệ trung gian có khóa chính tổ hợp là RolePermissions và ServiceOrderParts.", citations=[9, 10])
+    add_table(doc, ["Nhóm phân hệ", "Mối liên kết chuyển đổi", "Cách ánh xạ khóa ngoại (Tổng 36 FK)"], [
+        ["1. Tổ chức & RBAC (8 bảng)", "Showrooms / Depts / Roles — Employees (1–N)\nRoles ↔ Features (N–N); Employees — Attendances/Audit", "Employees(ShowroomId, DepartmentId, RoleId); RolePermissions(RoleId, FeatureId) CASCADE; Attendances(EmployeeId); SystemAuditLogs(EmployeeId, CustomerId NULL)"],
+        ["2. Xe & Kho VIN (5 bảng)", "Brands / Categories — VehicleModels (1–N)\nVehicleModels — Trims / Inventory; Showrooms — Inventory", "VehicleModels(BrandId, CategoryId); VehicleTrimsAndColors(ModelId) CASCADE; VehicleInventory(ModelId, ShowroomId)"],
+        ["3. Khách hàng & Bán hàng (6 bảng)", "Customers — Leads / TestDrives / TradeIns / Orders (1–N)\nModels / Showrooms / Employees / Inventory / Promos", "SalesLeads(CustomerId NULL, InterestedModelId, AssignedSalesId); TestDriveBookings(4 FK); TradeInRequests(CustomerId, TargetModelId); VehicleOrders(CustomerId, InventoryId, SalesEmployeeId, PromotionId)"],
+        ["4. Xưởng 5S & Sạc EV (4 bảng)", "Showrooms — ChargingStations / ServiceAppointments\nServiceAppointments ↔ PartsInventory (N–N)", "ChargingStations(ShowroomId); ServiceAppointments(CustomerId, ShowroomId, TechnicianId); ServiceOrderParts(ServiceId, PartId) CASCADE"],
+        ["5. Auto-Priority & AI (5 bảng)", "Showrooms / Employees — PriorityWorkQueue (1–N)\nEmployees — AiInsights; Customers — AiConversations", "PriorityWorkQueue(ShowroomId, AssignedEmployeeId); AiManagementInsights(GeneratedByEmployeeId); AiConversations(CustomerId NULL)"],
+    ], "Bảng 2.17: Kết quả Chuyển đổi các Liên kết ERD sang Khóa ngoại (36 FK)", "tbl_er_to_fk", [1.35, 2.25, 2.60], compact=True)
+    add_para(doc, "Kết quả chuyển đổi đầy đủ 28 lược đồ quan hệ chuẩn 3NF được trình bày theo đúng quy ước học thuật (khóa chính gạch chân, khóa ngoại in nghiêng) [9, 10]:", citations=[9, 10])
+    for tbl_name, _desc, cols_spec in ALL_28_TABLES:
+        _add_relational_schema_line(doc, tbl_name, cols_spec)
 
     add_h3(doc, "2.4.2. Chuẩn hóa cơ sở dữ liệu (1NF → 2NF → 3NF)", "sec_2_4_2")
     add_para(doc, "Để loại bỏ hoàn toàn dư thừa dữ liệu và các dị thường thêm/sửa/xóa, toàn bộ 28 bảng dữ liệu của hệ thống đã được chứng minh chuẩn hóa qua ba dạng chuẩn tuần tự dựa trên lý thuyết phụ thuộc hàm (FD) theo học liệu của ĐH Công nghệ – ĐHQGHN và Khoa CNTT – ĐH Kinh tế Quốc dân [9, 11]:", citations=[9, 11])
@@ -374,13 +419,13 @@ def build_ch2_4(doc, part: str = "full"):
     add_para(doc, "Không tồn tại phụ thuộc hàm bắc cầu (Transitive Dependency) giữa các thuộc tính không khóa. Chứng minh trên ba chuỗi phụ thuộc hàm điển hình: (a) Nếu gộp hãng xe vào kho VIN sẽ phát sinh bắc cầu từ mã kho qua mã mẫu xe đến tên hãng và quốc gia, nên hệ thống tách chuẩn hóa thành bốn bảng độc lập là Brands, VehicleCategories, VehicleModels và VehicleInventory; (b) Nếu lưu lương cơ bản và tỷ lệ hoa hồng trực tiếp trong bảng Employees sẽ phát sinh bắc cầu qua mã chức danh RoleId, nên hệ thống đưa hai thuộc tính chính sách này về bảng Roles để cập nhật một nơi áp dụng cho toàn bộ nhân sự cùng chức danh; (c) Tương tự tách thông tin chi nhánh 5S về bảng Showrooms và quy tắc chấm điểm SLA về bảng AutomationRules độc lập với hàng đợi PriorityWorkQueue. Riêng bảng SalesLeads lưu kèm họ tên, số điện thoại và email cùng khóa ngoại CustomerId cho phép NULL là chủ đích nghiệp vụ để tiếp nhận khách vãng lai chưa đăng ký tài khoản trong bảng Customers và lưu vết liên hệ tại thời điểm phát sinh cơ hội bán hàng.", "3. Chứng minh đạt Dạng chuẩn 3 (3NF): ", bullet=True)
 
     add_h3(doc, "2.4.3. Sơ đồ cơ sở dữ liệu vật lý & Kiến trúc 3 tầng logic", "sec_2_4_3")
-    add_para(doc, "Từ kết quả chuyển đổi và chuẩn hóa 3NF tại Mục 2.4.1–2.4.2, toàn bộ 28 bảng dữ liệu với đầy đủ kiểu dữ liệu SQL, khóa chính (PK), khóa duy nhất (UQ), 36 khóa ngoại (FK) theo ký hiệu chân quạ chuẩn Crow's Foot (|——<) cùng 2 Views và 1 Stored Procedure được trực quan hóa trên trang khổ ngang A4 (Landscape A4) tại Hình 2.12 nhằm bảo đảm độ rõ nét tối đa của từng tên cột và đường liên kết (đồng bộ 100% với file gốc Draw.io tại docs/diagrams/01_ERD_Full_Web_Management_28_Tables.drawio). Cơ sở dữ liệu AutoVerseDB này được đặt tại Tầng Dữ liệu trong mô hình Kiến trúc Thiết kế 3 Tầng Logic tại Hình 2.13 để bảo đảm tính độc lập dữ liệu, kiểm soát phân quyền và khả năng mở rộng lâu dài cho Showroom.", citations=[8, 10, 17])
+    add_para(doc, "Từ kết quả chuyển đổi và chuẩn hóa 3NF tại Mục 2.4.1–2.4.2, toàn bộ 28 bảng dữ liệu với đầy đủ kiểu dữ liệu SQL, khóa chính (PK), khóa duy nhất (UQ), 36 khóa ngoại (FK) theo ký hiệu chân quạ chuẩn Crow's Foot (|——<) cùng 2 Views và 1 Stored Procedure được trực quan hóa trên trang khổ ngang A4 (Landscape A4) tại Hình 2.20 nhằm bảo đảm độ rõ nét tối đa của từng tên cột và đường liên kết (đồng bộ 100% với file gốc Draw.io tại docs/diagrams/01_ERD_Full_Web_Management_28_Tables.drawio). Cơ sở dữ liệu AutoVerseDB này được đặt tại Tầng Dữ liệu trong mô hình Kiến trúc Thiết kế 3 Tầng Logic tại Hình 2.21 để bảo đảm tính độc lập dữ liệu, kiểm soát phân quyền và khả năng mở rộng lâu dài cho Showroom.", citations=[8, 10, 17])
 
     # Dedicated Landscape A4 page for crisp, legible 28-Table Physical Relational Schema!
     add_landscape_figure_page(
         doc,
         "fig_03_full_erd_28_tables_structure.png",
-        "Hình 2.12: Sơ đồ Lược đồ Cơ sở dữ liệu Quan hệ Vật lý Toàn bộ 28 Bảng (Chuẩn 3NF – Khổ ngang A4)",
+        "Hình 2.20: Sơ đồ Lược đồ Cơ sở dữ liệu Quan hệ Vật lý Toàn bộ 28 Bảng (Chuẩn 3NF – Khổ ngang A4)",
         "Tác giả thiết kế và đồng bộ 100% với database/01_schema.sql & file Draw.io (36 FK)",
         "fig_erd28",
         width_inches=8.90,
@@ -390,7 +435,7 @@ def build_ch2_4(doc, part: str = "full"):
     add_figure(
         doc,
         "fig_05_system_architecture_codemap.png",
-        "Hình 2.13: Mô hình Kiến trúc Thiết kế 3 Tầng Logic của Hệ thống Quản lý Showroom",
+        "Hình 2.21: Mô hình Kiến trúc Thiết kế 3 Tầng Logic của Hệ thống Quản lý Showroom",
         "Tác giả thiết kế mô hình kiến trúc tổng thể 3 tầng",
         "fig_arch",
         width_inches=6.15,
@@ -401,10 +446,10 @@ def build_ch2_4(doc, part: str = "full"):
         return
 
     add_h3(doc, "2.4.4. Đặc tả cấu trúc chi tiết toàn bộ 28 bảng dữ liệu (Data Dictionary)", "sec_2_4_4")
-    add_para(doc, "Dưới đây là đặc tả cấu trúc chi tiết từng bảng một theo nguyên tắc chặt chẽ 1 cột SQL = 1 dòng đặc tả riêng biệt cho toàn bộ 28 bảng (tổng cộng 293 thuộc tính) trong cơ sở dữ liệu AutoVerseDB (Bảng 2.14 đến Bảng 2.41), khớp 100% với tệp định nghĩa cơ sở dữ liệu database/01_schema.sql.")
+    add_para(doc, "Dưới đây là đặc tả cấu trúc chi tiết từng bảng một theo nguyên tắc chặt chẽ 1 cột SQL = 1 dòng đặc tả riêng biệt cho toàn bộ 28 bảng (tổng cộng 293 thuộc tính) trong cơ sở dữ liệu AutoVerseDB (Bảng 2.18 đến Bảng 2.45), khớp 100% với tệp định nghĩa cơ sở dữ liệu database/01_schema.sql.")
 
     for idx, (tbl_name, desc, cols) in enumerate(ALL_28_TABLES, start=1):
-        tbl_num = 13 + idx  # Bang 2.14 .. Bang 2.41
+        tbl_num = 17 + idx  # Bang 2.18 .. Bang 2.45
         # Let keep_with_next flow naturally (no forced empty page_break paragraphs -> eliminates sparse half-empty pages!)
         add_h4(doc, f"2.4.4.{idx}. Bảng {tbl_name} — {desc}")
         add_table(
@@ -419,7 +464,7 @@ def build_ch2_4(doc, part: str = "full"):
 
     add_h3(doc, "2.4.5. Các ràng buộc toàn vẹn dữ liệu, Views & Stored Procedure", "sec_2_4_5")
     add_para(doc, "Toàn vẹn dữ liệu của 28 bảng được bảo vệ chặt chẽ ở tầng cơ sở dữ liệu quan hệ theo nguyên tắc thiết kế CSDL của ĐH Bách Khoa Hà Nội và ĐH Kinh tế Quốc dân [10, 11] thông qua 4 nhóm cơ chế chính:", citations=[10, 11])
-    add_para(doc, "Toàn bộ 28 khóa chính (IDENTITY/Composite) và chính xác 36 khóa ngoại FOREIGN KEY (đồng bộ hoàn toàn giữa kịch bản SQL, Hình 2.12 và tệp thiết kế Draw.io) bảo đảm không phát sinh bản ghi mồ côi khi xóa hoặc cập nhật; áp dụng cơ chế ON DELETE CASCADE có kiểm soát trên RolePermissions, VehicleTrimsAndColors và ServiceOrderParts, đồng thời cấm xóa (RESTRICT/NO ACTION) đối với các bảng phát sinh chứng từ tài chính như VehicleOrders và VehicleInventory.", "Toàn vẹn thực thể & tham chiếu (28 PK / 36 FK): ", bullet=True)
+    add_para(doc, "Toàn bộ 28 khóa chính (IDENTITY/Composite) và chính xác 36 khóa ngoại FOREIGN KEY (đồng bộ hoàn toàn giữa kịch bản SQL, Hình 2.20 và tệp thiết kế Draw.io) bảo đảm không phát sinh bản ghi mồ côi khi xóa hoặc cập nhật; áp dụng cơ chế ON DELETE CASCADE có kiểm soát trên RolePermissions, VehicleTrimsAndColors và ServiceOrderParts, đồng thời cấm xóa (RESTRICT/NO ACTION) đối với các bảng phát sinh chứng từ tài chính như VehicleOrders và VehicleInventory.", "Toàn vẹn thực thể & tham chiếu (28 PK / 36 FK): ", bullet=True)
     add_para(doc, "Các ràng buộc UNIQUE ngăn trùng lặp địa chỉ Email, mã nhân viên (EmployeeCode), mã khách hàng (CustomerCode), số khung xe (VinNumber), mã kiểm tra lái thử (QrCodeToken), mã hợp đồng (OrderCode) và cặp chấm công theo ngày; các ràng buộc CHECK kiểm soát nghiêm ngặt miền giá trị hợp lệ (loại nhiên liệu chỉ nhận EV, Hybrid hoặc Petrol; điểm ưu tiên nằm trong khoảng 0 đến 100; giá bán dương; tồn kho không âm; số lượng xuất lớn hơn 0 và đánh giá từ 1 đến 5 sao).", "Toàn vẹn miền giá trị và duy nhất (CHECK, UNIQUE): ", bullet=True)
     add_para(doc, "Cột RowVersion (ROWVERSION) trên bảng VehicleOrders kết hợp giao dịch ACID hỗ trợ cơ chế khóa lạc quan, ngăn chặn triệt để tình huống 2 khách hàng đặt cọc đồng thời cùng 1 số khung VIN.", "Kiểm soát tranh chấp đồng thời (Optimistic Concurrency): ", bullet=True)
     add_para(doc, "Thiết kế 2 khung nhìn tổng hợp (vw_SalesByFuelType tổng hợp doanh thu và biên lợi nhuận theo ba nhóm xe Điện, Hybrid và Xăng; vw_EmployeePayrollCommission tự động cộng lương cơ bản và hoa hồng theo chức danh) cùng 1 thủ tục lưu trữ (sp_UpgradeCustomerVipTier) tự động nâng hạng thẻ Silver → Gold → Platinum ngay khi khách tích lũy đủ điểm.", "Views thống kê và Stored Procedure: ", bullet=True)

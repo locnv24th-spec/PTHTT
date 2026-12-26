@@ -167,33 +167,41 @@ FIGURES_LIST = [
     ("Hình 1.6: Ví dụ minh họa Biểu đồ Hoạt động (UML Activity Diagram — Swimlanes)", "fig_ch1_act"),
     ("Hình 1.7: Ví dụ minh họa Biểu đồ Tuần tự (UML Sequence Diagram)", "fig_ch1_seq"),
     ("Hình 1.8: Ví dụ minh họa Biểu đồ Lớp (OMG UML Class Diagram)", "fig_ch1_cls"),
-    ("Hình 2.1: Sơ đồ Phân cấp Chức năng (BFD) và Cơ cấu Phòng ban Showroom", "fig_bfd"),
-    ("Hình 2.2: Sơ đồ Luồng dữ liệu Mức Ngữ cảnh (DFD Context Diagram)", "fig_dfd_ctx"),
-    ("Hình 2.3: Sơ đồ Luồng dữ liệu Mức 0 (DFD Level 0 — 5 Tiến trình và 5 Kho dữ liệu)", "fig_dfd_l0"),
-    ("Hình 2.4: Sơ đồ Luồng dữ liệu Mức 1 (DFD Level 1 — Phân rã Bán hàng/VIN và Auto-Priority)", "fig_dfd_l1"),
-    ("Hình 2.5: Sơ đồ Thực thể – Liên kết (ERD Mức Quan niệm) Toàn bộ 28 Thực thể Hệ thống", "fig_erd28_concept"),
-    ("Hình 2.6: Biểu đồ Ca sử dụng Tổng quát (Use Case Diagram — 8 Tác nhân và 8 Cụm UC)", "fig_uc_gen"),
-    ("Hình 2.7: Biểu đồ Ca sử dụng Chi tiết 3 Phân hệ (<<include>> và <<extend>>)", "fig_uc_det"),
-    ("Hình 2.8: Biểu đồ Hoạt động (Activity Diagram) — Đặt cọc VIN, Auto-Priority và Hợp đồng A4", "fig_act"),
-    ("Hình 2.9: Cơ chế Nghiệp vụ Auto-Ưu tiên (0–100đ), SLA, AI Hỗ trợ Quản trị và RBAC 2 Cấp", "fig_auto_logic"),
-    ("Hình 2.10: Biểu đồ Tuần tự (Sequence Diagram) — Đặt cọc Khóa số khung VIN", "fig_seq"),
-    ("Hình 2.11: Biểu đồ Lớp Chi tiết (UML Class Diagram) của Hệ thống Quản lý Showroom", "fig_class"),
-    ("Hình 2.12: Sơ đồ Lược đồ Cơ sở dữ liệu Quan hệ Vật lý Toàn bộ 28 Bảng (Chuẩn 3NF – Khổ ngang A4)", "fig_erd28"),
-    ("Hình 2.13: Mô hình Kiến trúc Thiết kế 3 Tầng Logic của Hệ thống Quản lý Showroom", "fig_arch"),
-    ("Hình 2.14: Giao diện mẫu HTML — Đăng nhập, Đăng ký Khách hàng và Xác thực Nhân sự", "fig_ui_login"),
-    ("Hình 2.15: Giao diện mẫu HTML — Trang chủ Showroom Ô tô Điện và Xăng", "fig_ui_hero"),
-    ("Hình 2.16: Giao diện mẫu HTML — Danh mục 8 Dòng xe Điện/Hybrid/Xăng và Sắp xếp Ưu tiên", "fig_ui_col"),
-    ("Hình 2.17: Giao diện mẫu HTML — Cấu hình Xe theo Tỉnh/Thành và Phiếu Báo giá Lăn bánh A4", "fig_ui_cfg"),
-    ("Hình 2.18: Giao diện mẫu HTML — Phân tích Tổng Chi phí Sở hữu 5 Năm (TCO) Xe Điện và Xe Xăng", "fig_ui_tco"),
-    ("Hình 2.19: Giao diện mẫu HTML — Đặt lịch Lái thử QR Pass và Trợ lý AI Tư vấn", "fig_ui_ai"),
-    ("Hình 2.20: Giao diện thiết kế — Trung tâm Điều hành Thống kê (Executive BI)", "fig_ui_bi"),
-    ("Hình 2.21: Giao diện thiết kế — Điều phối Auto-Ưu tiên SLA và AI Hỗ trợ Quản trị", "fig_ui_ops"),
-    ("Hình 2.22: Giao diện thiết kế — Quản lý Kho Số khung VIN (FIFO, Pin SoH %) và Kiểm soát Ẩn Giá vốn", "fig_ui_vin"),
-    ("Hình 2.23: Giao diện thiết kế — Phễu CRM Auto-Priority, Quét QR Check-in và Hợp đồng Mua bán A4", "fig_ui_crm_hd"),
-    ("Hình 2.24: Giao diện thiết kế — Xưởng Dịch vụ 5S, Cảnh báo Kho Phụ tùng và Trạm Sạc EV 350kW", "fig_ui_5s"),
-    ("Hình 2.25: Giao diện thiết kế — Quản lý Tài khoản Nhân sự, 6 Vai trò và Giám sát SLA", "fig_ui_staff"),
-    ("Hình 2.26: Giao diện thiết kế — Ma trận Phân quyền RBAC 2 Cấp (18×6) và Nhật ký Kiểm toán", "fig_ui_rbac"),
-    ("Hình 2.27: Giao diện mẫu HTML Di động — Tra cứu Xe, Ví QR Pass và Trạm sạc EV", "fig_ui_mob"),
+    ("Hình 2.1: Sơ đồ Quy trình Nghiệp vụ Tổng quát của Showroom Ô tô Điện và Xăng", "fig_biz_proc"),
+    ("Hình 2.2: Sơ đồ Phân cấp Chức năng (BFD) và Cơ cấu Phòng ban Showroom", "fig_bfd"),
+    ("Hình 2.3: Sơ đồ Luồng dữ liệu Mức Ngữ cảnh (DFD Context Diagram)", "fig_dfd_ctx"),
+    ("Hình 2.4: Sơ đồ Luồng dữ liệu Mức 0 (DFD Level 0 — 5 Tiến trình và 5 Kho dữ liệu)", "fig_dfd_l0"),
+    ("Hình 2.5: Sơ đồ Luồng dữ liệu Mức 1 — Phân rã Tiến trình 1.0 (Danh mục Xe và Kho VIN)", "fig_dfd_l1_p1"),
+    ("Hình 2.6: Sơ đồ Luồng dữ liệu Mức 1 — Phân rã Tiến trình 2.0 và 3.0 (Bán hàng/VIN và Auto-Priority)", "fig_dfd_l1"),
+    ("Hình 2.7: Sơ đồ Luồng dữ liệu Mức 1 — Phân rã Tiến trình 4.0 (Xưởng Dịch vụ 5S và Trạm Sạc EV)", "fig_dfd_l1_p4"),
+    ("Hình 2.8: Sơ đồ Luồng dữ liệu Mức 1 — Phân rã Tiến trình 5.0 (Nhân sự, Lương và RBAC 18×6)", "fig_dfd_l1_p5"),
+    ("Hình 2.9: Sơ đồ Thực thể – Liên kết (ERD Mức Quan niệm) Toàn bộ 28 Thực thể Hệ thống", "fig_erd28_concept"),
+    ("Hình 2.10: Biểu đồ Ca sử dụng Tổng quát (Use Case Diagram — 8 Tác nhân và 8 Cụm UC)", "fig_uc_gen"),
+    ("Hình 2.11: Biểu đồ Ca sử dụng Chi tiết 3 Phân hệ (<<include>> và <<extend>>)", "fig_uc_det"),
+    ("Hình 2.12: Biểu đồ Hoạt động 1 — Đặt cọc Khóa số VIN, Auto-Priority và Hợp đồng A4", "fig_act"),
+    ("Hình 2.13: Biểu đồ Hoạt động 2 — Đặt lịch Lái thử QR Pass, Auto-Priority và Check-in", "fig_act_td"),
+    ("Hình 2.14: Biểu đồ Hoạt động 3 — Tiếp nhận Xưởng 5S, Đo Pin SoH % và Xuất Phụ tùng", "fig_act_5s"),
+    ("Hình 2.15: Cơ chế Nghiệp vụ Auto-Ưu tiên (0–100đ), SLA, AI Hỗ trợ Quản trị và RBAC 2 Cấp", "fig_auto_logic"),
+    ("Hình 2.16: Biểu đồ Tuần tự 1 — Đặt cọc Khóa số khung VIN", "fig_seq"),
+    ("Hình 2.17: Biểu đồ Tuần tự 2 — Đặt lịch Lái thử QR Pass và Phân bổ Auto-Dispatch", "fig_seq_td"),
+    ("Hình 2.18: Biểu đồ Tuần tự 3 — Xưởng 5S, Xuất Phụ tùng và Cảnh báo Tồn kho", "fig_seq_5s"),
+    ("Hình 2.19: Biểu đồ Lớp Chi tiết (UML Class Diagram) của Hệ thống Quản lý Showroom", "fig_class"),
+    ("Hình 2.20: Sơ đồ Lược đồ Cơ sở dữ liệu Quan hệ Vật lý Toàn bộ 28 Bảng (Chuẩn 3NF – Khổ ngang A4)", "fig_erd28"),
+    ("Hình 2.21: Mô hình Kiến trúc Thiết kế 3 Tầng Logic của Hệ thống Quản lý Showroom", "fig_arch"),
+    ("Hình 2.22: Giao diện mẫu HTML — Đăng nhập, Đăng ký Khách hàng và Xác thực Nhân sự", "fig_ui_login"),
+    ("Hình 2.23: Giao diện mẫu HTML — Trang chủ Showroom Ô tô Điện và Xăng", "fig_ui_hero"),
+    ("Hình 2.24: Giao diện mẫu HTML — Danh mục 8 Dòng xe Điện/Hybrid/Xăng và Sắp xếp Ưu tiên", "fig_ui_col"),
+    ("Hình 2.25: Giao diện mẫu HTML — Cấu hình Xe theo Tỉnh/Thành và Phiếu Báo giá Lăn bánh A4", "fig_ui_cfg"),
+    ("Hình 2.26: Giao diện mẫu HTML — Phân tích Tổng Chi phí Sở hữu 5 Năm (TCO) Xe Điện và Xe Xăng", "fig_ui_tco"),
+    ("Hình 2.27: Giao diện mẫu HTML — Đặt lịch Lái thử QR Pass và Trợ lý AI Tư vấn", "fig_ui_ai"),
+    ("Hình 2.28: Giao diện thiết kế — Trung tâm Điều hành Thống kê (Executive BI)", "fig_ui_bi"),
+    ("Hình 2.29: Giao diện thiết kế — Điều phối Auto-Ưu tiên SLA và AI Hỗ trợ Quản trị", "fig_ui_ops"),
+    ("Hình 2.30: Giao diện thiết kế — Quản lý Kho Số khung VIN (FIFO, Pin SoH %) và Kiểm soát Ẩn Giá vốn", "fig_ui_vin"),
+    ("Hình 2.31: Giao diện thiết kế — Phễu CRM Auto-Priority, Quét QR Check-in và Hợp đồng Mua bán A4", "fig_ui_crm_hd"),
+    ("Hình 2.32: Giao diện thiết kế — Xưởng Dịch vụ 5S, Cảnh báo Kho Phụ tùng và Trạm Sạc EV 350kW", "fig_ui_5s"),
+    ("Hình 2.33: Giao diện thiết kế — Quản lý Tài khoản Nhân sự, 6 Vai trò và Giám sát SLA", "fig_ui_staff"),
+    ("Hình 2.34: Giao diện thiết kế — Ma trận Phân quyền RBAC 2 Cấp (18×6) và Nhật ký Kiểm toán", "fig_ui_rbac"),
+    ("Hình 2.35: Giao diện mẫu HTML Di động — Tra cứu Xe, Ví QR Pass và Trạm sạc EV", "fig_ui_mob"),
 ]
 
 TABLES_LIST = [
@@ -201,22 +209,26 @@ TABLES_LIST = [
     ("Bảng 1.2: So sánh phương pháp Phân tích Hướng cấu trúc và Hướng đối tượng", "tbl_cmp_method"),
     ("Bảng 2.1: Cơ cấu tổ chức 5 Phòng ban và 6 Chức danh vận hành tại Showroom", "tbl_org"),
     ("Bảng 2.2: Danh mục 6 Biểu mẫu nghiệp vụ chuẩn sử dụng trong hệ thống", "tbl_forms"),
-    ("Bảng 2.3: Tổng hợp Yêu cầu Chức năng theo 5 Khối nghiệp vụ", "tbl_fr"),
-    ("Bảng 2.4: Tổng hợp Yêu cầu Phi chức năng của hệ thống", "tbl_nfr"),
-    ("Bảng 2.5: Đặc tả 6 Luật Nghiệp vụ Auto-Ưu tiên và Phân bổ SLA", "tbl_rules"),
-    ("Bảng 2.6: Danh mục 4 Chỉ thị Nghiệp vụ AI Hỗ trợ Quản trị", "tbl_ai_ops"),
-    ("Bảng 2.7: Ma trận Phân quyền 6 Vai trò Nhân sự và Admin (Tách biệt Quyền Xem và Sửa)", "tbl_rbac6"),
-    ("Bảng 2.8: Tổng hợp 28 Thực thể dữ liệu và phân nhóm nghiệp vụ", "tbl_ent28"),
-    ("Bảng 2.9: Danh mục các Mối liên kết (Relationships) trọng tâm giữa các thực thể", "tbl_rels"),
-    ("Bảng 2.10: Danh mục 8 Tác nhân (Actors) tương tác với hệ thống", "tbl_actors"),
-    ("Bảng 2.11: Đặc tả Chi tiết 6 Ca sử dụng Khối Khách hàng và Bán hàng (UC-A1 – UC-A6)", "tbl_uc_spec_1"),
-    ("Bảng 2.12: Đặc tả Chi tiết 6 Ca sử dụng Khối Vận hành, AI Quản trị và Phân quyền (UC-B1 – UC-C4)", "tbl_uc_spec_2"),
-    ("Bảng 2.13: Đặc tả các Lớp thực thể và Lớp xử lý nghiệp vụ cốt lõi", "tbl_classes"),
+    ("Bảng 2.3: Đối chiếu Hạn chế Hiện trạng và Giải pháp Đề xuất", "tbl_gap_sol"),
+    ("Bảng 2.4: Tổng hợp Yêu cầu Chức năng theo 5 Khối nghiệp vụ", "tbl_fr"),
+    ("Bảng 2.5: Tổng hợp Yêu cầu Phi chức năng của hệ thống", "tbl_nfr"),
+    ("Bảng 2.6: Đặc tả 6 Luật Nghiệp vụ Auto-Ưu tiên và Phân bổ SLA", "tbl_rules"),
+    ("Bảng 2.7: Danh mục 4 Chỉ thị Nghiệp vụ AI Hỗ trợ Quản trị", "tbl_ai_ops"),
+    ("Bảng 2.8: Ma trận Phân quyền 6 Vai trò Nhân sự và Admin (Tách biệt Quyền Xem và Sửa)", "tbl_rbac6"),
+    ("Bảng 2.9: Tổng hợp 28 Thực thể dữ liệu và phân nhóm nghiệp vụ", "tbl_ent28"),
+    ("Bảng 2.10: Danh mục các Mối liên kết (Relationships) trọng tâm giữa các thực thể", "tbl_rels"),
+    ("Bảng 2.11: Danh mục 8 Tác nhân (Actors) tương tác với hệ thống", "tbl_actors"),
+    ("Bảng 2.12: Danh mục 12 Ca sử dụng trọng tâm của Hệ thống Quản lý Showroom", "tbl_uc_list"),
+    ("Bảng 2.13: Đặc tả Chi tiết 6 Ca sử dụng Khối Khách hàng và Bán hàng (UC-A1 – UC-A6)", "tbl_uc_spec_1"),
+    ("Bảng 2.14: Đặc tả Chi tiết 6 Ca sử dụng Khối Vận hành, AI Quản trị và Phân quyền (UC-B1 – UC-C4)", "tbl_uc_spec_2"),
+    ("Bảng 2.15: Đặc tả các Lớp thực thể và Lớp xử lý nghiệp vụ cốt lõi", "tbl_classes"),
+    ("Bảng 2.16: Tổng hợp các Mối quan hệ và Bội số giữa các Lớp trong Biểu đồ Lớp", "tbl_class_rels"),
+    ("Bảng 2.17: Kết quả Chuyển đổi các Liên kết ERD sang Khóa ngoại (36 FK)", "tbl_er_to_fk"),
 ] + [
-    (f"Bảng 2.{13 + idx}: Đặc tả cấu trúc bảng {tbl_name} — {desc}", f"tbl_dd_{idx:02d}")
+    (f"Bảng 2.{17 + idx}: Đặc tả cấu trúc bảng {tbl_name} — {desc}", f"tbl_dd_{idx:02d}")
     for idx, (tbl_name, desc, _cols) in enumerate(ALL_28_TABLES, start=1)
 ] + [
-    ("Bảng 2.42: Tổng hợp Đặc tả Thành phần Nhập liệu, Ràng buộc và Tác vụ của 11 Nhóm Giao diện", "tbl_ui_spec"),
+    ("Bảng 2.46: Tổng hợp Đặc tả Thành phần Nhập liệu, Ràng buộc và Tác vụ của 11 Nhóm Giao diện", "tbl_ui_spec"),
 ]
 
 
@@ -233,19 +245,19 @@ def _allowed_in_step(bm: str, step: int) -> bool:
          "fig_ch1_uc", "fig_ch1_act", "fig_ch1_seq", "fig_ch1_cls",
          "tbl_abbr", "tbl_cmp_method"},
         # Step 2: 2.1.1 - 2.1.4
-        {"ch2", "sec_2_1", "sec_2_1_1", "sec_2_1_2", "sec_2_1_3", "sec_2_1_4", "tbl_org", "tbl_forms"},
+        {"ch2", "sec_2_1", "sec_2_1_1", "sec_2_1_2", "sec_2_1_3", "sec_2_1_4", "fig_biz_proc", "tbl_org", "tbl_forms"},
         # Step 3: 2.1.5 - 2.1.8
-        {"sec_2_1_5", "sec_2_1_6", "sec_2_1_7", "sec_2_1_8", "tbl_fr", "tbl_nfr", "tbl_rules", "tbl_ai_ops", "tbl_rbac6"},
+        {"sec_2_1_5", "sec_2_1_6", "sec_2_1_7", "sec_2_1_8", "tbl_gap_sol", "tbl_fr", "tbl_nfr", "tbl_rules", "tbl_ai_ops", "tbl_rbac6"},
         # Step 4: 2.2.1 - 2.2.2 (BFD + DFD)
-        {"sec_2_2", "sec_2_2_1", "sec_2_2_2", "fig_bfd", "fig_dfd_ctx", "fig_dfd_l0", "fig_dfd_l1"},
+        {"sec_2_2", "sec_2_2_1", "sec_2_2_2", "fig_bfd", "fig_dfd_ctx", "fig_dfd_l0", "fig_dfd_l1_p1", "fig_dfd_l1", "fig_dfd_l1_p4", "fig_dfd_l1_p5"},
         # Step 5: 2.2.3 (ERD 28 thuc the muc quan niem)
         {"sec_2_2_3", "fig_erd28_concept", "tbl_ent28", "tbl_rels"},
         # Step 6: 2.3.1 (Use Case)
-        {"sec_2_3", "sec_2_3_1", "fig_uc_gen", "fig_uc_det", "tbl_actors", "tbl_uc_spec_1", "tbl_uc_spec_2"},
+        {"sec_2_3", "sec_2_3_1", "fig_uc_gen", "fig_uc_det", "tbl_actors", "tbl_uc_list", "tbl_uc_spec_1", "tbl_uc_spec_2"},
         # Step 7: 2.3.2 - 2.3.4 (Activity, Sequence, Class)
-        {"sec_2_3_2", "sec_2_3_3", "sec_2_3_4", "fig_act", "fig_auto_logic", "fig_seq", "fig_class", "tbl_classes"},
+        {"sec_2_3_2", "sec_2_3_3", "sec_2_3_4", "fig_act", "fig_act_td", "fig_act_5s", "fig_auto_logic", "fig_seq", "fig_seq_td", "fig_seq_5s", "fig_class", "tbl_classes", "tbl_class_rels"},
         # Step 8: 2.4.1 - 2.4.3 (ER->Relational, 3NF, Physical ERD Landscape + Arch)
-        {"sec_2_4", "sec_2_4_1", "sec_2_4_2", "sec_2_4_3", "fig_erd28", "fig_arch"},
+        {"sec_2_4", "sec_2_4_1", "sec_2_4_2", "sec_2_4_3", "tbl_er_to_fk", "fig_erd28", "fig_arch"},
         # Step 9: 2.4.4 - 2.4.5 (28 Tables Data Dictionary & Constraints)
         {"sec_2_4_4", "sec_2_4_5"} | {f"tbl_dd_{i:02d}" for i in range(1, 29)},
         # Step 10: 2.5.1 - 2.5.6 (Customer UI)
@@ -559,6 +571,7 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     # 1.3 Hướng đối tượng
     add_h2(doc, "1.3. Phân tích và thiết kế hệ thống theo hướng đối tượng", "sec_1_3")
     add_para(doc, "Phương pháp phân tích và thiết kế hướng đối tượng (OOAD) sử dụng Ngôn ngữ mô hình hóa thống nhất UML, nhìn nhận hệ thống như tập hợp các đối tượng đóng gói cả dữ liệu (thuộc tính) lẫn hành vi (phương thức) và tương tác thông qua thông điệp [8, 14]. Cách tiếp cận này giúp thu hẹp khoảng cách giữa bản thiết kế nghiệp vụ và kiến trúc phần mềm hướng đối tượng hiện đại.", citations=[8, 14])
+    add_para(doc, "Hướng đối tượng dựa trên bốn đặc trưng cốt lõi: (1) Đóng gói (Encapsulation) bảo vệ dữ liệu bên trong đối tượng và chỉ cho phép truy cập thông qua phương thức hợp lệ (ví dụ giá vốn nhập xe CostPrice trong kho VIN chỉ mở cho quản lý, tổng giá lăn bánh chỉ tính qua phương thức chuẩn hóa); (2) Kế thừa (Inheritance) cho phép lớp con tái sử dụng thuộc tính và hành vi từ lớp cha (ví dụ Khách hàng thành viên VIP kế thừa toàn bộ quyền tra cứu của Khách vãng lai); (3) Đa hình (Polymorphism) cho phép cùng một phương thức hoạt động linh hoạt theo ngữ cảnh (ví dụ phương thức tính lệ phí trước bạ tự động áp 0% cho xe điện EV và 10%–12% cho xe xăng/Hybrid); (4) Trừu tượng hóa (Abstraction) chỉ giữ lại những đặc điểm nghiệp vụ thiết yếu của đối tượng trong bài toán Showroom.", citations=[8, 14])
 
     add_h3(doc, "1.3.1. Biểu đồ ca sử dụng (Use Case Diagram)", "sec_1_3_1")
     add_para(doc, "Biểu đồ ca sử dụng (Use Case Diagram) thuộc nhóm biểu đồ hành vi, mô tả các yêu cầu chức năng của hệ thống dưới góc nhìn người dùng bên ngoài [14]. Thành phần chính gồm: Tác nhân (Actor), Ca sử dụng (Use Case), Đường biên hệ thống (System Boundary) gồm các quan hệ chuẩn UML như Kết hợp (Association), Bắt buộc <<include>> (ví dụ đặt cọc VIN bắt buộc xác thực đăng nhập), Mở rộng <<extend>> (ví dụ áp mã khuyến mãi hoặc in Phiếu báo giá A4) và Kế thừa vai trò (Generalization) như minh họa tại Hình 1.5. Đi kèm biểu đồ là bảng Đặc tả Ca sử dụng làm rõ Tiền điều kiện, Hậu điều kiện, Luồng chính và Luồng ngoại lệ.", citations=[14])
