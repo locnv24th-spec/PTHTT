@@ -282,13 +282,13 @@ def build_ch2_2(doc, part: str = "full"):
     ], "Bảng 2.10: Mô tả chi tiết 5 Nhóm Chức năng Cấp 1 trong Sơ đồ BFD", "tbl_bfd_desc", [0.60, 1.50, 2.75, 1.45], compact=True)
 
     add_h3(doc, "2.2.2. Sơ đồ luồng dữ liệu (DFD mức ngữ cảnh, mức 0 và mức 1)", "sec_2_2_2")
-    add_h4(doc, "2.2.2.1. Sơ đồ luồng dữ liệu mức ngữ cảnh (DFD Context Diagram)")
+    add_h4(doc, "2.2.2.1. Sơ đồ luồng dữ liệu mức ngữ cảnh (DFD Context Diagram)", "sec_2_2_2_1")
     add_para(doc, "Sơ đồ luồng dữ liệu mức ngữ cảnh (Hình 2.2) xác định ranh giới của toàn bộ Hệ thống Quản lý Showroom (tiến trình số 0 duy nhất) cùng các luồng thông tin vào/ra với bốn nhóm tác nhân ngoài chính gồm: Khách hàng (Vãng lai/VIP), Sales & Marketing, Kỹ sư Xưởng 5S & Tài chính HR và Ban Giám đốc / Admin.")
     add_figure(doc, "p95_ch2_dfd_ctx.png",
                "Hình 2.2: Sơ đồ Luồng dữ liệu Mức Ngữ cảnh (DFD Context Diagram)",
                "Tác giả thiết kế theo chuẩn hướng cấu trúc", "fig_dfd_ctx", width_inches=6.05)
 
-    add_h4(doc, "2.2.2.2. Sơ đồ luồng dữ liệu mức 0 (DFD Level 0)")
+    add_h4(doc, "2.2.2.2. Sơ đồ luồng dữ liệu mức 0 (DFD Level 0)", "sec_2_2_2_2")
     add_para(doc, "Phân rã tiến trình số 0 thành năm tiến trình lớn (1.0 đến 5.0) tương ứng 1–1 với năm nhánh cấp 1 của BFD, đọc/ghi trên năm kho dữ liệu hợp nhất (D1 đến D5) ánh xạ trọn vẹn sang 28 bảng CSDL như trình bày tại Bảng 2.11 và Hình 2.3.")
     add_table(doc, ["Mã kho", "Tên kho dữ liệu DFD", "Ánh xạ sang 28 bảng CSDL AutoVerseDB (3NF)"], [
         ["D1", "Nhân sự, Tổ chức và RBAC (8 bảng)", "Showrooms, Departments, Roles, Features, RolePermissions, Employees, Attendances, SystemAuditLogs"],
@@ -301,7 +301,7 @@ def build_ch2_2(doc, part: str = "full"):
                "Hình 2.3: Sơ đồ Luồng dữ liệu Mức 0 (DFD Level 0 — 5 Tiến trình và 5 Kho dữ liệu)",
                "Tác giả thiết kế bảo toàn cân bằng luồng dữ liệu mức ngữ cảnh", "fig_dfd_l0", width_inches=6.15)
 
-    add_h4(doc, "2.2.2.3. Sơ đồ luồng dữ liệu mức 1 (Phân rã đầy đủ 5 tiến trình 1.0 → 5.0)")
+    add_h4(doc, "2.2.2.3. Sơ đồ luồng dữ liệu mức 1 (Phân rã đầy đủ 5 tiến trình 1.0 → 5.0)", "sec_2_2_2_3")
     add_para(doc, "Nhằm làm rõ hoàn toàn logic luân chuyển dữ liệu bên trong từng phân hệ mà không bỏ sót bất kỳ nghiệp vụ nào, tác giả phân rã đầy đủ cả năm tiến trình từ 1.0 đến 5.0 thành năm sơ đồ DFD mức 1 riêng biệt (Hình 2.4 đến Hình 2.8).")
     add_figure(doc, "p95_ch2_dfd_l1_1.png",
                "Hình 2.4: Sơ đồ Luồng dữ liệu Mức 1 — Phân rã Tiến trình 1.0 (Danh mục Xe và Kho VIN)",
@@ -323,7 +323,7 @@ def build_ch2_2(doc, part: str = "full"):
         return
 
     add_h3(doc, "2.2.3. Sơ đồ thực thể – liên kết (ERD toàn bộ 28 thực thể)", "sec_2_2_3")
-    add_h4(doc, "2.2.3.1. Xác định các thực thể và thuộc tính")
+    add_h4(doc, "2.2.3.1. Xác định các thực thể và thuộc tính", "sec_2_2_3_1")
     add_para(doc, "Từ 6 biểu mẫu nghiệp vụ và 5 kho dữ liệu DFD, hệ thống xác định chính xác 28 thực thể dữ liệu (gồm 26 thực thể mạnh và 2 thực thể kết hợp N–N là RolePermissions và ServiceOrderParts) chia thành 5 phân hệ rõ ràng như trình bày tại Bảng 2.12 [9, 10].", citations=[9, 10])
     add_table(doc, ["Phân hệ", "Danh sách thực thể (Tổng 28 thực thể)", "Thuộc tính khóa & thuộc tính đặc trưng chính"], [
         ["1. Tổ chức & RBAC (8)", "Showrooms, Departments, Roles, Features, RolePermissions*, Employees, Attendances, SystemAuditLogs", "ShowroomId, DepartmentId, RoleId, FeatureId, (RoleId, FeatureId), EmployeeId, AttendanceId, AuditId; lương cơ bản, % hoa hồng, CanView/CanEdit"],
@@ -333,7 +333,7 @@ def build_ch2_2(doc, part: str = "full"):
         ["5. SLA & AI (5)", "AiConversations, SystemSettings, AutomationRules, PriorityWorkQueue, AiManagementInsights", "ConversationId, SettingKey, RuleId, WorkItemId, InsightId; ConditionExpression, PriorityTier, SlaDueAt, ActionType, EstimatedImpactVnd"],
     ], "Bảng 2.12: Tổng hợp 28 Thực thể dữ liệu và phân nhóm nghiệp vụ", "tbl_ent28", [1.30, 2.55, 2.45], compact=True)
 
-    add_h4(doc, "2.2.3.2. Xác định các mối liên kết giữa các thực thể")
+    add_h4(doc, "2.2.3.2. Xác định các mối liên kết giữa các thực thể", "sec_2_2_3_2")
     add_para(doc, "Các mối liên kết ngữ nghĩa trọng tâm và bản số (1–N, N–N) giữa 28 thực thể (tương ứng 36 khóa ngoại khi chuyển sang lược đồ quan hệ) được hệ thống hóa tại Bảng 2.13.")
     add_table(doc, ["Thực thể 1", "Mối liên kết", "Thực thể 2", "Bản số", "Ý nghĩa nghiệp vụ"], [
         ["Showrooms / Depts / Roles", "Quản lý / Giữ chức", "Employees", "1 – n", "Mỗi nhân viên thuộc 1 Showroom, 1 phòng ban và 1 chức danh"],
@@ -347,7 +347,7 @@ def build_ch2_2(doc, part: str = "full"):
         ["Showrooms / Employees", "Điều phối / Chấm SLA", "PriorityWorkQueue / AiInsights", "1 – n", "Tác vụ SLA gắn chi nhánh, nhân sự phụ trách và chỉ thị AI"],
     ], "Bảng 2.13: Danh mục các Mối liên kết trọng tâm giữa các thực thể trong ERD", "tbl_rels", [1.35, 1.00, 1.45, 0.55, 1.95], compact=True)
 
-    add_h4(doc, "2.2.3.3. Xây dựng sơ đồ thực thể – liên kết (ERD mức quan niệm)")
+    add_h4(doc, "2.2.3.3. Xây dựng sơ đồ thực thể – liên kết (ERD mức quan niệm)", "sec_2_2_3_3")
     add_para(doc, "Sơ đồ Thực thể – Liên kết mức quan niệm toàn bộ 28 thực thể chia theo năm phân hệ nghiệp vụ được thể hiện trực quan tại Hình 2.9 (sơ đồ lược đồ vật lý khổ ngang A4 với đầy đủ kiểu dữ liệu SQL và 36 khóa ngoại được trình bày tại Hình 2.48 ở Mục 2.4.3).")
     add_figure(doc, "p95_ch2_erd_concept.png",
                "Hình 2.9: Sơ đồ Thực thể – Liên kết (ERD Mức Quan niệm) Toàn bộ 28 Thực thể Hệ thống",
@@ -360,7 +360,7 @@ def build_ch2_3(doc, part: str = "full"):
     # ================= 2.3.1 BIỂU ĐỒ CA SỬ DỤNG =================
     add_h3(doc, "2.3.1. Biểu đồ ca sử dụng (Use Case tổng quát, 12 chi tiết và 12 đặc tả)", "sec_2_3_1")
 
-    add_h4(doc, "2.3.1.1. Xác định các tác nhân (Actors)")
+    add_h4(doc, "2.3.1.1. Xác định các tác nhân (Actors)", "sec_2_3_1_1")
     add_para(doc, "Sáu nhóm tác nhân chính tương tác trực tiếp với Hệ thống Quản lý Showroom Ô tô Điện và Xăng được phân định vai trò rõ ràng tại Bảng 2.14 [14].", citations=[14])
     add_table(doc, ["STT", "Tên Tác nhân (Actor)", "Vai trò và phạm vi tương tác với hệ thống"], [
         ["1", "Khách hàng (Vãng lai / VIP)", "Tra cứu 8 dòng xe, cấu hình lăn bánh, tính TCO 5 năm, hỏi AI tư vấn, đặt lái thử QR, gửi Trade-In, đặt cọc khóa VIN và đặt lịch xưởng 5S"],
@@ -371,7 +371,7 @@ def build_ch2_3(doc, part: str = "full"):
         ["6", "Ban Giám đốc (CEO / Giám đốc / Admin)", "Quản lý kho VIN, xem Executive BI, điều phối Auto-Priority SLA, phê duyệt 4 Chỉ thị AI, quản trị tài khoản, Ma trận RBAC 18×6 và Audit Logs"],
     ], "Bảng 2.14: Danh mục 6 Nhóm Tác nhân (Actors) tương tác với hệ thống", "tbl_actors", [0.45, 1.85, 4.00], compact=True)
 
-    add_h4(doc, "2.3.1.2. Xác định các ca sử dụng (12 Ca sử dụng trọng tâm)")
+    add_h4(doc, "2.3.1.2. Xác định các ca sử dụng (12 Ca sử dụng trọng tâm)", "sec_2_3_1_2")
     add_para(doc, "Mười hai Ca sử dụng cốt lõi (UC01 đến UC12) ánh xạ 1–1 với danh mục Yêu cầu Chức năng YC01–YC12 được tổng hợp tại Bảng 2.15.")
     add_table(doc, ["Mã UC", "Tên Ca sử dụng (Use Case)", "Tác nhân chính", "Quan hệ chính"], [
         ["UC01", "Đăng nhập và Xác thực đa vai trò", "Khách hàng, 6 Vai trò Nội bộ", "Được <<include>> bởi UC02, UC04–UC12"],
@@ -388,13 +388,13 @@ def build_ch2_3(doc, part: str = "full"):
         ["UC12", "Quản lý Tài khoản Nhân sự, Ma trận RBAC 18×6 và Audit Logs", "CEO / Super Admin", "<<include>> UC01, Bảo vệ Admin cuối"],
     ], "Bảng 2.15: Danh mục 12 Ca sử dụng trọng tâm (UC01 – UC12)", "tbl_uc_list", [0.60, 2.50, 1.45, 1.75], compact=True)
 
-    add_h4(doc, "2.3.1.3. Biểu đồ Use Case tổng quát")
+    add_h4(doc, "2.3.1.3. Biểu đồ Use Case tổng quát", "sec_2_3_1_3")
     add_para(doc, "Hình 2.10 trình bày bức tranh tổng thể 12 Ca sử dụng (UC01 đến UC12) xoay quanh Ca sử dụng xác thực trung tâm UC01 cùng 6 nhóm Tác nhân tương tác trực tiếp với hệ thống.")
     add_figure(doc, "p95_uc_overview.png",
                "Hình 2.10: Biểu đồ Ca sử dụng Tổng quát (Use Case Overview — 12 Ca sử dụng và 6 Nhóm Tác nhân)",
                "Tác giả thiết kế theo chuẩn OMG UML", "fig_uc_gen", width_inches=6.20, cite_ref=14)
 
-    add_h4(doc, "2.3.1.4. Biểu đồ Use Case chi tiết (12 biểu đồ cho UC01 → UC12)")
+    add_h4(doc, "2.3.1.4. Biểu đồ Use Case chi tiết (12 biểu đồ cho UC01 → UC12)", "sec_2_3_1_4")
     add_para(doc, "Mỗi Ca sử dụng trong 12 Ca sử dụng trọng tâm được phân rã thành một biểu đồ Use Case chi tiết riêng biệt (từ Hình 2.11 đến Hình 2.22), chỉ rõ các chức năng phụ bắt buộc (<<include>>) và các hành vi mở rộng tùy chọn (<<extend>>).")
     for idx, spec in enumerate(UC_SPECS, start=1):
         code, title = spec[0], spec[1]
@@ -402,7 +402,7 @@ def build_ch2_3(doc, part: str = "full"):
                    f"Hình 2.{10 + idx}: Biểu đồ Ca sử dụng Chi tiết {code} — {title}",
                    f"Tác giả thiết kế chi tiết cho {code}", f"fig_uc_{idx:02d}", width_inches=5.65)
 
-    add_h4(doc, "2.3.1.5. Đặc tả chi tiết 12 ca sử dụng (Bảng 2.16 → Bảng 2.27)")
+    add_h4(doc, "2.3.1.5. Đặc tả chi tiết 12 ca sử dụng (Bảng 2.16 → Bảng 2.27)", "sec_2_3_1_5")
     add_para(doc, "Toàn bộ 12 Ca sử dụng từ UC01 đến UC12 được đặc tả đầy đủ dưới dạng thẻ dọc 2 cột tiêu chuẩn (Mã, Tên, Tác nhân, Mô tả, Tiền điều kiện, Luồng chính, Luồng thay thế/Ngoại lệ và Hậu điều kiện) từ Bảng 2.16 đến Bảng 2.27.")
     for idx, (code, title, actors, summary, pre, main_flow, alt_flow, post) in enumerate(UC_SPECS, start=1):
         add_uc_spec_card(
@@ -428,7 +428,7 @@ def build_ch2_3(doc, part: str = "full"):
     add_para(doc, "Nhằm mô hình hóa xuyên suốt luồng xử lý, điểm rẽ nhánh điều kiện và cơ chế xử lý ngoại lệ của toàn bộ 12 ca sử dụng đã đặc tả tại Mục 2.3.1.5, tác giả xây dựng trọn bộ 12 Biểu đồ Hoạt động phân làn dọc (Swimlanes) từ Hình 2.23 đến Hình 2.34 (màu xanh lá biểu diễn bước xử lý chính, màu vàng kem biểu diễn nút kiểm tra điều kiện và màu hồng phấn biểu diễn xử lý lỗi/ngoại lệ) [14].", citations=[14])
     for idx, spec in enumerate(UC_SPECS, start=1):
         code, title, _actors, summary = spec[0], spec[1], spec[2], spec[3]
-        add_h4(doc, f"2.3.2.{idx}. Biểu đồ hoạt động {code} — {title}")
+        add_h4(doc, f"2.3.2.{idx}. Biểu đồ hoạt động {code} — {title}", f"sec_2_3_2_{idx:02d}")
         add_para(doc, f"Luồng hoạt động của {code} bám sát Luồng chính và Luồng ngoại lệ tại Bảng 2.{15 + idx}: {summary}")
         add_figure(doc, f"p95_act_{idx:02d}.png",
                    f"Hình 2.{22 + idx}: Biểu đồ Hoạt động {code} — {title}",
@@ -439,7 +439,7 @@ def build_ch2_3(doc, part: str = "full"):
     add_para(doc, "Tương ứng 1–1 với 12 Ca sử dụng và 12 Biểu đồ Hoạt động ở trên, Mục 2.3.3 trình bày đầy đủ 12 Biểu đồ Tuần tự theo kiến trúc chuẩn 3 lớp BCE (Tác nhân → <<boundary>> :Frm... → <<control>> :Ctl... → <<entity>> :...) kèm khung rẽ nhánh điều kiện alt (từ Hình 2.35 đến Hình 2.46) [14].", citations=[14])
     for idx, spec in enumerate(UC_SPECS, start=1):
         code, title = spec[0], spec[1]
-        add_h4(doc, f"2.3.3.{idx}. Biểu đồ tuần tự {code} — {title}")
+        add_h4(doc, f"2.3.3.{idx}. Biểu đồ tuần tự {code} — {title}", f"sec_2_3_3_{idx:02d}")
         add_para(doc, f"Hình 2.{34 + idx} mô tả trình tự trao đổi thông điệp theo trục thời gian giữa Tác nhân, màn hình giao diện (<<boundary>>), bộ điều khiển nghiệp vụ (<<control>>) và các lớp thực thể dữ liệu (<<entity>>) khi thực thi {code}.")
         add_figure(doc, f"p95_seq_{idx:02d}.png",
                    f"Hình 2.{34 + idx}: Biểu đồ Tuần tự {code} — {title}",
@@ -447,7 +447,7 @@ def build_ch2_3(doc, part: str = "full"):
 
     # ================= 2.3.4 BIỂU ĐỒ LỚP =================
     add_h3(doc, "2.3.4. Biểu đồ lớp (Class Diagram)", "sec_2_3_4", page_break_before=True)
-    add_h4(doc, "2.3.4.1. Xác định các lớp theo kiến trúc 3 tầng BCE")
+    add_h4(doc, "2.3.4.1. Xác định các lớp theo kiến trúc 3 tầng BCE", "sec_2_3_4_1")
     add_para(doc, "Tổng hợp từ 12 Biểu đồ Tuần tự và 28 thực thể dữ liệu, toàn bộ các lớp đối tượng của hệ thống được phân thành ba nhóm chuẩn BCE (Biên, Điều khiển và Thực thể) như trình bày tại Bảng 2.28.")
     add_table(doc, ["Nhóm lớp (Stereotype)", "Vai trò kiến trúc", "Các lớp tiêu biểu trong hệ thống Showroom"], [
         ["<<boundary>> (Lớp Biên / Giao diện)", "Tiếp nhận thao tác người dùng, kiểm tra định dạng đầu vào và hiển thị kết quả", "FrmDangNhap, FrmDanhMucXe, FrmCauHinhXe, FrmKhoVIN, FrmCRMLead, FrmLaiThuQR, FrmTradeIn, FrmDatCocVIN, FrmDieuPhoiAI, FrmXuong5S, FrmLuongBI, FrmPhanQuyen"],
@@ -455,7 +455,7 @@ def build_ch2_3(doc, part: str = "full"):
         ["<<entity>> (Lớp Thực thể dữ liệu)", "Đóng gói cấu trúc dữ liệu ánh xạ trực tiếp sang 28 bảng chuẩn 3NF", "Employee, Role, RolePermission, VehicleModel, VehicleInventory, Customer, SalesLead, TestDriveBooking, TradeInRequest, VehicleOrder, ServiceAppointment, PartsInventory, PriorityWorkQueue, AiManagementInsight"],
     ], "Bảng 2.28: Phân loại 3 Nhóm lớp trong Kiến trúc Hướng đối tượng BCE", "tbl_class_3grp", [1.50, 1.85, 2.95], compact=True)
 
-    add_h4(doc, "2.3.4.2. Xác định thuộc tính và phương thức của các lớp")
+    add_h4(doc, "2.3.4.2. Xác định thuộc tính và phương thức của các lớp", "sec_2_3_4_2")
     add_para(doc, "Bảng 2.29 đặc tả thuộc tính chính (kèm phạm vi truy cập) và các phương thức nghiệp vụ cốt lõi của nhóm lớp Thực thể và lớp Điều khiển trọng tâm.")
     add_table(doc, ["Tên lớp", "Nhóm", "Thuộc tính trọng tâm (- private)", "Phương thức nghiệp vụ (+ public)"], [
         ["Employee", "Entity", "employeeId, employeeCode, email, roleId, isActive", "chamCong(), tinhHoaHong(), doiTrangThai()"],
@@ -470,7 +470,7 @@ def build_ch2_3(doc, part: str = "full"):
         ["CtlAutoPriorityAI", "Control", "dsLuat6Rules, nguongSLA_P1 = 15p", "chamDiemSLA(), autoDispatch(), thucThiChiThiAI()"],
     ], "Bảng 2.29: Đặc tả Thuộc tính và Phương thức các Lớp cốt lõi trong Biểu đồ Lớp", "tbl_classes", [1.35, 0.55, 2.35, 2.05], compact=True)
 
-    add_h4(doc, "2.3.4.3. Xác định mối quan hệ giữa các lớp")
+    add_h4(doc, "2.3.4.3. Xác định mối quan hệ giữa các lớp", "sec_2_3_4_3")
     add_para(doc, "Các mối quan hệ cấu trúc (Kết hợp, Hợp thành, Phụ thuộc) và bội số giữa các lớp cốt lõi được tổng hợp tại Bảng 2.30.")
     add_table(doc, ["Lớp nguồn", "Loại quan hệ UML", "Lớp đích", "Bội số", "Diễn giải ngữ nghĩa"], [
         ["CtlXacThucRBAC / CtlDatHangVIN", "Phụ thuộc (Dependency)", "Employee / VehicleModel / Order", "—", "Lớp Điều khiển gọi phương thức và xác thực dữ liệu của lớp Thực thể"],
@@ -481,7 +481,7 @@ def build_ch2_3(doc, part: str = "full"):
         ["ServiceAppointment", "Hợp thành (Composition)", "ServiceOrderParts", "1 — 0..*", "Chi tiết xuất phụ tùng thuộc chặt vào lệnh xưởng 5S tương ứng"],
     ], "Bảng 2.30: Tổng hợp Mối quan hệ và Bội số giữa các Lớp trong Biểu đồ Lớp", "tbl_class_rels", [1.45, 1.30, 1.35, 0.65, 1.55], compact=True)
 
-    add_h4(doc, "2.3.4.4. Xây dựng biểu đồ lớp tổng thể")
+    add_h4(doc, "2.3.4.4. Xây dựng biểu đồ lớp tổng thể", "sec_2_3_4_4")
     add_para(doc, "Hình 2.47 thể hiện Biểu đồ Lớp tổng thể của Hệ thống Quản lý Showroom Ô tô Điện và Xăng kết nối mạch lạc giữa tầng Điều khiển (<<control>>) và tầng Thực thể cốt lõi (<<entity>>).")
     add_figure(doc, "p95_class_full.png",
                "Hình 2.47: Biểu đồ Lớp Tổng thể (UML Class Diagram) — Kiến trúc 3 Lớp Hệ thống Showroom",

@@ -132,11 +132,11 @@ def add_toc_entry(doc, text: str, bm_name: str, level: int = 0, page_num: str = 
         p.paragraph_format.space_after = Pt(3.5)
         p.paragraph_format.line_spacing = 1.25
     else:
-        p.paragraph_format.left_indent = Cm(0.0 if level == 0 else (0.55 if level == 1 else 1.15))
+        p.paragraph_format.left_indent = Cm(0.0 if level == 0 else (0.50 if level == 1 else (1.05 if level == 2 else 1.60)))
         p.paragraph_format.right_indent = Cm(1.30)
-        p.paragraph_format.space_before = Pt(7.0 if level == 0 else (4.0 if level == 1 else 1.5))
-        p.paragraph_format.space_after = Pt(3.0 if level == 0 else (2.5 if level == 1 else 2.0))
-        p.paragraph_format.line_spacing = 1.28
+        p.paragraph_format.space_before = Pt(6.5 if level == 0 else (3.5 if level == 1 else (1.5 if level == 2 else 0.8)))
+        p.paragraph_format.space_after = Pt(2.5 if level == 0 else (2.0 if level == 1 else (1.5 if level == 2 else 1.0)))
+        p.paragraph_format.line_spacing = 1.25 if level <= 2 else 1.18
 
     # Right-aligned tab stop at 15.9 cm (printable A4 width = 16.0 cm; wrapped text stops at 14.7 cm)
     pPr = p._p.get_or_add_pPr()
@@ -178,8 +178,8 @@ def add_toc_entry(doc, text: str, bm_name: str, level: int = 0, page_num: str = 
         return rPr
 
     is_bold = (level == 0) if not is_list else False
-    sz_pt = 11.5 if is_list else (12.5 if level == 0 else (12.0 if level == 1 else 11.5))
-    col = "1E293B" if is_list else ("000000" if level == 0 else ("1E3A8A" if level == 1 else "1E293B"))
+    sz_pt = 11.5 if is_list else (12.5 if level == 0 else (12.0 if level == 1 else (11.5 if level == 2 else 10.5)))
+    col = "1E293B" if is_list else ("000000" if level == 0 else ("1E3A8A" if level == 1 else ("1E293B" if level == 2 else "334155")))
     if not is_list and level == 1:
         is_bold = True
 

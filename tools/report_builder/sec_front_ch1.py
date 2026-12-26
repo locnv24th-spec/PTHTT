@@ -148,17 +148,44 @@ TOC_ITEMS = [
     ("2.2. Phân tích và thiết kế hệ thống theo hướng cấu trúc", "sec_2_2", 1),
     ("2.2.1. Sơ đồ phân cấp chức năng (BFD)", "sec_2_2_1", 2),
     ("2.2.2. Sơ đồ luồng dữ liệu (DFD mức ngữ cảnh, mức 0 và mức 1)", "sec_2_2_2", 2),
+    ("2.2.2.1. Sơ đồ luồng dữ liệu mức ngữ cảnh (DFD Context Diagram)", "sec_2_2_2_1", 3),
+    ("2.2.2.2. Sơ đồ luồng dữ liệu mức 0 (DFD Level 0)", "sec_2_2_2_2", 3),
+    ("2.2.2.3. Sơ đồ luồng dữ liệu mức 1 (Phân rã đầy đủ 5 tiến trình 1.0 → 5.0)", "sec_2_2_2_3", 3),
     ("2.2.3. Sơ đồ thực thể – liên kết (ERD toàn bộ 28 thực thể)", "sec_2_2_3", 2),
+    ("2.2.3.1. Xác định các thực thể và thuộc tính", "sec_2_2_3_1", 3),
+    ("2.2.3.2. Xác định các mối liên kết giữa các thực thể", "sec_2_2_3_2", 3),
+    ("2.2.3.3. Xây dựng sơ đồ thực thể – liên kết (ERD mức quan niệm)", "sec_2_2_3_3", 3),
     ("2.3. Phân tích và thiết kế hệ thống theo hướng đối tượng", "sec_2_3", 1),
     ("2.3.1. Biểu đồ ca sử dụng (Use Case tổng quát, 12 chi tiết và 12 đặc tả)", "sec_2_3_1", 2),
+    ("2.3.1.1. Xác định các tác nhân (Actors)", "sec_2_3_1_1", 3),
+    ("2.3.1.2. Xác định các ca sử dụng (12 Ca sử dụng trọng tâm)", "sec_2_3_1_2", 3),
+    ("2.3.1.3. Biểu đồ Use Case tổng quát", "sec_2_3_1_3", 3),
+    ("2.3.1.4. Biểu đồ Use Case chi tiết (12 biểu đồ cho UC01 → UC12)", "sec_2_3_1_4", 3),
+    ("2.3.1.5. Đặc tả chi tiết 12 ca sử dụng (Bảng 2.16 → Bảng 2.27)", "sec_2_3_1_5", 3),
     ("2.3.2. Biểu đồ hoạt động (Activity Diagram cho 12 ca sử dụng)", "sec_2_3_2", 2),
+] + [
+    (f"2.3.2.{idx}. Biểu đồ hoạt động {code} — {title}", f"sec_2_3_2_{idx:02d}", 3)
+    for idx, code, title in UC_META
+] + [
     ("2.3.3. Biểu đồ tuần tự (Sequence Diagram 3 lớp BCE cho 12 ca sử dụng)", "sec_2_3_3", 2),
+] + [
+    (f"2.3.3.{idx}. Biểu đồ tuần tự {code} — {title}", f"sec_2_3_3_{idx:02d}", 3)
+    for idx, code, title in UC_META
+] + [
     ("2.3.4. Biểu đồ lớp (Class Diagram)", "sec_2_3_4", 2),
+    ("2.3.4.1. Xác định các lớp theo kiến trúc 3 tầng BCE", "sec_2_3_4_1", 3),
+    ("2.3.4.2. Xác định thuộc tính và phương thức của các lớp", "sec_2_3_4_2", 3),
+    ("2.3.4.3. Xác định mối quan hệ giữa các lớp", "sec_2_3_4_3", 3),
+    ("2.3.4.4. Xây dựng biểu đồ lớp tổng thể", "sec_2_3_4_4", 3),
     ("2.4. Thiết kế cơ sở dữ liệu (28 bảng chuẩn 3NF)", "sec_2_4", 1),
     ("2.4.1. Chuyển đổi mô hình thực thể – liên kết sang mô hình dữ liệu quan hệ", "sec_2_4_1", 2),
     ("2.4.2. Chuẩn hóa cơ sở dữ liệu (1NF → 2NF → 3NF)", "sec_2_4_2", 2),
     ("2.4.3. Sơ đồ cơ sở dữ liệu vật lý và kiến trúc 3 tầng logic", "sec_2_4_3", 2),
     ("2.4.4. Đặc tả cấu trúc chi tiết toàn bộ 28 bảng dữ liệu (Data Dictionary)", "sec_2_4_4", 2),
+] + [
+    (f"2.4.4.{idx}. Bảng {tbl_name} — {desc}", f"sec_2_4_4_{idx:02d}", 3)
+    for idx, (tbl_name, desc, _cols) in enumerate(ALL_28_TABLES, start=1)
+] + [
     ("2.4.5. Các ràng buộc toàn vẹn dữ liệu, Views và Stored Procedure", "sec_2_4_5", 2),
     ("2.5. Thiết kế giao diện màn hình (11 nhóm giao diện mẫu HTML minh họa)", "sec_2_5", 1),
     ("2.5.1. Giao diện đăng nhập, đăng ký khách hàng và xác thực nhân sự", "sec_2_5_1", 2),
@@ -173,7 +200,7 @@ TOC_ITEMS = [
     ("2.5.10. Giao diện quản lý tài khoản nhân sự, 6 vai trò và bảng lương hoa hồng", "sec_2_5_10", 2),
     ("2.5.11. Giao diện ma trận phân quyền RBAC 18×6 và giao diện di động mẫu HTML", "sec_2_5_11", 2),
     ("KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN", "sec_kl", 0),
-    ("TÀI LIỆU THAM KHẢO (17 NGUỒN CHÍNH THỐNG)", "sec_refs", 0),
+    ("TÀI LIỆU THAM KHẢO", "sec_refs", 0),
     ("PHỤ LỤC: BẢNG ĐỐI CHIẾU CA SỬ DỤNG VÀ BIỂU ĐỒ", "sec_phuluc", 0),
 ]
 
@@ -303,12 +330,12 @@ def _allowed_in_step(bm: str, step: int) -> bool:
          "tbl_ch1_sym_seq", "tbl_ch1_sym_cls", "tbl_cmp_method", "tbl_ch1_summary"},
         {"ch2", "sec_2_1", "sec_2_1_1", "sec_2_1_2", "sec_2_1_3", "sec_2_1_4", "tbl_org", "tbl_forms"},
         {"sec_2_1_5", "sec_2_1_6", "sec_2_1_7", "sec_2_1_8", "tbl_gap_sol", "tbl_fr", "tbl_nfr", "tbl_biz_rules", "tbl_rules", "tbl_ai_ops", "tbl_rbac6"},
-        {"sec_2_2", "sec_2_2_1", "sec_2_2_2", "fig_bfd", "fig_dfd_ctx", "fig_dfd_l0", "fig_dfd_l1_1", "fig_dfd_l1_2", "fig_dfd_l1_3", "fig_dfd_l1_4", "fig_dfd_l1_5", "tbl_bfd_desc", "tbl_dfd_stores"},
-        {"sec_2_2_3", "fig_erd28_concept", "tbl_ent28", "tbl_rels"},
-        {"sec_2_3", "sec_2_3_1", "fig_uc_gen", "tbl_actors", "tbl_uc_list"} | {f"fig_uc_{i:02d}" for i in range(1, 13)} | {f"tbl_uc_{i:02d}" for i in range(1, 13)},
-        {"sec_2_3_2", "sec_2_3_3", "sec_2_3_4", "fig_class", "tbl_class_3grp", "tbl_classes", "tbl_class_rels"} | {f"fig_act_{i:02d}" for i in range(1, 13)} | {f"fig_seq_{i:02d}" for i in range(1, 13)},
+        {"sec_2_2", "sec_2_2_1", "sec_2_2_2", "sec_2_2_2_1", "sec_2_2_2_2", "sec_2_2_2_3", "fig_bfd", "fig_dfd_ctx", "fig_dfd_l0", "fig_dfd_l1_1", "fig_dfd_l1_2", "fig_dfd_l1_3", "fig_dfd_l1_4", "fig_dfd_l1_5", "tbl_bfd_desc", "tbl_dfd_stores"},
+        {"sec_2_2_3", "sec_2_2_3_1", "sec_2_2_3_2", "sec_2_2_3_3", "fig_erd28_concept", "tbl_ent28", "tbl_rels"},
+        {"sec_2_3", "sec_2_3_1", "sec_2_3_1_1", "sec_2_3_1_2", "sec_2_3_1_3", "sec_2_3_1_4", "sec_2_3_1_5", "fig_uc_gen", "tbl_actors", "tbl_uc_list"} | {f"fig_uc_{i:02d}" for i in range(1, 13)} | {f"tbl_uc_{i:02d}" for i in range(1, 13)},
+        {"sec_2_3_2", "sec_2_3_3", "sec_2_3_4", "sec_2_3_4_1", "sec_2_3_4_2", "sec_2_3_4_3", "sec_2_3_4_4", "fig_class", "tbl_class_3grp", "tbl_classes", "tbl_class_rels"} | {f"sec_2_3_2_{i:02d}" for i in range(1, 13)} | {f"sec_2_3_3_{i:02d}" for i in range(1, 13)} | {f"fig_act_{i:02d}" for i in range(1, 13)} | {f"fig_seq_{i:02d}" for i in range(1, 13)},
         {"sec_2_4", "sec_2_4_1", "sec_2_4_2", "sec_2_4_3", "tbl_er_to_fk", "fig_erd28", "fig_arch"},
-        {"sec_2_4_4", "sec_2_4_5", "tbl_constraints", "tbl_views_sp"} | {f"tbl_dd_{i:02d}" for i in range(1, 29)},
+        {"sec_2_4_4", "sec_2_4_5", "tbl_constraints", "tbl_views_sp"} | {f"sec_2_4_4_{i:02d}" for i in range(1, 29)} | {f"tbl_dd_{i:02d}" for i in range(1, 29)},
         {"sec_2_5", "sec_2_5_1", "sec_2_5_2", "sec_2_5_3", "sec_2_5_4", "sec_2_5_5", "sec_2_5_6",
          "fig_ui_login", "fig_ui_hero", "fig_ui_col", "fig_ui_cfg", "fig_ui_tco", "fig_ui_ai"},
         {"sec_2_5_7", "sec_2_5_8", "sec_2_5_9", "sec_2_5_10", "sec_2_5_11",

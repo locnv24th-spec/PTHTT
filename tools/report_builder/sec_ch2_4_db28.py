@@ -474,7 +474,7 @@ def build_ch2_4(doc, part: str = "full"):
 
     for idx, (tbl_name, desc, cols) in enumerate(ALL_28_TABLES, start=1):
         tbl_num = 31 + idx  # Bang 2.32 .. Bang 2.59
-        add_h4(doc, f"2.4.4.{idx}. Bảng {tbl_name} — {desc}")
+        add_h4(doc, f"2.4.4.{idx}. Bảng {tbl_name} — {desc}", f"sec_2_4_4_{idx:02d}")
         add_table(
             doc,
             ["Cột", "Kiểu dữ liệu", "Khóa", "Trống", "Mô tả"],
