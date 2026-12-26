@@ -587,12 +587,14 @@ def add_h2(doc, text, bm_name, page_break_before=False):
         r.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
     return p
 
-def add_h3(doc, text, bm_name):
+def add_h3(doc, text, bm_name, page_break_before=False):
     p = doc.add_heading(text, level=3)
-    p.paragraph_format.space_before = Pt(9)
+    p.paragraph_format.space_before = Pt(6 if page_break_before else 9)
     p.paragraph_format.space_after = Pt(4)
     p.paragraph_format.line_spacing = 1.3
     p.paragraph_format.keep_with_next = True
+    if page_break_before:
+        p.paragraph_format.page_break_before = True
     add_bookmark(p, bm_name)
     for r in p.runs:
         r.font.name = "Times New Roman"
@@ -658,32 +660,33 @@ def add_para(doc, text, bold_prefix=None, bullet=False, citations=None, first_li
             add_internal_link(p, f"[{cid}]", f"ref_{cid:02d}", bold=True, color="0369A1", size=11.5, underline=False)
     return p
 
-def style_academic_table(table, col_widths=None, header_bg="1E3A8A", compact=False, ultra_compact=False):
+def style_academic_table(table, col_widths=None, header_bg="DCE8F5", compact=False, ultra_compact=False):
+    """9.5/10 Vietnamese University academic table style:
+    Soft pastel ice-blue header (#DCE8F5) with bold black Times New Roman text,
+    crisp thin charcoal gridlines (#334155), clean padding, never splits across pages."""
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     borders = parse_xml(
         f'<w:tblBorders {nsdecls("w")}>'
         '<w:top w:val="single" w:sz="6" w:space="0" w:color="334155"/>'
         '<w:bottom w:val="single" w:sz="6" w:space="0" w:color="334155"/>'
-        '<w:left w:val="single" w:sz="4" w:space="0" w:color="94A3B8"/>'
-        '<w:right w:val="single" w:sz="4" w:space="0" w:color="94A3B8"/>'
-        '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
-        '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
+        '<w:left w:val="single" w:sz="4" w:space="0" w:color="334155"/>'
+        '<w:right w:val="single" w:sz="4" w:space="0" w:color="334155"/>'
+        '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="64748B"/>'
+        '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="64748B"/>'
         '</w:tblBorders>'
     )
     table._tbl.tblPr.append(borders)
     num_rows = len(table.rows)
-    # Keep ALL tables (up to 26 rows -> 44/44 tables = 100%, including 24-col Data Dictionary tables!) intact on 1 single page!
     keep_whole_table = (num_rows <= 26)
     is_ultra_compact = ultra_compact or (num_rows >= 17)
     is_compact = compact or (num_rows >= 8)
-    hdr_sz = 9.2 if is_ultra_compact else (10.0 if is_compact else 11.0)
-    body_sz = 8.2 if ultra_compact else (8.5 if is_ultra_compact else (9.3 if is_compact else 10.5))
-    pad_v = 0.8 if ultra_compact else (1.0 if is_ultra_compact else (1.6 if is_compact else 2.8))
-    ls_val = 1.01 if ultra_compact else (1.02 if is_ultra_compact else (1.06 if is_compact else 1.14))
+    hdr_sz = 9.5 if is_ultra_compact else (10.5 if is_compact else 11.5)
+    body_sz = 8.4 if ultra_compact else (8.6 if is_ultra_compact else (9.5 if is_compact else 11.0))
+    pad_v = 0.8 if ultra_compact else (1.0 if is_ultra_compact else (1.8 if is_compact else 2.8))
+    ls_val = 1.01 if ultra_compact else (1.03 if is_ultra_compact else (1.08 if is_compact else 1.15))
 
-    # Explicit clean cell padding (tblCellMar) on ALL 44 tables so text never touches borders
-    cm_v = 14 if is_ultra_compact else (26 if is_compact else 46)
-    cm_h = 55 if ultra_compact else (62 if is_ultra_compact else (68 if is_compact else 85))
+    cm_v = 14 if is_ultra_compact else (28 if is_compact else 48)
+    cm_h = 55 if ultra_compact else (62 if is_ultra_compact else (72 if is_compact else 90))
     cell_mar = parse_xml(
         f'<w:tblCellMar {nsdecls("w")}>'
         f'<w:top w:w="{cm_v}" w:type="dxa"/>'
@@ -694,7 +697,6 @@ def style_academic_table(table, col_widths=None, header_bg="1E3A8A", compact=Fal
     )
     table._tbl.tblPr.append(cell_mar)
 
-    # Scale col_widths to fit comfortably inside true A4 printable width (16.0 cm = 6.299 in -> cap at 6.20 in)
     scaled_widths = col_widths
     if col_widths and sum(col_widths) > 6.20:
         factor = 6.20 / sum(col_widths)
@@ -702,10 +704,8 @@ def style_academic_table(table, col_widths=None, header_bg="1E3A8A", compact=Fal
 
     for r_idx, row in enumerate(table.rows):
         trPr = row._tr.get_or_add_trPr()
-        # NEVER allow any single row to be cut in half across a page break
         if trPr.find(qn("w:cantSplit")) is None:
             trPr.append(OxmlElement("w:cantSplit"))
-        # Repeat table header row automatically as fallback safety
         if r_idx == 0 and trPr.find(qn("w:tblHeader")) is None:
             trPr.append(OxmlElement("w:tblHeader"))
 
@@ -717,54 +717,133 @@ def style_academic_table(table, col_widths=None, header_bg="1E3A8A", compact=Fal
             if r_idx == 0:
                 tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="{header_bg}"/>'))
                 for p in cell.paragraphs:
+                    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                     p.paragraph_format.space_before = Pt(pad_v + 1.0)
                     p.paragraph_format.space_after = Pt(pad_v + 1.0)
                     p.paragraph_format.line_spacing = ls_val
                     p.paragraph_format.keep_with_next = True
                     for r in p.runs:
                         r.bold = True
-                        r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+                        r.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
                         r.font.name = "Times New Roman"
                         r.font.size = Pt(hdr_sz)
             else:
-                if r_idx % 2 == 0:
-                    tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="F8FAFC"/>'))
                 for p in cell.paragraphs:
                     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
                     p.paragraph_format.space_before = Pt(pad_v)
                     p.paragraph_format.space_after = Pt(pad_v)
                     p.paragraph_format.line_spacing = ls_val
-                    # Push the entire table onto the next page if it doesn't fit in remaining space!
                     if keep_whole_table and r_idx < num_rows - 1:
                         p.paragraph_format.keep_with_next = True
                     for r in p.runs:
                         r.font.name = "Times New Roman"
                         r.font.size = Pt(body_sz)
 
+
+def add_form_mockup_box(doc, title: str, fields: list, left_sig: str = "Khách hàng / Đại diện", right_sig: str = "Đại diện Showroom 5S"):
+    """Render a crisp boxed business form mockup (matching 9.5/10 sample Section 2.1.4!)."""
+    p_sp = doc.add_paragraph()
+    p_sp.paragraph_format.space_before = Pt(4); p_sp.paragraph_format.space_after = Pt(2)
+    p_sp.paragraph_format.keep_with_next = True
+
+    tbl = doc.add_table(rows=1, cols=1)
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tbl._tbl.tblPr.append(parse_xml(
+        f'<w:tblBorders {nsdecls("w")}>'
+        '<w:top w:val="single" w:sz="6" w:space="0" w:color="334155"/>'
+        '<w:bottom w:val="single" w:sz="6" w:space="0" w:color="334155"/>'
+        '<w:left w:val="single" w:sz="6" w:space="0" w:color="334155"/>'
+        '<w:right w:val="single" w:sz="6" w:space="0" w:color="334155"/>'
+        '</w:tblBorders>'
+    ))
+    tbl._tbl.tblPr.append(parse_xml(
+        f'<w:tblCellMar {nsdecls("w")}>'
+        '<w:top w:w="90" w:type="dxa"/><w:bottom w:w="100" w:type="dxa"/>'
+        '<w:left w:w="150" w:type="dxa"/><w:right w:w="150" w:type="dxa"/>'
+        '</w:tblCellMar>'
+    ))
+    tbl.rows[0]._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+    cell = tbl.rows[0].cells[0]
+    cell.width = Inches(6.20)
+    cell._tc.get_or_add_tcPr().append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="F8FAFC"/>'))
+
+    p0 = cell.paragraphs[0]
+    p0.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p0.paragraph_format.space_before = Pt(2); p0.paragraph_format.space_after = Pt(5)
+    rt = p0.add_run(title)
+    rt.bold = True; rt.font.name = "Times New Roman"; rt.font.size = Pt(11.5); rt.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+
+    for fld in fields:
+        pf = cell.add_paragraph()
+        pf.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        pf.paragraph_format.space_before = Pt(1); pf.paragraph_format.space_after = Pt(2)
+        pf.paragraph_format.line_spacing = 1.16
+        if isinstance(fld, tuple):
+            rk = pf.add_run(f"{fld[0]} ")
+            rk.bold = True; rk.font.name = "Times New Roman"; rk.font.size = Pt(10.5); rk.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+            rv = pf.add_run(_soft_wrap_long_tokens(str(fld[1])))
+            rv.font.name = "Times New Roman"; rv.font.size = Pt(10.5); rv.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+        else:
+            rf = pf.add_run(_soft_wrap_long_tokens(str(fld)))
+            rf.font.name = "Times New Roman"; rf.font.size = Pt(10.5); rf.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+
+    ps = cell.add_paragraph()
+    ps.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    ps.paragraph_format.space_before = Pt(6); ps.paragraph_format.space_after = Pt(4)
+    rs = ps.add_run(f"{left_sig}                                        {right_sig}")
+    rs.bold = True; rs.font.name = "Times New Roman"; rs.font.size = Pt(10.5); rs.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+
+
+def add_uc_spec_card(doc, caption: str, bm_name: str, rows: list):
+    """Render a crisp 2-column vertical Use Case Specification Card (matching 9.5/10 pages 57-63!)."""
+    add_table(
+        doc,
+        ["Mục", "Nội dung đặc tả"],
+        rows,
+        caption,
+        bm_name,
+        [1.45, 4.85],
+        compact=True
+    )
+
 def add_table(doc, headers, rows, caption, bm_name, col_widths=None, compact=False, page_break_before=False, ultra_compact=False):
     """Add academic table with per-chapter automatic Word SEQ numbering:
-    Bảng {ch}.{ SEQ BangCh{ch} \\* ARABIC }: ..."""
-    ch = _cur_chapter
-    _tbl_ch_seq[ch] = _tbl_ch_seq.get(ch, 0) + 1
-    seq_val = _tbl_ch_seq[ch]
-    clean_cap = re.sub(r"^Bảng\s+[\d\.]+\s*:\s*", "", caption.strip())
+    Bảng {ch}.{ SEQ BangCh{ch} \\* ARABIC }: ... (or Bảng PL.1: ... for Appendix)."""
+    is_pl = caption.strip().startswith("Bảng PL.")
+    if is_pl:
+        p_cap = doc.add_paragraph()
+        p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_cap.paragraph_format.space_before = Pt(8)
+        p_cap.paragraph_format.space_after = Pt(4)
+        p_cap.paragraph_format.keep_with_next = True
+        if page_break_before:
+            p_cap.paragraph_format.page_break_before = True
+        add_bookmark(p_cap, bm_name)
+        rc = p_cap.add_run(caption.strip())
+        rc.bold = True; rc.italic = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(11.5)
+        rc.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    else:
+        ch = _cur_chapter
+        _tbl_ch_seq[ch] = _tbl_ch_seq.get(ch, 0) + 1
+        seq_val = _tbl_ch_seq[ch]
+        clean_cap = re.sub(r"^Bảng\s+[\d\.]+\s*:\s*", "", caption.strip())
 
-    p_cap = doc.add_paragraph()
-    p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_cap.paragraph_format.space_before = Pt(8)
-    p_cap.paragraph_format.space_after = Pt(4)
-    p_cap.paragraph_format.keep_with_next = True
-    if page_break_before:
-        p_cap.paragraph_format.page_break_before = True
-    add_bookmark(p_cap, bm_name)
+        p_cap = doc.add_paragraph()
+        p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_cap.paragraph_format.space_before = Pt(8)
+        p_cap.paragraph_format.space_after = Pt(4)
+        p_cap.paragraph_format.keep_with_next = True
+        if page_break_before:
+            p_cap.paragraph_format.page_break_before = True
+        add_bookmark(p_cap, bm_name)
 
-    r_pre = p_cap.add_run(f"Bảng {ch}.")
-    r_pre.bold = True; r_pre.italic = True; r_pre.font.name = "Times New Roman"; r_pre.font.size = Pt(11.5)
-    r_pre.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
-    _append_seq_field(p_cap, f"BangCh{ch}", seq_val, bold=True, italic=True, size=11.5, color="000000")
-    rc = p_cap.add_run(f": {clean_cap}")
-    rc.bold = True; rc.italic = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(11.5)
-    rc.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+        r_pre = p_cap.add_run(f"Bảng {ch}.")
+        r_pre.bold = True; r_pre.italic = True; r_pre.font.name = "Times New Roman"; r_pre.font.size = Pt(11.5)
+        r_pre.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+        _append_seq_field(p_cap, f"BangCh{ch}", seq_val, bold=True, italic=True, size=11.5, color="000000")
+        rc = p_cap.add_run(f": {clean_cap}")
+        rc.bold = True; rc.italic = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(11.5)
+        rc.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
     tbl = doc.add_table(rows=1 + len(rows), cols=len(headers))
     for i, h in enumerate(headers):
@@ -802,19 +881,15 @@ def add_figure(doc, filename, caption, source_text, bm_name, width_inches=6.2, c
     p_cap.paragraph_format.keep_together = True
 
     r_pre = p_cap.add_run(f"Hình {ch}.")
-    r_pre.bold = True; r_pre.font.name = "Times New Roman"; r_pre.font.size = Pt(11)
+    r_pre.italic = True; r_pre.font.name = "Times New Roman"; r_pre.font.size = Pt(11.5)
     r_pre.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
-    _append_seq_field(p_cap, f"HinhCh{ch}", seq_val, bold=True, italic=False, size=11, color="000000")
-    rc = p_cap.add_run(f": {clean_cap}\n")
-    rc.bold = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(11)
+    _append_seq_field(p_cap, f"HinhCh{ch}", seq_val, bold=False, italic=True, size=11.5, color="000000")
+    rc = p_cap.add_run(f": {clean_cap}")
+    rc.italic = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(11.5)
     rc.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
-
-    rs = p_cap.add_run(f"Nguồn: {source_text}")
-    rs.italic = True; rs.font.name = "Times New Roman"; rs.font.size = Pt(10)
-    rs.font.color.rgb = RGBColor(0x47, 0x55, 0x69)
     if cite_ref:
         p_cap.add_run(" ")
-        add_internal_link(p_cap, f"[{cite_ref}]", f"ref_{cite_ref:02d}", bold=True, color="0369A1", size=10, underline=False)
+        add_internal_link(p_cap, f"[{cite_ref}]", f"ref_{cite_ref:02d}", bold=True, color="0369A1", size=10.5, underline=False)
 
 
 def add_landscape_figure_page(doc, filename, caption, source_text, bm_name, width_inches=9.85, cite_ref=None):
@@ -851,18 +926,15 @@ def add_landscape_figure_page(doc, filename, caption, source_text, bm_name, widt
     p_cap.paragraph_format.space_after = Pt(2)
     p_cap.paragraph_format.keep_together = True
     r_pre = p_cap.add_run(f"Hình {ch}.")
-    r_pre.bold = True; r_pre.font.name = "Times New Roman"; r_pre.font.size = Pt(11)
+    r_pre.italic = True; r_pre.font.name = "Times New Roman"; r_pre.font.size = Pt(11.5)
     r_pre.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
-    _append_seq_field(p_cap, f"HinhCh{ch}", seq_val, bold=True, italic=False, size=11, color="000000")
-    rc = p_cap.add_run(f": {clean_cap}\n")
-    rc.bold = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(11)
+    _append_seq_field(p_cap, f"HinhCh{ch}", seq_val, bold=False, italic=True, size=11.5, color="000000")
+    rc = p_cap.add_run(f": {clean_cap}")
+    rc.italic = True; rc.font.name = "Times New Roman"; rc.font.size = Pt(11.5)
     rc.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
-    rs = p_cap.add_run(f"Nguồn: {source_text}")
-    rs.italic = True; rs.font.name = "Times New Roman"; rs.font.size = Pt(10)
-    rs.font.color.rgb = RGBColor(0x47, 0x55, 0x69)
     if cite_ref:
         p_cap.add_run(" ")
-        add_internal_link(p_cap, f"[{cite_ref}]", f"ref_{cite_ref:02d}", bold=True, color="0369A1", size=10, underline=False)
+        add_internal_link(p_cap, f"[{cite_ref}]", f"ref_{cite_ref:02d}", bold=True, color="0369A1", size=10.5, underline=False)
 
     # Restore Portrait A4 cleanly, continuing decimal page numbering seamlessly!
     s_port = doc.add_section(WD_SECTION.NEW_PAGE)
