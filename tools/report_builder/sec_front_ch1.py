@@ -305,54 +305,30 @@ def _render_dla_cover_content(doc, is_inner_cover: bool = False):
     )
     rd.bold = True; rd.font.name = "Times New Roman"; rd.font.size = Pt(15.5); rd.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
-    info_rows = [
-        ("GIẢNG VIÊN HƯỚNG DẪN:", "THS. NGÔ VĂN LINH"),
-        ("SINH VIÊN THỰC HIỆN:", "NGUYỄN VÕ PHƯỚC LỘC"),
-        ("MÃ SỐ SINH VIÊN:", "2452010004"),
-        ("LỚP:", "24TH"),
+    info_lines = [
+        (Cm(1.4), "GIẢNG VIÊN HƯỚNG DẪN: THS. NGÔ VĂN LINH"),
+        (Cm(1.4), "SINH VIÊN THỰC HIỆN:"),
+        (Cm(2.6), "NGUYỄN VÕ PHƯỚC LỘC - 2452010004"),
+        (Cm(1.4), "LỚP: 24TH"),
     ]
     if is_inner_cover:
-        info_rows.extend([
-            ("CHUYÊN NGÀNH:", "CÔNG NGHỆ THÔNG TIN"),
-            ("HỆ ĐÀO TẠO:", "ĐẠI HỌC CHÍNH QUY"),
-        ])
+        info_lines.append((Cm(1.4), "CHUYÊN NGÀNH: CÔNG NGHỆ THÔNG TIN"))
+        info_lines.append((Cm(1.4), "HỆ ĐÀO TẠO: ĐẠI HỌC CHÍNH QUY"))
 
-    tb = doc.add_table(rows=len(info_rows), cols=2)
-    tb.alignment = WD_TABLE_ALIGNMENT.CENTER
-    tb._tbl.tblPr.append(parse_xml(
-        f'<w:tblBorders {nsdecls("w")}>'
-        '<w:top w:val="none"/><w:bottom w:val="none"/>'
-        '<w:left w:val="none"/><w:right w:val="none"/>'
-        '<w:insideH w:val="none"/><w:insideV w:val="none"/>'
-        '</w:tblBorders>'
-    ))
-    tb._tbl.tblPr.append(parse_xml(
-        f'<w:tblCellMar {nsdecls("w")}>'
-        '<w:top w:w="55" w:type="dxa"/><w:bottom w:w="55" w:type="dxa"/>'
-        '<w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/>'
-        '</w:tblCellMar>'
-    ))
-    col_w = [Inches(2.55), Inches(2.95)]
-    for r_idx, (lbl, val) in enumerate(info_rows):
-        row = tb.rows[r_idx]
-        row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
-        for c_idx, txt in enumerate((lbl, val)):
-            cell = row.cells[c_idx]
-            cell.width = col_w[c_idx]
-            pc = cell.paragraphs[0]
-            pc.alignment = WD_ALIGN_PARAGRAPH.LEFT
-            pc.paragraph_format.space_before = Pt(2)
-            pc.paragraph_format.space_after = Pt(2)
-            pc.paragraph_format.line_spacing = 1.3
-            rcell = pc.add_run(txt)
-            rcell.bold = True
-            rcell.font.name = "Times New Roman"
-            rcell.font.size = Pt(13)
-            rcell.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
+    for ind, text in info_lines:
+        pi = doc.add_paragraph()
+        pi.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        pi.paragraph_format.left_indent = ind
+        pi.paragraph_format.space_before = Pt(4)
+        pi.paragraph_format.space_after = Pt(6)
+        pi.paragraph_format.line_spacing = 1.35
+        ri = pi.add_run(text)
+        ri.bold = True; ri.font.name = "Times New Roman"; ri.font.size = Pt(13)
+        ri.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
     p_bot = doc.add_paragraph()
     p_bot.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_bot.paragraph_format.space_before = Pt(64 if is_inner_cover else 112)
+    p_bot.paragraph_format.space_before = Pt(58 if is_inner_cover else 96)
     p_bot.paragraph_format.space_after = Pt(0)
     rbot = p_bot.add_run("TÂY NINH, 2026")
     rbot.bold = True; rbot.font.name = "Times New Roman"; rbot.font.size = Pt(13.5)
