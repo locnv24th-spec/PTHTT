@@ -138,13 +138,13 @@ def add_toc_entry(doc, text: str, bm_name: str, level: int = 0, page_num: str = 
         p.paragraph_format.space_after = Pt(2.5 if level == 0 else (2.0 if level == 1 else (1.5 if level == 2 else 1.0)))
         p.paragraph_format.line_spacing = 1.25 if level <= 2 else 1.18
 
-    # Right-aligned tab stop at 15.9 cm (printable A4 width = 16.0 cm; wrapped text stops at 14.7 cm)
+    # Right-aligned tab stop at 15.4 cm (printable A4 width = 15.5 cm with L=3.5cm, R=2.0cm)
     pPr = p._p.get_or_add_pPr()
     tabs = OxmlElement("w:tabs")
     tab = OxmlElement("w:tab")
     tab.set(qn("w:val"), "right")
     tab.set(qn("w:leader"), "dot")
-    tab.set(qn("w:pos"), str(int(15.9 * 567)))
+    tab.set(qn("w:pos"), str(int(15.4 * 567)))
     tabs.append(tab)
     pPr.append(tabs)
 
@@ -698,8 +698,8 @@ def style_academic_table(table, col_widths=None, header_bg="DCE8F5", compact=Fal
     table._tbl.tblPr.append(cell_mar)
 
     scaled_widths = col_widths
-    if col_widths and sum(col_widths) > 6.20:
-        factor = 6.20 / sum(col_widths)
+    if col_widths and sum(col_widths) > 6.00:
+        factor = 6.00 / sum(col_widths)
         scaled_widths = [round(w * factor, 3) for w in col_widths]
 
     for r_idx, row in enumerate(table.rows):
@@ -764,7 +764,7 @@ def add_form_mockup_box(doc, title: str, fields: list, left_sig: str = "Khách h
     ))
     tbl.rows[0]._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
     cell = tbl.rows[0].cells[0]
-    cell.width = Inches(6.20)
+    cell.width = Inches(6.00)
     cell._tc.get_or_add_tcPr().append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="F8FAFC"/>'))
 
     p0 = cell.paragraphs[0]
@@ -872,7 +872,7 @@ def add_figure(doc, filename, caption, source_text, bm_name, width_inches=6.2, c
     img_path = IMG_DIR / filename
     if not img_path.exists():
         img_path = BACKUP_IMG_DIR / filename
-    safe_w = min(width_inches, 6.15)
+    safe_w = min(width_inches, 5.95)
     p_img.add_run().add_picture(str(img_path), width=Inches(safe_w))
 
     p_cap = doc.add_paragraph()
@@ -899,8 +899,8 @@ def add_landscape_figure_page(doc, filename, caption, source_text, bm_name, widt
     s_land.orientation = WD_ORIENT.LANDSCAPE
     s_land.page_width = Cm(29.7)
     s_land.page_height = Cm(21.0)
-    s_land.top_margin = Cm(1.8); s_land.bottom_margin = Cm(1.8)
-    s_land.left_margin = Cm(2.0); s_land.right_margin = Cm(2.0)
+    s_land.top_margin = Cm(2.0); s_land.bottom_margin = Cm(2.0)
+    s_land.left_margin = Cm(3.5); s_land.right_margin = Cm(2.0)
     s_land.different_first_page_header_footer = False
     remove_page_border_from_section(s_land)
     configure_header_footer(s_land, num_fmt="decimal", start_at=None)
@@ -942,7 +942,7 @@ def add_landscape_figure_page(doc, filename, caption, source_text, bm_name, widt
     s_port.page_width = Cm(21.0)
     s_port.page_height = Cm(29.7)
     s_port.top_margin = Cm(2.0); s_port.bottom_margin = Cm(2.0)
-    s_port.left_margin = Cm(3.0); s_port.right_margin = Cm(2.0)
+    s_port.left_margin = Cm(3.5); s_port.right_margin = Cm(2.0)
     s_port.different_first_page_header_footer = False
     remove_page_border_from_section(s_port)
     configure_header_footer(s_port, num_fmt="decimal", start_at=None)

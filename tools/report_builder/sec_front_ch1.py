@@ -395,14 +395,14 @@ def _render_dla_cover_content(doc, is_inner_cover: bool = False):
     rd.bold = True; rd.font.name = "Times New Roman"; rd.font.size = Pt(15.5); rd.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
     info_lines = [
-        (Cm(1.4), "GIẢNG VIÊN HƯỚNG DẪN: THS. NGÔ VĂN LINH"),
-        (Cm(1.4), "SINH VIÊN THỰC HIỆN:"),
-        (Cm(2.6), "NGUYỄN VÕ PHƯỚC LỘC - 2452010004"),
-        (Cm(1.4), "LỚP: 24TH"),
+        (Cm(1.1), "GIẢNG VIÊN HƯỚNG DẪN: THS. NGÔ VĂN LINH"),
+        (Cm(1.1), "SINH VIÊN THỰC HIỆN:"),
+        (Cm(2.2), "NGUYỄN VÕ PHƯỚC LỘC - 2452010004"),
+        (Cm(1.1), "LỚP: 24TH"),
     ]
     if is_inner_cover:
-        info_lines.append((Cm(1.4), "CHUYÊN NGÀNH: CÔNG NGHỆ THÔNG TIN"))
-        info_lines.append((Cm(1.4), "HỆ ĐÀO TẠO: ĐẠI HỌC CHÍNH QUY"))
+        info_lines.append((Cm(1.1), "CHUYÊN NGÀNH: CÔNG NGHỆ THÔNG TIN"))
+        info_lines.append((Cm(1.1), "HỆ ĐÀO TẠO: ĐẠI HỌC CHÍNH QUY"))
 
     for ind, text in info_lines:
         pi = doc.add_paragraph()
@@ -429,7 +429,7 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     s0 = doc.sections[0]
     s0.page_width = Cm(21.0); s0.page_height = Cm(29.7)
     s0.top_margin = Cm(2.0); s0.bottom_margin = Cm(2.0)
-    s0.left_margin = Cm(3.0); s0.right_margin = Cm(2.0)
+    s0.left_margin = Cm(3.5); s0.right_margin = Cm(2.0)
     s0.different_first_page_header_footer = False
     clear_header_footer(s0)
     add_page_border_to_section(s0)
@@ -441,7 +441,7 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     s1 = doc.add_section(WD_SECTION.NEW_PAGE)
     s1.page_width = Cm(21.0); s1.page_height = Cm(29.7)
     s1.top_margin = Cm(2.0); s1.bottom_margin = Cm(2.0)
-    s1.left_margin = Cm(3.0); s1.right_margin = Cm(2.0)
+    s1.left_margin = Cm(3.5); s1.right_margin = Cm(2.0)
     s1.different_first_page_header_footer = False
     remove_page_border_from_section(s1)
     configure_header_footer(s1, num_fmt="lowerRoman", start_at=1)
@@ -478,7 +478,7 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
         r.font.name = "Times New Roman"; r.font.size = Pt(size)
         r.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
-    c_sv_l, c_sv_r = _make_borderless_sig_table(2.8, 3.4)
+    c_sv_l, c_sv_r = _make_borderless_sig_table(2.7, 3.3)
     c_sv_l.paragraphs[0].text = ""
     _add_sig_line(c_sv_r, "Tây Ninh, ngày .... tháng .... năm 2026", italic=True, size=12, space_before=8, space_after=3, first=True)
     _add_sig_line(c_sv_r, "SINH VIÊN THỰC HIỆN", bold=True, size=12.5, space_after=2)
@@ -496,11 +496,11 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
         tabs = OxmlElement("w:tabs")
         tab = OxmlElement("w:tab")
         tab.set(qn("w:val"), "right"); tab.set(qn("w:leader"), "dot")
-        tab.set(qn("w:pos"), str(int(16.0 * 567)))
+        tab.set(qn("w:pos"), str(int(15.4 * 567)))
         tabs.append(tab); pPr.append(tabs)
         r_dot = pd.add_run("\t"); r_dot.font.name = "Times New Roman"; r_dot.font.size = Pt(13)
 
-    c_gv_l, c_gv_r = _make_borderless_sig_table(2.8, 3.4)
+    c_gv_l, c_gv_r = _make_borderless_sig_table(2.7, 3.3)
     _add_sig_line(c_gv_l, "ĐIỂM ĐÁNH GIÁ", bold=True, size=12.5, space_before=14, space_after=8, first=True)
     _add_sig_line(c_gv_l, "Điểm bằng số: ............ / 10", bold=True, size=12, space_after=8)
     _add_sig_line(c_gv_l, "Điểm bằng chữ: ........................", size=11.5, space_after=0)
@@ -555,7 +555,7 @@ def build_front_matter_and_chapter1(doc, step: int = 12):
     s2 = doc.add_section(WD_SECTION.NEW_PAGE)
     s2.page_width = Cm(21.0); s2.page_height = Cm(29.7)
     s2.top_margin = Cm(2.0); s2.bottom_margin = Cm(2.0)
-    s2.left_margin = Cm(3.0); s2.right_margin = Cm(2.0)
+    s2.left_margin = Cm(3.5); s2.right_margin = Cm(2.0)
     s2.different_first_page_header_footer = False
     remove_page_border_from_section(s2)
     configure_header_footer(s2, num_fmt="decimal", start_at=1)
