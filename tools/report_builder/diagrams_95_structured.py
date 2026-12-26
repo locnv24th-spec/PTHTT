@@ -274,10 +274,10 @@ def ch1_07_erd():
 
     # Attributes
     attr(9, 80, "Mã KH", True, (12, 59)); attr(24, 80, "Họ tên", False, (15, 59)); attr(13.5, 24, "Số ĐT", False, (13.5, 46))
-    attr(38, 80, "Mã đơn", True, (42, 59)); attr(52, 80, "Ngày đặt", False, (46, 59)); attr(44.5, 24, "Tổng tiền", False, (44.5, 46))
-    attr(60.5, 24, "Số lượng", False, (60.5, 45))
+    attr(38, 80, "Mã đơn", True, (42, 59)); attr(52, 80, "Ngày đặt", False, (46, 59)); attr(39.0, 24, "Tổng tiền", False, (43.0, 46))
+    attr(60.5, 27, "Số lượng", False, (60.5, 45))
     attr(66, 80, "Mã SP", True, (73, 59)); attr(81, 80, "Tên SP", False, (78, 59)); attr(92, 68, "Đơn giá", False, (85, 55))
-    attr(49, 17, "Mã DM", True, (68, 17)); attr(49, 4, "Tên DM", False, (68, 12))
+    attr(54, 15, "Mã DM", True, (68, 17)); attr(54, 2, "Tên DM", False, (68, 12))
     fig.savefig(OUT / "p95_ch1_07_erd.png", bbox_inches="tight", pad_inches=0.08)
     plt.close(fig)
 
@@ -356,9 +356,9 @@ def ch1_10_seq():
     arr(ax, 55, 37, 90, 37); lbl_txt(ax, 72.5, 40.0, "luuDon()", fs=7.2)
     arr(ax, 90, 31, 55, 31, ls="--"); lbl_txt(ax, 72.5, 34.0, "đã lưu", fs=7.1)
     arr(ax, 53, 27, 32, 27, ls="--"); lbl_txt(ax, 42.5, 29.8, "thành công", fs=7.1)
-    ax.plot([22, 96], [24, 24], color=C_LINE, lw=0.9, ls="--")
-    ax.text(32.5, 21.5, "[hết hàng]", fontsize=7.4, style="italic", color=C_INK)
-    arr(ax, 53, 18.5, 32, 18.5, ls="--"); lbl_txt(ax, 42.5, 21.2, "báo hết hàng", fs=7.1)
+    ax.plot([22, 96], [24.2, 24.2], color=C_LINE, lw=0.9, ls="--")
+    ax.text(56.5, 21.3, "[hết hàng]", fontsize=7.4, style="italic", color=C_INK)
+    arr(ax, 53, 18.0, 32, 18.0, ls="--"); lbl_txt(ax, 42.5, 20.8, "báo hết hàng", fs=7.1)
     arr(ax, 30, 13, 11, 13, ls="--"); lbl_txt(ax, 20.5, 16.0, "Hiển thị kết quả", fs=7.2)
     fig.savefig(OUT / "p95_ch1_10_seq.png", bbox_inches="tight", pad_inches=0.05)
     plt.close(fig)
@@ -445,7 +445,8 @@ def ch2_dfd_ctx():
 
 
 def ch2_dfd_l0():
-    fig, ax = mk_fig(10.8, 7.2)
+    fig, ax = mk_fig(11.1, 7.2)
+    ax.set_xlim(0, 104)
     # 5 clean horizontal bands matching 9.5/10 Page 44 DFD Level 0 layout!
     rows = [
         (85, "Ban Giám đốc /\nKhách hàng", "Cập nhật xe, lọc TCO", "Báo giá A4, kho VIN", "1.0", "Danh mục Xe\n& Kho VIN", "D2", "Xe & Kho VIN (5 bảng)", "Mẫu xe, VIN FIFO"),
@@ -462,11 +463,11 @@ def ch2_dfd_l0():
         arr(ax, 39.6, y - 3.0, 20.7, y - 3.0); lbl_txt(ax, 30.2, y - 5.8, f_out, fs=6.9)
         arr(ax, 58.4, y + 1.5, 74.3, y + 1.5); arr(ax, 74.3, y - 1.5, 58.4, y - 1.5)
         lbl_txt(ax, 66.3, y + 4.5, flw, fs=6.8)
-    # Clean right-margin orthogonal dashed bus for cross-store reads (zero crossing over arrows!)
-    bus_x = 99.0
-    ax.plot([98.2, bus_x, bus_x, 98.2], [85, 85, 67, 67], color="#94A3B8", lw=0.9, ls="--", zorder=2)
-    ax.plot([98.2, bus_x - 0.8, bus_x - 0.8, 98.2], [65, 65, 13, 13], color="#94A3B8", lw=0.9, ls="--", zorder=2)
-    ax.plot([98.2, bus_x - 0.4, bus_x - 0.4, 98.2], [49, 49, 31, 31], color="#94A3B8", lw=0.9, ls="--", zorder=2)
+    # Clean right-margin orthogonal dashed bus for cross-store reads (plenty of right margin, zero text clip!)
+    bus_x = 102.6
+    ax.plot([100.4, bus_x, bus_x, 100.4], [85, 85, 67, 67], color="#94A3B8", lw=0.9, ls="--", zorder=2)
+    ax.plot([100.4, bus_x - 1.1, bus_x - 1.1, 100.4], [65, 65, 13, 13], color="#94A3B8", lw=0.9, ls="--", zorder=2)
+    ax.plot([100.4, bus_x - 0.55, bus_x - 0.55, 100.4], [49, 49, 31, 31], color="#94A3B8", lw=0.9, ls="--", zorder=2)
     fig.savefig(OUT / "p95_ch2_dfd_l0.png", bbox_inches="tight", pad_inches=0.05)
     plt.close(fig)
 
